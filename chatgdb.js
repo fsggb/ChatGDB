@@ -397,19 +397,21 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   dsearch.addEventListener("click", e => { if (e.target === dsearch) dsearch.close(); });
 
   // ---------- fil de discussion ----------
-  const SUGG = [
-    ["pencil", "Rédiger", "Rédige une lettre aux parents pour annoncer le camp d’été."],
+  // Trois suggestions seulement, tirées au sort à chaque nouvelle conversation (jamais de rédaction à la place du chef : voir la charte).
+  const SUGG_TOUTES = [
     ["compass", "Orientation", "Prépare un itinéraire de raid et ouvre-le dans Cartes IGN."],
     ["tree", "Froissartage", "Comment concevoir un banc dans CathIA et sortir le plan coté ?"],
     ["book", "La fédération", "Présente-moi les trois branches de la fédération."],
-    ["library", "Bibliothèque", "Quels livres de la bibliothèque conseilles-tu à un nouveau chef de troupe ?"],
-    ["help", "Besoin d’aide", "Je n’arrive pas à utiliser une application : aide-moi à écrire au service informatique."]
+    ["help", "Besoin d’aide", "Je n’arrive pas à utiliser une application : aide-moi à écrire au service informatique."],
+    ["book", "Documentation", "Où trouver dans l'intranet les documents administratifs d'un chef d'unité ?"],
+    ["compass", "Grand jeu", "J'ai une idée de grand jeu : aide-moi à vérifier qu'il est réalisable et sûr."]
   ];
+  const piocher = () => SUGG_TOUTES.slice().sort(() => Math.random() - .5).slice(0, 3);
   function welcome() {
     const box = el("div", { className: "welcome" });
     box.append(el("img", { className: "logo", src: LOGO.uri, alt: "" }), el("h2", { textContent: "Bonjour " + first + ", comment puis-je vous aider ?" }), el("p", { textContent: "L’assistant de la Fédération des Scouts et Guides Godefroy de Bouillon." }));
     const cards = el("div", { className: "cards" });
-    SUGG.forEach(([i, h, t]) => { const c = el("button", { className: "card", type: "button" }, el("span", { className: "ci", innerHTML: ic(i) }), el("b", { textContent: h }), el("small", { textContent: t })); c.onclick = () => { $("input").value = t; autosize(); $("input").focus(); }; cards.append(c); });
+    piocher().forEach(([i, h, t]) => { const c = el("button", { className: "card", type: "button" }, el("span", { className: "ci", innerHTML: ic(i) }), el("b", { textContent: h }), el("small", { textContent: t })); c.onclick = () => { $("input").value = t; autosize(); $("input").focus(); }; cards.append(c); });
     const caps = el("div", { className: "caps" });
     [["globe", "Recherche sur fsggb.fr et le web"], ["image", "Voit vos images"], ["file", "Lit vos PDF"], ["code", "Crée documents, pages et tableaux"], ["library", "Connaît la bibliothèque"]].forEach(([i, t]) => caps.append(el("span", { className: "cap", innerHTML: ic(i) + esc(t) })));
     box.append(cards, caps); return box;

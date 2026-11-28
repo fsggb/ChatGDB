@@ -303,3 +303,8 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 /* Intégré à l'intranet (?integre=1) : on masque l'en-tête de ChatGDB, l'interface occupe toute la place du cadre */
 html.integre .bar{display:none}
 html.integre .app{height:100vh}
+
+/* Intégré à l'intranet : plus de ligne d'en-tête réservée */
+html.integre .app{grid-template-rows:minmax(0,1fr);grid-template-areas:"side main art"}
+/* Bouton « Nouvelle conversation » : plus léger */
+.snav-btn.primary#new{background:#fff;color:#000761;border:1px solid #d9d5c6;box-shadow:0 1px 2px #0001;font-weight:600}.snav-btn.primary#new:hover{background:#f3f3fb;border-color:#000761}.snav-btn.primary#new kbd{opacity:.55}

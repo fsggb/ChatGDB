@@ -4,29 +4,26 @@
    Changer CHARTE_VERSION fait revalider tout le monde (utile si le texte change vraiment). */
 (function () {
   "use strict";
-  var CHARTE_VERSION = 1;
+  var CHARTE_VERSION = 2;
   var CLE = "scoutgdb.charte.v" + CHARTE_VERSION;
 
   var ETAPES = [
-    { titre: "Bienvenue sur ChatGDB", texte: "ChatGDB est l'assistant IA de la fédération. Avant de commencer, quatre points rapides à connaître.",
-      points: ["Vous pouvez lui poser toutes vos questions : scoutisme, pédagogie, outils numériques, vie pratique.", "Il arrive qu'il se trompe : vérifiez les informations importantes."],
-      case_: "J'ai compris la présentation" },
-    { titre: "Un outil, pas un remplaçant", texte: "L'IA complète votre réflexion, elle ne la remplace pas.",
-      points: ["Pour un jeu, une activité ou un projet : l'idée de départ vient de vous.", "ChatGDB vous aide à la compléter, vérifier et mettre en forme, et vous propose des alternatives.", "Pour la sécurité des jeunes, la santé ou le droit, il ne remplace jamais un responsable."],
-      case_: "J'ai compris : un outil, pas une prothèse de cerveau" },
-    { titre: "Jeux et sorties : vigilance", texte: "Pour un jeu, un raid ou une sortie, ChatGDB est attentif à la distance, au dénivelé et à la lumière du jour.",
-      points: ["Il vous alerte si un parcours est trop long, trop raide, ou si l'arrivée est trop proche du coucher du soleil.", "Ces alertes aident à décider : la décision finale reste toujours la vôtre."],
-      case_: "J'ai compris ces alertes" },
-    { titre: "Respect et confidentialité", texte: "Les règles habituelles de la fédération s'appliquent aussi ici.",
-      points: ["Ne partagez pas de données sensibles sur d'autres personnes sans leur accord.", "Un contenu généré par l'IA à partager publiquement doit être relu avant d'être diffusé."],
-      case_: "J'ai compris et j'accepte ces règles" }
+    { titre: "Un outil au service du chef", texte: "ChatGDB est l'assistant IA de la fédération. Il vous aide, il ne décide ni ne rédige à votre place.",
+      points: ["L'idée de départ d'un jeu, d'une veillée, d'une activité ou d'un projet doit venir de vous : ChatGDB la complète, la vérifie et la met en forme.", "Les courriers aux familles, les décisions éducatives et les comptes rendus restent votre travail de chef.", "Il peut se tromper : relisez et vérifiez toute information importante avant de la diffuser."],
+      case_: "Je m'engage à rester l'auteur et le responsable de mon travail" },
+    { titre: "Sécurité et responsabilité", texte: "Pour tout ce qui touche aux jeunes, la responsabilité reste entièrement la vôtre.",
+      points: ["Pour un jeu, un raid ou une sortie, ChatGDB signale les distances, dénivelés et horaires de coucher du soleil : ce ne sont que des aides à la décision.", "Santé, sécurité, droit et réglementation : consultez votre responsable de groupe et les documents officiels de la fédération.", "Aucun avis de ChatGDB ne remplace une décision du chef ou de la direction."],
+      case_: "J'ai compris que la décision finale m'appartient" },
+    { titre: "Confidentialité et respect", texte: "Les règles de la fédération s'appliquent aussi dans cette conversation.",
+      points: ["Ne saisissez aucune donnée personnelle (noms, adresses, santé, photos de jeunes) sans nécessité et sans l'accord des personnes concernées.", "Un contenu produit par l'IA et destiné à être publié doit être relu et validé par vous.", "Les conversations sont liées à votre compte : utilisez ChatGDB dans le cadre de votre mission."],
+      case_: "J'accepte ces règles d'utilisation" }
   ];
 
   function accepte() { try { return localStorage.getItem(CLE) === "1"; } catch (e) { return false; } }
   function marquerAccepte() {
     try { localStorage.setItem(CLE, "1"); } catch (e) { /* navigateur privé : revalidation à chaque session, tant pis */ }
     // Mémorisé aussi sur le compte : plus de nouvelle validation sur un autre appareil ou un autre site de la fédération.
-    try { if (window.Hub && Hub.token) Hub.call("prefEcrire", { cle: "charte_chatgdb", valeur: "1" }).catch(function () {}); } catch (e) {}
+    try { if (window.Hub && Hub.token) Hub.call("prefEcrire", { cle: "charte_chatgdb_v2", valeur: "1" }).catch(function () {}); } catch (e) {}
   }
 
   var overlay = null;
@@ -73,7 +70,7 @@
     if (window.Hub && Hub.token && Hub.call) {
       var minuteur = setTimeout(afficher, 2000);
       Hub.call("prefs").then(function (o) {
-        if (fini) return; if (o && o.prefs && o.prefs.charte_chatgdb === "1") { fini = true; clearTimeout(minuteur); try { localStorage.setItem(CLE, "1"); } catch (e) {} onFini(); } else { clearTimeout(minuteur); afficher(); }
+        if (fini) return; if (o && o.prefs && o.prefs.charte_chatgdb_v2 === "1") { fini = true; clearTimeout(minuteur); try { localStorage.setItem(CLE, "1"); } catch (e) {} onFini(); } else { clearTimeout(minuteur); afficher(); }
       }).catch(function () { clearTimeout(minuteur); afficher(); });
     } else afficher();
   }
