@@ -299,3 +299,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 .charte-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
 .icon-btn.danger{color:#b42318}.icon-btn.danger:hover{background:#fdecea}
+
+/* Intégré à l'intranet (?integre=1) : on masque l'en-tête de ChatGDB, l'interface occupe toute la place du cadre */
+html.integre .bar{display:none}
+html.integre .app{height:100vh}
