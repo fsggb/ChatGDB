@@ -308,3 +308,12 @@ html.integre .app{height:100vh}
 html.integre .app{grid-template-rows:minmax(0,1fr);grid-template-areas:"side main art"}
 /* Bouton « Nouvelle conversation » : plus léger */
 .snav-btn.primary#new{background:#fff;color:#000761;border:1px solid #d9d5c6;box-shadow:0 1px 2px #0001;font-weight:600}.snav-btn.primary#new:hover{background:#f3f3fb;border-color:#000761}.snav-btn.primary#new kbd{opacity:.55}
+
+/* Réglages affichés seuls (page « Mon compte » de ScoutHub, onglet ChatGDB) */
+.reglages-seuls body>*:not(dialog):not(script){visibility:hidden}.reglages-seuls .dlg-settings{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;box-shadow:none;margin:0}.reglages-seuls dialog::backdrop{background:#fff}
+.reglages-seuls .dlg-settings .dlg-x,.reglages-seuls .dlg-settings [data-close]{display:none}
+
+/* Charte dans la conversation */
+.charte-chat{max-width:640px;margin:14px auto 0;text-align:left;background:var(--panel,#fff);border:1px solid var(--line,#e2e0d8);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.charte-chat .charte-intro{margin:0}.charte-part h3{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:15px;color:var(--navy)}.charte-part h3 span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px}
+.app[data-theme=dark] .charte-part h3{color:var(--gold)}.charte-part p{margin:2px 0}.charte-part ul{margin:4px 0 0 18px;padding:0;font-size:14px}.charte-chat .btn-primary{align-self:flex-end}
