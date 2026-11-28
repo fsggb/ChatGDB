@@ -74,5 +74,23 @@
       }).catch(function () { clearTimeout(minuteur); afficher(); });
     } else afficher();
   }
-  window.GDBCharte = { accepte: accepte, verifier: verifier };
+  // Présentation dans la conversation : l'assistant expose les trois parties dans son premier message, puis une seule case à cocher.
+  function carte(onFini) {
+    var d = document.createElement("div"); d.className = "charte-chat";
+    d.innerHTML = '<p class="charte-intro"><b>Avant de commencer</b>, voici en trois points comment utiliser ChatGDB.</p>' +
+      ETAPES.map(function (e, i) { return '<section class="charte-part"><h3><span>' + (i + 1) + '</span>' + esc(e.titre) + '</h3><p>' + esc(e.texte) + '</p>' +
+        (e.points && e.points.length ? '<ul>' + e.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>' : '') + '</section>'; }).join("") +
+      '<label class="charte-ck"><input type="checkbox" id="charte-ck"><span></span>J\u2019ai lu les trois points et je m\u2019engage \u00e0 les respecter</label>' +
+      '<button type="button" class="btn-primary" id="charte-suite" disabled>Commencer</button>';
+    var ck = d.querySelector("#charte-ck"), bt = d.querySelector("#charte-suite");
+    ck.addEventListener("change", function () { bt.disabled = !ck.checked; });
+    bt.addEventListener("click", function () { marquerAccepte(); onFini(); });
+    return d;
+  }
+  // Acceptée ailleurs (compte) ? Sans rien afficher : on prévient seulement si c'est le cas.
+  function synchro(siAcceptee) {
+    if (accepte() || !(window.Hub && Hub.token && Hub.call)) return;
+    Hub.call("prefs").then(function (o) { if (o && o.prefs && o.prefs.charte_chatgdb_v2 === "1") { try { localStorage.setItem(CLE, "1"); } catch (e) {} siAcceptee(); } }).catch(function () {});
+  }
+  window.GDBCharte = { accepte: accepte, verifier: verifier, carte: carte, synchro: synchro };
 })();

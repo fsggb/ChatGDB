@@ -13,7 +13,7 @@
   // ---------- utilisateur ----------
   const user = Hub.cachedUser() || (Hub.token ? await Hub.requireUser() : null);
   if (!user) { $("guest").hidden = false; return; }
-  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); }).catch(() => Hub.toLogin());
+  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => Hub.toLogin());
   const app = $("app"); app.hidden = false;
   const first = (user.name || user.email.split("@")[0]).split(/[ ._-]+/)[0];
   const pretty = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -274,6 +274,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("credits-open").onclick = () => openSettings("usage");
   let setTab = "general";
   function openSettings(t) {
+    // Intégré à l'intranet : les réglages vivent dans « Mon compte › ChatGDB » (la page qui contient ce cadre).
+    if (/[?&]integre=1/.test(location.search) && !/[?&]reglages=1/.test(location.search)) { try { top.location.href = "/compte.html#chatgdb"; return; } catch { /* autre origine : réglages locaux */ } }
     $("set-theme").value = app.dataset.theme; $("set-custom").value = prefs.custom; $("set-web").checked = prefs.web; $("set-style").value = prefs.style; $("set-model").value = prefs.modele; $("set-effort").value = prefs.effort; $("set-depth").value = prefs.profondeur;
     $("set-nav-mem").hidden = !isAdmin; $("set-nav-labo").hidden = !isAdmin || !!CTX_ID; showTab(t || setTab); if (!$("dlg-settings").open) $("dlg-settings").showModal();
     if (t === "usage") loadUsage();
@@ -410,6 +412,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   function welcome() {
     const box = el("div", { className: "welcome" });
     box.append(el("img", { className: "logo", src: LOGO.uri, alt: "" }), el("h2", { textContent: "Bonjour " + first + ", comment puis-je vous aider ?" }), el("p", { textContent: "L’assistant de la Fédération des Scouts et Guides Godefroy de Bouillon." }));
+    if (window.GDBCharte && !GDBCharte.accepte()) { box.append(GDBCharte.carte(() => { const nouv = welcome(); box.replaceWith(nouv); try { input.focus(); } catch (e) { /* ignoré */ } })); GDBCharte.synchro(() => { if (box.isConnected) box.replaceWith(welcome()); }); return box; }
     const cards = el("div", { className: "cards" });
     piocher().forEach(([i, h, t]) => { const c = el("button", { className: "card", type: "button" }, el("span", { className: "ci", innerHTML: ic(i) }), el("b", { textContent: h }), el("small", { textContent: t })); c.onclick = () => { $("input").value = t; autosize(); $("input").focus(); }; cards.append(c); });
     const caps = el("div", { className: "caps" });
@@ -1277,7 +1280,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   $("form").addEventListener("submit", async ev => {
     ev.preventDefault();
-    if (window.GDBCharte && !GDBCharte.accepte()) { GDBCharte.verifier(() => {}); return; }
+    if (window.GDBCharte && !GDBCharte.accepte()) { toast("Lisez d’abord les trois points ci-dessus, puis cliquez sur « Commencer »."); return; }
     if (busy) { if (abort) abort.abort(); return; }
     const text = input.value.trim(); if (!text && !pending.length) return;
     if (!live) return notice((closedMsg || "ChatGDB n’est pas encore activé.") + " Votre message n’a pas été envoyé.");
@@ -1313,6 +1316,5 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   else if (aide) input.value = "J’ai un problème avec une application et j’aimerais écrire au service informatique. Aide-moi à préparer le message.";
   if (preset || aide) { try { history.replaceState(null, "", location.pathname); } catch {} }
   credits(); refreshModelUi(); show(null); autosize();
-  if (window.GDBCharte) GDBCharte.verifier(() => { try { input.focus(); } catch (e) { /* ignoré */ } });
-  else input.focus();
+  try { input.focus(); } catch (e) { /* ignoré */ }
 })();
