@@ -23,7 +23,11 @@
   ];
 
   function accepte() { try { return localStorage.getItem(CLE) === "1"; } catch (e) { return false; } }
-  function marquerAccepte() { try { localStorage.setItem(CLE, "1"); } catch (e) { /* navigateur privé : revalidation à chaque session, tant pis */ } }
+  function marquerAccepte() {
+    try { localStorage.setItem(CLE, "1"); } catch (e) { /* navigateur privé : revalidation à chaque session, tant pis */ }
+    // Mémorisé aussi sur le compte : plus de nouvelle validation sur un autre appareil ou un autre site de la fédération.
+    try { if (window.Hub && Hub.token) Hub.call("prefEcrire", { cle: "charte_chatgdb", valeur: "1" }).catch(function () {}); } catch (e) {}
+  }
 
   var overlay = null;
   function construire(onFini) {
@@ -64,7 +68,14 @@
   // Affiche la charte si elle n'est pas déjà acceptée, puis appelle onFini() (immédiatement si déjà acceptée).
   function verifier(onFini) {
     if (accepte()) { onFini(); return; }
-    document.body.appendChild(construire(onFini));
+    var fini = false, afficher = function () { if (fini) return; fini = true; document.body.appendChild(construire(onFini)); };
+    // Acceptée sur un autre appareil ou un autre site de la fédération ? Le compte s'en souvient (réponse attendue 2 s au plus).
+    if (window.Hub && Hub.token && Hub.call) {
+      var minuteur = setTimeout(afficher, 2000);
+      Hub.call("prefs").then(function (o) {
+        if (fini) return; if (o && o.prefs && o.prefs.charte_chatgdb === "1") { fini = true; clearTimeout(minuteur); try { localStorage.setItem(CLE, "1"); } catch (e) {} onFini(); } else { clearTimeout(minuteur); afficher(); }
+      }).catch(function () { clearTimeout(minuteur); afficher(); });
+    } else afficher();
   }
   window.GDBCharte = { accepte: accepte, verifier: verifier };
 })();
