@@ -3,9 +3,7 @@ name: Déployer ChatGDB sur Cloudflare
 # Le Worker « chatgdb » contient exactement les fichiers publiés sur GitHub Pages ; l'intranet le sert sous /ChatGDB/
 # aux membres connectés. Prérequis : secrets GitHub CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # secours manuel : le déploiement normal est fait par Cloudflare (Workers Builds, connexion au dépôt)
 
 permissions:
   contents: read
