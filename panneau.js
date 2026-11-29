@@ -7,7 +7,8 @@
   const script = document.currentScript;
   if (!script || window.top !== window) return;
   let user = null; try { user = window.Hub && Hub.cachedUser(); } catch { /* ignoré */ }
-  if (!user || user.role !== "admin") return;       // la page elle-même vérifie le rôle auprès du serveur ; le panneau n'est qu'une commodité
+  if (!user || user.role !== "admin") return;
+  if (window.matchMedia && matchMedia("(max-width: 820px)").matches) return;   // téléphone : pas de bouton flottant (il masquait la barre d'onglets) ; ChatGDB a son onglet       // la page elle-même vérifie le rôle auprès du serveur ; le panneau n'est qu'une commodité
   const contexte = /^[a-z]{3,20}$/.test(script.dataset.contexte || "") ? script.dataset.contexte : "";
   const base = new URL("./", script.src);
   const CLE = "scouthub.panneau.ouvert";
