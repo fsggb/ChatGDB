@@ -1,0 +1,48 @@
+/* Charte d'utilisation : carte en trois étapes (dans la conversation ou plein cadre).
+   Chargé après chatgdb.css ; les couleurs viennent des variables de .app (thème clair / sombre). */
+.charte-chat,.charte-card{--c-navy:#000761;--c-gold:#c6a24e;--c-gold-d:#ab8b4e}
+.charte-chat{max-width:600px;margin:18px auto 0;padding:20px 22px 18px;text-align:left;display:block;
+  background:var(--panel,#fff);color:var(--text,#0a0c25);border:1px solid var(--line,#e7e4dc);border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,7,97,.10);position:relative;overflow:hidden}
+.charte-chat::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--c-navy),var(--c-gold))}
+.charte-chat .charte-intro{margin:2px 0 14px;font-size:14px;color:var(--mute,#6a6c79)}
+.charte-chat .charte-intro b{color:var(--text,#0a0c25)}
+.charte-body{display:block}
+.charte-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.charte-count{font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c-gold-d)}
+.charte-chat .charte-steps,.charte-card .charte-steps{display:flex;gap:6px;margin:0;width:96px}
+.charte-chat .charte-dot,.charte-card .charte-dot{flex:1;height:5px;border-radius:99px;background:var(--line,#e7e4dc);transition:background .2s}
+.charte-chat .charte-dot.on,.charte-card .charte-dot.on{background:var(--c-gold)}
+.charte-chat .charte-dot.done,.charte-card .charte-dot.done{background:var(--c-navy)}
+.app[data-theme=dark] .charte-dot.done{background:var(--c-gold-d)}
+.charte-h{margin:0 0 8px;font-size:21px;line-height:1.25;color:var(--c-navy);outline:0}
+.app[data-theme=dark] .charte-h{color:var(--c-gold)}
+.charte-chat .charte-txt,.charte-card .charte-txt{margin:0 0 18px;font-size:15.5px;line-height:1.6;color:var(--text,#0a0c25)}
+.charte-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.charte-btn{appearance:none;border:1.5px solid var(--c-navy);background:var(--c-navy);color:#fff;padding:11px 22px;border-radius:12px;
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,7,97,.25);
+  transition:background .15s,border-color .15s,transform .05s,box-shadow .15s}
+.charte-btn:hover:not(:disabled){background:#1e2472;border-color:#1e2472;box-shadow:0 4px 12px rgba(0,7,97,.28)}
+.charte-btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.charte-btn:focus-visible,.charte-prev:focus-visible,.charte-full:focus-visible{outline:3px solid var(--c-gold);outline-offset:2px}
+.charte-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.app[data-theme=dark] .charte-btn{background:var(--c-gold);border-color:var(--c-gold);color:#1a1500;box-shadow:none}
+.app[data-theme=dark] .charte-btn:hover:not(:disabled){background:#d6b45f;border-color:#d6b45f;box-shadow:0 4px 14px rgba(198,162,78,.3)}
+.charte-prev{appearance:none;border:1.5px solid var(--line,#e7e4dc);background:transparent;color:var(--mute,#6a6c79);padding:10px 16px;border-radius:12px;
+  font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:border-color .15s,color .15s}
+.charte-prev:hover:not(:disabled){border-color:var(--c-gold-d);color:var(--text,#0a0c25)}
+.charte-prev:disabled{opacity:.45;cursor:not-allowed}
+.charte-full{display:inline-block;margin-top:14px;font:600 13.5px/1.2 system-ui,sans-serif;color:var(--c-navy);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-gold)}
+.charte-full:hover{color:var(--c-gold-d)}
+.app[data-theme=dark] .charte-full{color:var(--c-gold)}
+.app[data-theme=dark] .charte-full:hover{color:#e6c97b}
+.charte-chat{animation:charte-in .25s ease-out}
+@keyframes charte-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.charte-chat{animation:none}.charte-btn,.charte-dot{transition:none}}
+@media (max-width:520px){
+  .charte-chat{margin:12px 0 0;padding:16px 16px 14px;border-radius:16px}
+  .charte-h{font-size:19px}.charte-chat .charte-txt{font-size:15px}
+  .charte-foot{flex-direction:column;align-items:stretch}
+  .charte-btn,.charte-prev{width:100%;text-align:center;padding:13px 16px}
+  .charte-full{margin-top:12px}
+}

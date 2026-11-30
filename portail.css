@@ -1,0 +1,46 @@
+/* ChatGDB comme page du portail (classe « portail » sur <html>, posée par le script du <head> de index.html).
+   Rien ici ne vaut pour le mode « cadre » (volet latéral des pages d'administration, réglages dans Mon compte).
+
+   /ScoutHub/hub.css (chargé avant chatgdb.css) donne l'apparence de l'en-tête (#bar), du fil d'Ariane (#fil), du menu latéral (.rail),
+   de la barre d'onglets du bas (.bottom-tabs) et des fenêtres flottantes (.tb-pop). Le styles.css du portail n'est PAS chargé : ses
+   règles de page entière (fond, fenêtres de dialogue, formulaires, .brand, .primary…) entreraient en collision avec celles de ChatGDB.
+   On reprend donc ici seulement ce dont l'en-tête a besoin. Les rares règles de hub.css qui touchent aussi ChatGDB sont neutralisées plus bas. */
+
+html.portail{--navy-soft:#1e2472;--gold-dark:#ab8b4e;--gold-text:#7a5f1e;--text-secondary:#4e505d;--text:#0a0c25;--bg:#fafafc}
+
+/* ----- base de l'en-tête (reprise de la « Charte FSGGB » de styles.css du portail) ----- */
+html.portail #bar.topbar{display:flex;align-items:center;flex:none;background:var(--navy);border-bottom:1px solid var(--navy-soft);box-shadow:0 2px 10px rgba(0,7,97,.25);color:#fff}
+html.portail .topbar a{color:#d9dbf0}html.portail .topbar a:hover{color:var(--gold)}
+html.portail .nav-btn{padding:7px 13px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+
+/* ----- disposition : en-tête (+ fil d'Ariane) en haut, menu latéral à gauche, onglets en bas ; ChatGDB prend toute la place qui reste ----- */
+html.portail body{margin:0;height:var(--haut,100dvh);overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+html.portail #bar,html.portail .fil{flex:none}
+html.portail .app{flex:1 1 auto;min-height:0;height:auto;transition:grid-template-columns .22s ease,margin-left .15s}
+html.portail #guest{flex:1}
+
+@media(min-width:880px){
+  /* hub.css réserve le rail avec « body:has(.rail) main{padding-left} » : ici le rail décale toute l'interface (même largeur : 58 px, 240 px une fois étendu) */
+  html.portail body:has(.rail) .app{margin-left:58px}
+  html.portail body:has(.rail.etendu) .app{margin-left:240px}
+}
+/* Téléphone : hub.css réserve déjà 58 px sous le corps de page pour la barre d'onglets (body:has(.bottom-tabs){padding-bottom:58px}).
+   Quand le clavier à l'écran est ouvert, les onglets se rangent : toute la place va à la conversation. */
+html.portail.clavier .bottom-tabs{display:none}
+html.portail.clavier body:has(.bottom-tabs){padding-bottom:0}
+
+/* ----- neutralisation des règles de hub.css qui visent aussi les éléments de ChatGDB ----- */
+html.portail .app .dlg-actions{position:static;background:none;padding:0}                 /* hub.css : barre collante blanche (illisible en thème sombre) */
+html.portail .app .caps{color:inherit;font-size:inherit}
+html.portail .app .stat,html.portail .app .stats{box-shadow:none}
+html.portail .app dialog select{width:100%}
+html.portail .app .status.error{background:none;border-left:0;padding:0}
+
+/* ----- la pastille « retour à ScoutHub » que l'intranet ajoute aux outils : inutile ici, le portail est déjà à l'écran ----- */
+html.portail #fsggb-vignette{display:none!important}
+
+/* ----- ChatGDB dans la zone restante : plus de hauteur écran à soustraire, le menu du compte et les fenêtres restent dans la page ----- */
+html.portail .toast{bottom:96px}
+@media(max-width:879px){
+  html.portail .toast{bottom:auto;top:calc(56px + 58px)}
+}

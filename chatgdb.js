@@ -13,7 +13,7 @@
   // ---------- utilisateur ----------
   const user = Hub.cachedUser() || (Hub.token ? await Hub.requireUser() : null);
   if (!user) { $("guest").hidden = false; return; }
-  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => Hub.toLogin());
+  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (window.GDBPortail) GDBPortail.actualiser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => Hub.toLogin());
   const app = $("app"); app.hidden = false;
   const first = (user.name || user.email.split("@")[0]).split(/[ ._-]+/)[0];
   const pretty = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -192,19 +192,32 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const fkey = (conv, msg, j) => conv + "|" + msg + "|" + j;
 
   // ---------- thème, panneau ----------
-  const setTheme = t => { app.dataset.theme = t; prefs.theme = t; store.set("scouthub.chatgdb.theme", t); $("theme").innerHTML = ic(t === "dark" ? "sun" : "moon"); };
+  const setTheme = t => { app.dataset.theme = t; prefs.theme = t; store.set("scouthub.chatgdb.theme", t); $("theme").innerHTML = ic(t === "dark" ? "sun" : "moon"); $("theme").title = t === "dark" ? "Passer au thème clair" : "Passer au thème sombre"; $("m-theme").querySelector("svg").innerHTML = '<use href="#i-' + (t === "dark" ? "sun" : "moon") + '"/>'; $("m-theme-txt").textContent = t === "dark" ? "Thème clair" : "Thème sombre"; };
   setTheme(store.get("scouthub.chatgdb.theme", "light"));
   $("theme").onclick = () => { setTheme(app.dataset.theme === "dark" ? "light" : "dark"); store.set(PREFS_KEY, prefs); };
-  const mobile = () => matchMedia("(max-width:900px)").matches;
-  app.dataset.side = mobile() ? "closed" : "open";
-  const setSide = o => { app.dataset.side = o ? "open" : "closed"; $("scrim").hidden = !(o && mobile()); };
-  matchMedia("(max-width:900px)").addEventListener("change", e => setSide(!e.matches));
-  $("side-toggle").onclick = () => setSide(app.dataset.side !== "open"); $("scrim").onclick = () => setSide(false);
-  $("nav-search").querySelector("kbd").textContent = "Ctrl K"; $("new").querySelector("kbd").textContent = "Ctrl Maj O";
+  // Téléphone et petite fenêtre (même seuil que le menu latéral du portail) : les conversations sont dans un tiroir qui glisse.
+  const MOBILE = matchMedia("(max-width:879px)"), mobile = () => MOBILE.matches;
+  const sideBtn = $("side-toggle");
+  const setSide = (o, rendreFocus) => {
+    app.dataset.side = o ? "open" : "closed"; $("scrim").hidden = !(o && mobile());
+    sideBtn.setAttribute("aria-expanded", String(o)); sideBtn.setAttribute("aria-label", o ? "Masquer la liste des conversations" : "Afficher la liste des conversations");
+    if (o && mobile()) setTimeout(() => { try { $("new").focus({ preventScroll: true }); } catch { /* ignoré */ } }, 60);
+    else if (!o && rendreFocus) try { sideBtn.focus({ preventScroll: true }); } catch { /* ignoré */ }
+  };
+  app.dataset.side = mobile() ? "closed" : "open"; setSide(!mobile());
+  MOBILE.addEventListener("change", e => setSide(!e.matches));
+  sideBtn.onclick = () => setSide(app.dataset.side !== "open", true); $("scrim").onclick = () => setSide(false, true); $("side-close").onclick = () => setSide(false, true);
+  $("new-top").onclick = () => $("new").click();
+  // Glisser le tiroir vers la gauche le referme ; glisser depuis le bord gauche de l'écran l'ouvre (comme dans l'application de Claude).
+  { let x0 = null, y0 = 0, ouvre = false;
+    app.addEventListener("touchstart", e => { if (!mobile() || e.touches.length !== 1) return; const t = e.touches[0], r = app.getBoundingClientRect(); ouvre = app.dataset.side !== "open"; if (ouvre && t.clientX - r.left > 24) return; if (!ouvre && !t.target.closest("#side, #scrim")) return; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    app.addEventListener("touchend", e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null; if (dy > 60 || Math.abs(dx) < 60) return; if (ouvre && dx > 0) setSide(true); else if (!ouvre && dx < 0) setSide(false); }, { passive: true }); }
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent); $("nav-search").querySelector("kbd").textContent = MAC ? "⌘ K" : "Ctrl K"; $("new").querySelector("kbd").textContent = MAC ? "⇧⌘ O" : "Ctrl Maj O"; $("new-top").title = "Nouvelle conversation (" + (MAC ? "⇧⌘ O" : "Ctrl Maj O") + ")";
 
   // ---------- vues : conversation, artefacts, toutes les conversations ----------
   function setView(v) {
     view = v; app.dataset.view = v;
+    if (v === "artifacts") $("title").textContent = "Artefacts"; else if (v === "chats") $("title").textContent = "Conversations";
     ["chat", "artifacts", "chats"].forEach(k => { $("view-" + k).hidden = k !== v; });
     $("nav-artifacts").classList.toggle("on", v === "artifacts"); $("nav-chats").classList.toggle("on", v === "chats");
     if (v !== "chat") closeArt();
@@ -262,20 +275,42 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   function togglePop() { if (!pop.hidden) { pop.hidden = true; $("model-chip").setAttribute("aria-expanded", "false"); return; } refreshModelUi(); pop.hidden = false; const r = $("model-chip").getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth)) + "px"; pop.style.top = Math.max(8, r.top - pop.offsetHeight - 8) + "px"; $("model-chip").setAttribute("aria-expanded", "true"); }
   $("model-chip").onclick = ev => { ev.stopPropagation(); togglePop(); };
   $("pop-settings").onclick = () => { pop.hidden = true; openSettings("modele"); };
-  document.addEventListener("click", e => { if (!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; $("model-chip").setAttribute("aria-expanded", "false"); } closeCtx(); if (!menu.hidden && !menu.contains(e.target) && !$("acct").contains(e.target)) menu.hidden = true; });
+  document.addEventListener("click", e => { if (!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; $("model-chip").setAttribute("aria-expanded", "false"); } closeCtx(); if (!menu.hidden && !menu.contains(e.target) && !$("acct").contains(e.target)) closeMenu(); });
 
   // ---------- compte, paramètres ----------
-  const menu = $("menu");
+  const menu = $("menu"), acct = $("acct");
   $("menu-name").textContent = $("me-name").textContent; $("menu-mail").textContent = user.email;
-  $("acct").onclick = ev => { ev.stopPropagation(); menu.hidden = !menu.hidden; };
-  $("m-out").onclick = () => Hub.logout();
-  $("m-settings").onclick = () => { menu.hidden = true; openSettings("general"); };
-  $("m-usage").onclick = () => { menu.hidden = true; openSettings("usage"); };
+  // Pages du portail : adresses absolues (jamais relatives à /ChatGDB/, qui tomberaient sur une page introuvable)
+  const PORTAIL = Hub.root && /^https?:/.test(Hub.root) ? Hub.root : new URL("/ScoutHub/", location.origin).href;
+  [["m-help", "aide.html"], ["m-account", "compte.html"], ["m-admin", "admin.html"], ["m-home", "index.html"]].forEach(([id, page]) => { $(id).href = new URL(page, PORTAIL).href; });
+  const menuItems = () => [...menu.querySelectorAll("[role=menuitem]")].filter(n => !n.hidden);
+  function closeMenu(rendreFocus) { if (menu.hidden) return; menu.hidden = true; acct.setAttribute("aria-expanded", "false"); if (rendreFocus) try { acct.focus(); } catch { /* ignoré */ } }
+  function openMenu(focusPremier) {
+    let role = ""; try { role = Hub.normRole((Hub.user || Hub.cachedUser() || user).role); } catch { /* ignoré */ }
+    $("m-admin").hidden = role !== "admin"; $("m-memory").hidden = !isAdmin;
+    menu.hidden = false; acct.setAttribute("aria-expanded", "true");
+    const r = acct.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.bottom = Math.max(8, innerHeight - r.top + 8) + "px";
+    if (focusPremier) { const m = menuItems(); if (m[0]) m[0].focus(); }
+  }
+  acct.onclick = ev => { ev.stopPropagation(); if (menu.hidden) openMenu(ev.detail === 0); else closeMenu(); };
+  menu.addEventListener("keydown", e => {
+    const m = menuItems(), i = m.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); m[(i + 1) % m.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); m[(i - 1 + m.length) % m.length].focus(); }
+    else if (e.key === "Home") { e.preventDefault(); m[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); m[m.length - 1].focus(); }
+    else if (e.key === "Tab") closeMenu();
+  });
+  acct.addEventListener("keydown", e => { if (e.key === "ArrowUp" && menu.hidden) { e.preventDefault(); openMenu(true); } });
+  $("m-out").onclick = () => { closeMenu(); Hub.logout(); };
+  $("m-settings").onclick = () => { closeMenu(); openSettings("general"); };
+  $("m-usage").onclick = () => { closeMenu(); openSettings("usage"); };
+  $("m-memory").onclick = () => { closeMenu(); openSettings("memoire"); };
+  $("m-theme").onclick = () => { closeMenu(true); setTheme(app.dataset.theme === "dark" ? "light" : "dark"); store.set(PREFS_KEY, prefs); };
   $("credits-open").onclick = () => openSettings("usage");
   let setTab = "general";
   function openSettings(t) {
-    // Intégré à l'intranet : les réglages vivent dans « Mon compte › ChatGDB » (la page qui contient ce cadre).
-    if (/[?&]integre=1/.test(location.search) && !/[?&]reglages=1/.test(location.search)) { try { top.location.href = "/compte.html#chatgdb"; return; } catch { /* autre origine : réglages locaux */ } }
     $("set-theme").value = app.dataset.theme; $("set-custom").value = prefs.custom; $("set-web").checked = prefs.web; $("set-style").value = prefs.style; $("set-model").value = prefs.modele; $("set-effort").value = prefs.effort; $("set-depth").value = prefs.profondeur;
     $("set-nav-mem").hidden = !isAdmin; $("set-nav-labo").hidden = !isAdmin || !!CTX_ID; showTab(t || setTab); if (!$("dlg-settings").open) $("dlg-settings").showModal();
     if (t === "usage") loadUsage();
@@ -331,7 +366,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (!c.example) { add("pin", c.pinned ? "Désépingler" : "Épingler", () => { c.pinned = !c.pinned; persist(); drawList(); drawChats(); if (current === c) $("pin").classList.toggle("on", !!c.pinned); });
       add("pencil", "Renommer", () => rename(c)); add("trash", "Supprimer", () => removeConv(c), "danger"); }
     add("share", "Exporter", () => exportConv(c));
-    document.body.append(ctxEl); ctxEl.style.left = Math.min(innerWidth - 190, r.left) + "px"; ctxEl.style.top = Math.min(innerHeight - ctxEl.offsetHeight - 8, r.bottom + 4) + "px";
+    app.append(ctxEl); ctxEl.style.left = Math.min(innerWidth - 190, r.left) + "px"; ctxEl.style.top = Math.min(innerHeight - ctxEl.offsetHeight - 8, r.bottom + 4) + "px";
   }
   function rename(c) { const t = (prompt("Nom de la conversation :", c.title) || "").trim(); if (t) { c.title = t.slice(0, 80); persist(); if (current === c) $("title").textContent = c.title; drawList(); drawChats(); } }
   function removeConv(c) { if (!confirm("Supprimer cette conversation ?")) return; convs = convs.filter(k => k !== c); persist(); idb.delConv(c.id); if (current === c) show(null); else { drawList(); drawChats(); } }
@@ -545,7 +580,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     closeArt(); drawList(); drawThread(false); $("thread").scrollTop = 0; notice(closedMsg && !live ? closedMsg : ""); updateSend();
   }
   $("new").onclick = () => { show(null); $("input").focus(); };
-  $("title").onclick = () => { if (current && !current.example) rename(current); };
+  $("title").onclick = () => { if (view === "chat" && current && !current.example) rename(current); };
   $("pin").onclick = () => { if (!current) return; current.pinned = !current.pinned; persist(); $("pin").classList.toggle("on", current.pinned); drawList(); };
   $("export").onclick = () => { if (current) exportConv(current); };
 
@@ -1280,7 +1315,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   $("form").addEventListener("submit", async ev => {
     ev.preventDefault();
-    if (window.GDBCharte && !GDBCharte.accepte()) { toast("Lisez d’abord les trois points ci-dessus, puis cliquez sur « Commencer »."); return; }
+    if (window.GDBCharte && !GDBCharte.accepte()) { toast("Parcourez d’abord les trois étapes de la charte ci-dessus."); return; }
     if (busy) { if (abort) abort.abort(); return; }
     const text = input.value.trim(); if (!text && !pending.length) return;
     if (!live) return notice((closedMsg || "ChatGDB n’est pas encore activé.") + " Votre message n’a pas été envoyé.");
@@ -1296,7 +1331,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === "k") { e.preventDefault(); openSearch(); }
     else if (mod && e.shiftKey && k === "o") { e.preventDefault(); $("new").click(); }
-    else if (e.key === "Escape") { if (!pop.hidden) { pop.hidden = true; return; } closeCtx(); if (!menu.hidden) { menu.hidden = true; return; } if ($("art").classList.contains("full")) $("art").classList.remove("full"); else if (!$("art").hidden) $("art-close").click(); }
+    else if (e.key === "Escape") { if (!pop.hidden) { pop.hidden = true; return; } if (ctxEl) { closeCtx(); return; } if (!menu.hidden) { closeMenu(true); return; } if (mobile() && app.dataset.side === "open" && !document.querySelector("dialog[open]")) { setSide(false, true); return; } if ($("art").classList.contains("full")) $("art").classList.remove("full"); else if (!$("art").hidden) $("art-close").click(); }
   });
 
   // ---------- état du serveur : ouvert pour ce compte ? crédits, dictée, bibliothèque ----------
@@ -1316,5 +1351,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   else if (aide) input.value = "J’ai un problème avec une application et j’aimerais écrire au service informatique. Aide-moi à préparer le message.";
   if (preset || aide) { try { history.replaceState(null, "", location.pathname); } catch {} }
   credits(); refreshModelUi(); show(null); autosize();
-  try { input.focus(); } catch (e) { /* ignoré */ }
+  // Volet latéral d'une page d'administration (panneau.js) : la page hôte attend ce signal pour savoir que ChatGDB s'est bien chargé.
+  if (qs.get("panneau") === "1" && window.parent !== window) { try { window.parent.postMessage({ type: "chatgdb-panneau:pret" }, location.origin); } catch { /* ignoré */ } }
+  if (!mobile()) { try { input.focus(); } catch (e) { /* ignoré */ } }   // sur téléphone, pas de clavier qui s'ouvre tout seul
 })();
