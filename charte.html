@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000761">
+<title>Charte d’usage de l’IA : ChatGDB</title>
+<link rel="icon" type="image/png" href="assets/ChatGDB.png">
+<script>
+/* Même thème que ChatGDB (clair ou sombre), sinon celui de l'appareil */
+(function () {
+  var t = null;
+  try { t = JSON.parse(localStorage.getItem("scouthub.chatgdb.theme")); } catch (e) {}
+  if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<style>
+:root{--navy:#000761;--navy2:#1e2472;--gold:#c6a24e;--gold-d:#ab8b4e;--bg:#fafafc;--panel:#fff;--line:#e7e4dc;--text:#0a0c25;--mute:#5d5f6e;--soft:#faf6ea;--soft-line:#efe3bd;--h:var(--navy);
+  font-family:"Source Serif 4","Source Serif Pro",Georgia,"Noto Serif",serif}
+:root[data-theme=dark]{--bg:#0e1020;--panel:#161934;--line:#262a4d;--text:#ecedf7;--mute:#a3a5c0;--soft:#1b1f42;--soft-line:#2b3060;--h:var(--gold)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.65;font-size:17px;-webkit-text-size-adjust:100%}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,7,97,.25)}
+.bar img{width:30px;height:30px;object-fit:contain}
+.bar b{font-size:17px}.bar .sub{color:#d9dbf0;font:14px system-ui,sans-serif}
+.bar .actions{margin-left:auto;display:flex;gap:8px}
+.bar a,.bar button{font:600 14px/1 system-ui,sans-serif;color:#fff;text-decoration:none;background:transparent;border:1.5px solid rgba(255,255,255,.35);padding:9px 14px;border-radius:10px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.bar a:hover,.bar button:hover{border-color:var(--gold);color:var(--gold)}
+.bar a:focus-visible,.bar button:focus-visible,.toc a:focus-visible,.fin a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:800px;margin:0 auto;padding:28px 18px 56px}
+h1{margin:0 0 6px;font-size:32px;line-height:1.15;color:var(--h)}
+.lead{margin:0 0 4px;color:var(--mute);font-size:16px}
+.meta{margin:0 0 20px;font:13px system-ui,sans-serif;color:var(--mute)}
+.toc{margin:0 0 28px;padding:16px 20px;background:var(--soft);border:1px solid var(--soft-line);border-radius:14px}
+.toc h2{margin:0 0 8px;font:700 12px/1 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gold-d)}
+.toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px;font:15px/1.7 system-ui,sans-serif}
+.toc li{break-inside:avoid}
+.toc a{color:var(--text);text-decoration:none;border-bottom:1px solid transparent}.toc a:hover{border-bottom-color:var(--gold)}
+h2.s{margin:30px 0 8px;font-size:22px;line-height:1.25;color:var(--h);padding-top:4px;border-top:2px solid var(--gold)}
+h2.s span{color:var(--gold-d);margin-right:6px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:5px}
+.cle{margin:14px 0;padding:12px 16px;background:var(--soft);border-left:4px solid var(--gold);border-radius:0 12px 12px 0}
+.cle p{margin:0}
+.fin{margin-top:32px;padding:18px 20px;border:1.5px solid var(--navy);border-radius:14px;background:var(--panel)}
+:root[data-theme=dark] .fin{border-color:var(--gold)}
+.fin h2{margin:0 0 6px;font-size:19px;color:var(--h)}.fin p:last-child{margin:0}
+.fin a{color:var(--h)}
+a{color:var(--navy)}:root[data-theme=dark] a{color:var(--gold)}
+@media (max-width:640px){
+  body{font-size:16.5px}main{padding:20px 16px 48px}h1{font-size:26px}
+  .toc ol{columns:1}.bar .sub{display:none}
+  .bar .actions button{display:none}
+}
+@media print{
+  @page{size:A4;margin:14mm 15mm}
+  :root,:root[data-theme=dark]{--bg:#fff;--panel:#fff;--line:#ccc;--text:#000;--mute:#444;--soft:#f6f2e4;--soft-line:#ddd0a0;--h:#000761}
+  html{scroll-behavior:auto}
+  body{font-size:10.3pt;line-height:1.45;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{display:none}
+  main{max-width:none;padding:0}
+  h1{font-size:21pt}.lead{font-size:10.5pt}
+  .toc{padding:8px 12px;margin-bottom:12px;break-inside:avoid}.toc ol{font-size:9.5pt;line-height:1.5;columns:2}
+  h2.s{font-size:13.5pt;margin:15px 0 5px;break-after:avoid}
+  p{margin-bottom:7px;orphans:3;widows:3}ul{margin-bottom:7px}li{margin-bottom:2px}
+  .cle{margin:8px 0;padding:7px 12px;break-inside:avoid}
+  .fin{margin-top:16px;padding:10px 14px;break-inside:avoid}
+  a{color:#000761;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="assets/ChatGDB.png" alt="" width="30" height="30">
+  <b>ChatGDB</b><span class="sub">Charte d’usage de l’IA</span>
+  <div class="actions"><button type="button" onclick="window.print()">Imprimer</button><a href="./" onclick="if (window.opener) { window.close(); return false; }">Retour à ChatGDB</a></div>
+</header>
+<main>
+  <h1>Charte d’usage de l’intelligence artificielle</h1>
+  <p class="lead">Utiliser ChatGDB, l’assistant IA de la Fédération des Scouts et Guides Godefroy de Bouillon, avec jugement, prudence et honnêteté.</p>
+  <p class="meta">Version 3 · novembre 2026 · pour les chefs et cheftaines, et toute personne qui utilise ChatGDB</p>
+
+  <nav class="toc" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <ol>
+      <li><a href="#s1">Pourquoi cette charte</a></li>
+      <li><a href="#s2">Vous restez l’auteur</a></li>
+      <li><a href="#s3">Esprit critique et vérification</a></li>
+      <li><a href="#s4">Sécurité et réglementation</a></li>
+      <li><a href="#s5">Données personnelles et mineurs</a></li>
+      <li><a href="#s6">Transparence</a></li>
+      <li><a href="#s7">Les limites de l’IA</a></li>
+      <li><a href="#s8">Valeurs et vie spirituelle</a></li>
+      <li><a href="#s9">Crédits et usage raisonné</a></li>
+      <li><a href="#s10">En cas de doute</a></li>
+    </ol>
+  </nav>
+
+  <h2 class="s" id="s1"><span>1.</span>Pourquoi cette charte</h2>
+  <p>ChatGDB est un assistant conversationnel construit sur des modèles d’intelligence artificielle. Il sait chercher, expliquer, mettre en forme, relire et proposer des variantes. Il peut faire gagner du temps à un chef qui prépare une réunion, un camp ou une veillée. Mais il ne connaît ni vos jeunes, ni votre unité, ni votre terrain, et il ne porte aucune responsabilité.</p>
+  <p>Cette charte fixe quelques règles simples pour que l’outil reste au service de l’éducation et du scoutisme, et non l’inverse. Elle s’applique à toute utilisation de ChatGDB, y compris à travers les autres applications de ScoutHub. Elle est présentée à la première utilisation, puis à chaque nouvelle version.</p>
+
+  <h2 class="s" id="s2"><span>2.</span>Vous restez l’auteur</h2>
+  <p>L’IA est un outil de soutien, pas un substitut à votre réflexion. Elle aide à comprendre un sujet, à retrouver une information, à comparer des pistes, à mettre en forme un document ou à relire un texte. Vous restez le maître final de ce que vous produisez et de ce que vous proposez à vos jeunes.</p>
+  <ul>
+    <li><b>L’idée de départ vient de vous.</b> Pour un jeu, une veillée, un projet d’année ou un camp, dites ce que vous voulez faire vivre (thème, âge, effectif, lieu). ChatGDB complète, structure, vérifie la faisabilité et propose des variantes ; il peut vous poser des questions avant de répondre. Il ne livre pas un programme clé en main que vous n’auriez fait que recopier.</li>
+    <li><b>Les écrits qui engagent sont les vôtres.</b> Courriers aux familles, comptes rendus, décisions éducatives, avis sur un jeune : ChatGDB peut vous aider à les organiser ou à les relire, mais le fond et la formulation finale sont de votre main.</li>
+    <li><b>Adaptez toujours.</b> Un jeu ou une activité proposés par l’IA ne sont qu’une base. Ajustez-les à vos jeunes, à votre lieu, à votre méthode et à l’esprit de votre branche.</li>
+  </ul>
+  <div class="cle"><p><b>À retenir :</b> l’IA vous aide à mieux faire, elle ne fait pas à votre place. Si vous ne sauriez pas expliquer ou défendre ce que vous présentez, c’est que vous êtes allé trop loin.</p></div>
+
+  <h2 class="s" id="s3"><span>3.</span>Esprit critique et vérification</h2>
+  <p>Une réponse de l’IA est toujours rédigée avec assurance, qu’elle soit juste ou non. Développer son esprit critique est donc une obligation, pas une option.</p>
+  <ul>
+    <li>Relisez chaque réponse comme celle d’un collègue bien intentionné qui peut se tromper : demandez-vous si c’est plausible, adapté et cohérent avec ce que vous savez.</li>
+    <li>Vérifiez les <b>chiffres</b> (distances, durées, dénivelés, quantités de nourriture, budgets, horaires, dates) en refaisant le calcul ou en consultant une source fiable.</li>
+    <li>Quand ChatGDB cite une source, ouvrez-la. Quand il n’en cite pas, ne tenez pas l’information pour acquise. Une source ou une référence qui n’existe pas est un signe classique d’erreur.</li>
+    <li>Recoupez ce qui concerne la fédération avec ses documents officiels et son site, et ce qui touche à la technique scoute avec vos pratiques et celles de vos responsables.</li>
+    <li>Gardez le réflexe de reformuler : si la réponse vous semble étrange, redemandez autrement, ou demandez à l’assistant de justifier.</li>
+  </ul>
+
+  <h2 class="s" id="s4"><span>4.</span>Sécurité et réglementation</h2>
+  <p>Pour tout ce qui touche à la sécurité des jeunes, la responsabilité vous appartient entièrement, ainsi qu’à votre direction d’unité et de groupe.</p>
+  <ul>
+    <li>Pour un jeu, un raid, une marche, une activité nautique, un feu ou une sortie, les indications de ChatGDB (itinéraire, durée, heure du coucher du soleil, matériel) sont des <b>aides à la décision</b>, à contrôler sur le terrain et sur des cartes ou des prévisions officielles.</li>
+    <li>La réglementation des accueils collectifs de mineurs (Jeunesse et Sports), les taux d’encadrement, les assurances, les déclarations, les règles d’hygiène et de santé : appuyez-vous sur les textes en vigueur, les documents de la fédération et votre responsable de groupe. L’assistant peut vous orienter, il ne fait pas autorité.</li>
+    <li>Santé, secourisme, allergies, médicaments, droit : l’IA ne remplace ni un professionnel, ni une formation, ni les consignes de la fédération. Aucun avis de ChatGDB ne remplace une décision du chef ou de la direction.</li>
+    <li>En cas d’urgence réelle, ne passez pas par ChatGDB : appelez les secours.</li>
+  </ul>
+
+  <h2 class="s" id="s5"><span>5.</span>Données personnelles et mineurs</h2>
+  <p>Vos questions et les fichiers que vous joignez sont transmis, par le serveur de la fédération, à un service d’intelligence artificielle fourni par un prestataire extérieur. Ils ne doivent donc jamais contenir d’informations qui permettent d’identifier un enfant ou une famille.</p>
+  <ul>
+    <li><b>Ne saisissez jamais</b> : nom complet d’un jeune ou d’un parent, adresse, téléphone, courriel, date de naissance, information de santé, d’handicap ou de situation familiale, comportement individuel détaillé, ni aucune donnée sensible.</li>
+    <li><b>Photos :</b> ne joignez pas de photo de jeunes sans nécessité réelle et sans l’accord de leurs responsables légaux. Préférez un exemple sans visage.</li>
+    <li><b>Anonymisez.</b> Pour obtenir de l’aide sur une situation (un jeune en difficulté, un conflit, un besoin particulier), décrivez-la sans nom ni détail reconnaissable : « un jeune de 11 ans qui a du mal à s’intégrer », et rien de plus.</li>
+    <li>Les conversations sont liées à votre compte et gardées sur votre appareil. Utilisez ChatGDB dans le cadre de votre mission au sein de la fédération, avec votre propre compte, que vous ne prêtez pas.</li>
+    <li>Ne transmettez ni mots de passe, ni codes, ni documents internes confidentiels.</li>
+  </ul>
+
+  <h2 class="s" id="s6"><span>6.</span>Transparence</h2>
+  <p>L’honnêteté est une valeur scoute. Elle vaut aussi pour l’usage de l’IA.</p>
+  <ul>
+    <li>Quand un contenu destiné à être diffusé a été réalisé avec l’aide de l’IA (texte pour un bulletin ou un site, affiche, document pour les familles, fiche d’activité partagée), indiquez-le en une phrase, par exemple « relu et mis en forme avec l’aide de ChatGDB ».</li>
+    <li>Ne présentez pas comme le fruit de votre expérience ou comme une source officielle ce que l’assistant a produit. Citez les sources qu’il vous a données, après les avoir vérifiées.</li>
+    <li>Dans un échange avec des jeunes ou des familles, ne laissez pas croire qu’une réponse de l’IA est une décision de la fédération.</li>
+    <li>Avant de diffuser un contenu, relisez-le et validez-le : c’est votre nom qui est dessus, et vous devez pouvoir l’assumer.</li>
+  </ul>
+
+  <h2 class="s" id="s7"><span>7.</span>Les limites de l’IA</h2>
+  <p>Comprendre comment fonctionne l’outil aide à s’en servir sans naïveté.</p>
+  <ul>
+    <li><b>Erreurs et « hallucinations ».</b> L’IA produit des phrases vraisemblables, pas des vérités garanties. Elle peut inventer un fait, une date, une citation, un lien ou une règle, avec le même aplomb que lorsqu’elle a raison.</li>
+    <li><b>Biais.</b> Les modèles reflètent les textes sur lesquels ils ont appris : ils peuvent privilégier certains points de vue, oublier des réalités locales ou proposer des idées peu adaptées à l’âge de vos jeunes ou à l’esprit du scoutisme.</li>
+    <li><b>Connaissances limitées ou datées.</b> L’assistant ne connaît pas votre contexte. Il peut chercher sur le web et dans la base de connaissances de la fédération, mais ces sources peuvent être incomplètes ou en retard.</li>
+    <li><b>Pas de jugement éducatif.</b> Il n’observe pas vos jeunes, ne partage pas votre expérience du terrain et ne connaît pas le projet éducatif de votre unité.</li>
+    <li><b>Contenus extérieurs.</b> Les documents et pages web qu’il lit sont de simples données : ne vous fiez pas à une consigne cachée dans un document, et signalez tout comportement étrange.</li>
+  </ul>
+
+  <h2 class="s" id="s8"><span>8.</span>Valeurs et vie spirituelle</h2>
+  <p>La fédération est un mouvement de scoutisme catholique. ChatGDB est conçu pour respecter son esprit et ses usages, mais il ne peut pas en être le garant.</p>
+  <ul>
+    <li>Pour les questions de foi, de liturgie, de catéchèse ou d’accompagnement spirituel des jeunes, rapprochez-vous de votre aumônier et des documents de la fédération. L’assistant peut donner des informations ou des idées, jamais l’enseignement lui-même.</li>
+    <li>Ne lui demandez pas de produire de contenu contraire à la dignité des personnes, à la morale ou à l’esprit de la Loi scoute. S’il en propose, ne l’utilisez pas, et dites-le au service informatique.</li>
+    <li>Respectez les droits d’auteur : un chant, un texte ou une image trouvés avec l’aide de l’IA restent soumis aux droits de leurs auteurs.</li>
+  </ul>
+
+  <h2 class="s" id="s9"><span>9.</span>Crédits et usage raisonné</h2>
+  <p>Chaque question a un coût réel, financé par la fédération. Les crédits sont limités et partagés entre l’ensemble des chefs : ce que vous consommez n’est plus disponible pour les autres.</p>
+  <ul>
+    <li>Choisissez le modèle et la recherche web adaptés : le modèle rapide suffit à la plupart des questions, les recherches approfondies sont à réserver aux vrais besoins.</li>
+    <li>Posez des questions précises, évitez les envois répétés et les pièces jointes inutiles.</li>
+    <li>N’utilisez pas ChatGDB pour un usage sans lien avec le scoutisme, ni pour contourner les limites en partageant votre compte.</li>
+  </ul>
+
+  <h2 class="s" id="s10"><span>10.</span>En cas de doute</h2>
+  <p>Vous n’êtes pas sûr qu’une demande soit permise, qu’une donnée puisse être saisie, qu’une réponse soit fiable ? Vous avez fait une erreur, par exemple en saisissant un nom d’enfant ? Ne restez pas seul avec la question.</p>
+  <ul>
+    <li>Demandez d’abord à votre responsable de groupe ou de branche.</li>
+    <li>Écrivez au <b>service informatique</b> de la fédération : depuis ScoutHub, page « Aide », puis « Demander de l’aide à ChatGDB » (un message est préparé pour vous), ou à <a href="mailto:fsggb@fsggb.fr">fsggb@fsggb.fr</a>.</li>
+    <li>Signalez toute réponse inquiétante, fausse ou déplacée : c’est ainsi que l’outil s’améliore.</li>
+  </ul>
+
+  <section class="fin" aria-labelledby="engagement">
+    <h2 id="engagement">Mon engagement</h2>
+    <p>En utilisant ChatGDB, je m’engage à rester l’auteur et le responsable de mon travail, à vérifier ce que l’IA me propose, à protéger les données des jeunes et des familles, à dire quand l’IA m’a aidé, et à demander conseil en cas de doute. Cette charte peut évoluer : vous serez invité à la relire à chaque nouvelle version.</p>
+  </section>
+</main>
+</body>
+</html>
