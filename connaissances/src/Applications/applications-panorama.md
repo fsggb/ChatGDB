@@ -9,7 +9,7 @@ sources:
   - titre: ScoutHub - fiche CHATGDB.md
     url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
 mots_cles: applications, ScoutHub, quelle application, outil, bureautique, création, CAO, cartographie, panorama, liste, choisir
-liens: app-divinumofficium, app-scouthub, app-chatgdb, app-scoutbibliotheque, app-scoutmap, app-cathia, app-soleadworks, app-solidcraft, app-cadcraft, app-word, app-excel, app-powerpoint, app-pdf, app-photoshop, app-illustrator, app-indesign, app-lightroom, app-figma, app-draw, app-premiere, app-aftereffects, app-protools, app-substancepainter, suite-craft-mcp
+liens: app-divinumofficium, app-scouthub, app-chatgdb, app-scoutbibliotheque, app-scoutmap, app-cathia, app-soleadworks, app-solidcraft, app-cadcraft, app-word, app-excel, app-powerpoint, app-pdf, app-photoshop, app-illustrator, app-indesign, app-lightroom, app-figma, app-draw, app-premiere, app-aftereffects, app-protools, app-substancepainter, app-boutique, suite-craft-mcp
 resume: Liste de toutes les applications de ScoutHub avec une ligne par application, leur adresse et le tableau des tâches scoutes courantes indiquant quelle application utiliser. Point d'entrée pour choisir le bon outil avant de lire la fiche détaillée.
 ---
 
@@ -45,7 +45,7 @@ resume: Liste de toutes les applications de ScoutHub avec une ligne par applicat
 | SolidWorks (Conception et CAO) | SolidCraft | /ScoutHub/SolidCraft/?lang=fr | CAO 3D paramétrique, STEP/STL/3MF | app-solidcraft |
 | Cartes IGN (Cartographie) | ScoutMap | /ScoutHub/ScoutMap/ | cartes IGN, itinéraires, azimuts, GPX, impression | app-scoutmap |
 | Divinum Officium (Vie spirituelle) | messe et bréviaire | /ScoutHub/DivinumOfficium/ | messe du jour et huit heures de l'office en latin, traduction française de la messe, hors connexion | app-divinumofficium |
-| Boutique GDB | boutique en ligne | https://boutique.fsggb.fr/ | uniformes, insignes, accessoires | (hors ScoutHub) |
+| Boutique GDB | boutique en ligne | https://boutique.fsggb.fr/ | uniformes, insignes, accessoires | app-boutique (hors ScoutHub) |
 L'administrateur peut renommer, réordonner ou masquer des tuiles : l'accueil peut différer légèrement.
 
 ## Quelle application pour quelle tâche scoute ?
