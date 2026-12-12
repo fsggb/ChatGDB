@@ -169,3 +169,11 @@ Chaque assemblage ouvre une fenêtre en 3 colonnes (réglages, aperçu 3D, sché
 
 ## Plan
 Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feuille, format) avec le symbole de projection européenne ; logo SoLeadWorks à côté. Vues, captures et images se déplacent et se redimensionnent à la poignée.
+
+## Mises à jour de l'interface et des modèles (décembre 2026)
+- Le ruban ressemble à celui d'Office. L'onglet Édition n'existe plus : Dupliquer, Répétition, Poser au sol et Supprimer sont dans **Construire** (groupe Édition) ; Collisions et Liste des opérations sont dans Contrôle ; Grouper, Dégrouper, Détacher, Rattacher sont réservés au mode expert.
+- Le cube de vues a des arêtes arrondies (congés), comme dans FreeCAD.
+- Le format d'enregistrement est **.slw.html** (SoLeadWorks). Les anciens fichiers .cathia.html s'ouvrent toujours.
+- Les modèles de référence sont des fichiers complets stockés dans le dépôt GitHub (`library/verifies/<modèle>.slw.html`), ouverts instantanément ; le bouton « Personnaliser… » ouvre la fenêtre de réglage (3 étapes).
+- Les claies tressées gardent obligatoirement une petite traverse centrale. Les mi-bois entre une traverse et un poteau sont chevillés.
+- Table de prépa avec étagère (`cuisine`) : `cote` = droite, gauche ou deux (colonne de chaque côté) ; `nbb` = 1 à 3 plateaux sous le plan (`dessous` : filet, droit, fendu, non).
