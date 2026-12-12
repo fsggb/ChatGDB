@@ -153,7 +153,7 @@
   async function lancerCommandes(f, cmds) {
     if (!Array.isArray(cmds) || !cmds.length) return;
     for (let i = 0; i < 120; i++) {
-      let api = null; try { const w = f.contentWindow; const m = /\/ScoutHub\/([^/]+)\//.exec(w.location.pathname); api = m && API_APPS[m[1]] && w[API_APPS[m[1]]]; } catch { /* page pas encore prête */ }
+      let api = null; try { const w = f.contentWindow; const m = dossierDe(w.location.pathname); api = m && API_APPS[m] && w[API_APPS[m]]; } catch { /* page pas encore prête */ }
       if (api && typeof api.execute === "function") {
         for (const c of cmds.slice(0, 30)) { try { await api.execute(String(c.commande || ""), c.parametres && typeof c.parametres === "object" ? c.parametres : {}); } catch { /* commande refusée : on continue */ } }
         return;
@@ -384,13 +384,15 @@
   // ChatGDB appelle ce canal directement, sans cliquer, avec les mêmes commandes et la même exactitude que le serveur MCP.
   const API_APPS = { Word: "wordcraft", Excel: "gridcraft", PowerPoint: "deckcraft", PDF: "pdfcraft", Photoshop: "photocraft", Premiere: "filmcraft", Illustrator: "vectorcraft",
     InDesign: "designcraft", Lightroom: "lightcraft", Figma: "figcraft", SubstancePainter: "texturecraft", AfterEffects: "effectcraft", ProTools: "soundcraft",
-    CADCraft: "cadcraft", SolidCraft: "solidcraft", SoLeadWorks: "solidcraft", ScoutMap: "scoutmap" };
+    CADCraft: "cadcraft", SolidCraft: "solidcraft", SoLeadWorks: "solidcraft", ScoutMap: "scoutmap", CathIA: "cathia" };
+  // Dossier de l'application d'après l'adresse de son cadre : « /ScoutHub/Word/ » (assemblée par ScoutHub) ou « /CathIA/ » (publiée seule, même domaine)
+  const dossierDe = chemin => (/^\/(?:ScoutHub\/)?([^/]+)\//.exec(String(chemin || "")) || [])[1] || "";
   const METHODE_OK = /^(engine|document|ui|render)\.[A-Za-z0-9_.]{1,60}$/, COMMANDE_OK = /^[A-Za-z0-9_.:-]{1,90}$/;
   function apiDe() {
     try {
       const w = frame && frame.contentWindow; if (!w || frame.isHote) return null;
-      const m = /\/ScoutHub\/([^/]+)\//.exec(w.location.pathname), id = m && API_APPS[m[1]], api = id && w[id];
-      return api && typeof api === "object" && (typeof api.request === "function" || typeof api.execute === "function" || typeof api.command === "function") ? { id, nom: m[1], api } : null;
+      const m = dossierDe(w.location.pathname), id = m && API_APPS[m], api = id && w[id];
+      return api && typeof api === "object" && (typeof api.request === "function" || typeof api.execute === "function" || typeof api.command === "function") ? { id, nom: m, api } : null;
     } catch { return null; }
   }
   const delai = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error("l'application n'a pas répondu en " + Math.round(ms / 1000) + " s"); })]);
@@ -408,7 +410,7 @@
   async function apiCraft(a, input) {
     let A = apiDe();
     if (!A) {      // application Craft connue mais encore en train de démarrer (WebAssembly) : on attend son serveur de commandes jusqu'à 45 s
-      let connue = false; try { const m = /\/ScoutHub\/([^/]+)\//.exec(frame.contentWindow.location.pathname); connue = !!(m && API_APPS[m[1]]); } catch { /* page d'un autre site */ }
+      let connue = false; try { const m = dossierDe(frame.contentWindow.location.pathname); connue = !!(m && API_APPS[m]); } catch { /* page d'un autre site */ }
       for (let i = 0; connue && !A && i < 90; i++) { await wait(500); A = apiDe(); }
     }
     if (!A) return { texte: "Cette application n'offre pas (ou pas encore) de serveur de commandes dans ce navigateur : agis comme une personne avec « chercher », « cliquer », « taper » et « capture ». Si elle vient d'être ouverte, attends quelques secondes (elle démarre) puis réessaie." };
