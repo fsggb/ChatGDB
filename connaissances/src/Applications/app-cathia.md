@@ -16,7 +16,7 @@ resume: CathIA est l'application web de conception 3D de la FSGGB pour le froiss
 ---
 
 ## À quoi sert CathIA (SoLeadWorks)
-CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert à concevoir en 3D les **constructions de froissartage** : tables, bancs, établis, fauteuils, étagères, vaisseliers, tables à feu… en bois rond (perches). Pour une patrouille : dessiner le meuble avant le camp, vérifier qu'il tient, sortir le plan coté et la **liste de matériel** (perches, longueurs, diamètres), puis suivre le montage pas à pas.
+CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert à concevoir en 3D les **constructions de froissartage** : tables, bancs, établis, fauteuils, étagères, tables de prépa avec colonne d’étagères, vaisseliers… en bois rond (perches). Pour une patrouille : dessiner le meuble avant le camp, vérifier qu'il tient, sortir le plan coté et la **liste de matériel** (perches, longueurs, diamètres), puis suivre le montage pas à pas.
 
 ## Ouvrir CathIA
 - Adresse : https://fsggb.github.io/CathIA/ (dossier du dépôt CathIA, publié par GitHub Pages ; l'ancienne version Apps Script n'est plus utilisée). Nom affiché : **SoLeadWorks** (ancien nom : CathIA) ; à ne pas confondre avec l'ancien outil SoLeadWorks (ScoutCraft, /SoLeadWorks/), qui est une autre application.
@@ -77,7 +77,7 @@ CathIA n'a plus d'assistant intégré : c'est **ChatGDB qui le pilote** (même c
 - Les paramètres sont vérifiés (nombres, bornes, choix, pièces trouvées par identifiant ou par nom). Une commande refusée **ne change rien** au projet, et chaque commande est **une seule étape d'historique** (`edition.annuler` la défait).
 - Un lot peut être **atomique** (`engine.batch` avec `atomique: true` : si une étape échoue, tout est annulé).
 - Règle de travail conseillée : inspecter, agir, inspecter, puis vérifier `controle.collisions`, `controle.stabilite` et `controle.materiel` ; proposer `plan.disposition_auto` pour la mise en plan.
-- Un meuble courant se construit en une commande : `modele.creer` (établi, banc, banc à dossier, fauteuil, table à pieds en X, table de prépa, étagère, vaisselier, table à feu ; réglages avec `modele.lister`).
+- Un meuble courant se construit en une commande : `modele.creer` (établi, banc, banc à dossier, fauteuil, table à pieds en X, table de prépa, table de prépa avec étagère, étagère, vaisselier ; réglages avec `modele.lister`). Depuis l’interface, la fenêtre « Créer à partir d’un modèle » se fait en 3 étapes (Dimensions, Plateaux et étagères, Assemblage) avec des choix visuels ; les réglages fins sont repliés. Types de plateau : claies droites (dans des quarts de bois), claies tressées (sans traverses de largeur intermédiaires : seulement en haut et en bas du meuble), planches fendues (demi-rondins sur quarts de bois), filet de ficelle, ou aucun. Dans la table de prépa avec étagère, une étagère prolonge toujours le plan de travail sur la colonne (plus simple et plus solide), et le plateau du dessous se prolonge aussi sur la colonne.
 
 ### Commandes
 
@@ -111,7 +111,7 @@ CathIA n'a plus d'assistant intégré : c'est **ChatGDB qui le pilote** (même c
 
 #### Modèles
 - `modele.lister` : Meubles prêts à régler et à construire (établi, banc, table, étagère…), avec leurs réglages.
-- `modele.creer` : Construit un meuble complet avec ses assemblages. Réglages : voir modele.lister. Paramètres : modele* (etabli|banc|fauteuil|bancdos|bancdiag|table|prepa|cuisine|etagere|vaisselier|feu), reglages.
+- `modele.creer` : Construit un meuble complet avec ses assemblages. Réglages : voir modele.lister. Paramètres : modele* (etabli|banc|fauteuil|bancdos|bancdiag|table|prepa|cuisine|etagere|vaisselier), reglages. Réglages utiles : étagère `nb` (2 à 6), `ty` et `haut` (droit|tresse|fendu|filet) ; table de prépa `dessous` (filet|droit|tresse|fendu|non) ; table de prépa avec étagère `nb` (étagères au-dessus du plan, 1 à 4), `etage` (droit|tresse|fendu|filet), `dessous` (filet|droit|fendu|non), `cote` (droite|gauche).
 
 #### Sélection
 - `selection.definir` : Sélectionne des pièces (liste vide : tout désélectionner). Paramètres : pieces.
