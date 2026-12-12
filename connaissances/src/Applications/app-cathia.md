@@ -1,6 +1,6 @@
 ---
 id: app-cathia
-titre: CathIA, conception 3D pour le froissartage
+titre: SoLeadWorks (CathIA), conception 3D pour le froissartage
 theme: Applications
 type: application
 sources:
@@ -15,27 +15,30 @@ liens: app-soleadworks, app-scouthub, applications-panorama, app-solidcraft
 resume: CathIA est l'application web de conception 3D de la FSGGB pour le froissartage, les constructions de camp en bois rond. La fiche explique son interface (menus, rail, barre d'outils), les commandes que ChatGDB peut exécuter, comment créer des traverses, les façonner, les assembler (tenon, mi-bois, queue d'aronde, chevilles, brêlage), vérifier la stabilité, partir d'un modèle, faire la mise en plan cotée et la liste de matériel, et où sont enregistrés les projets.
 ---
 
-## À quoi sert CathIA
+## À quoi sert CathIA (SoLeadWorks)
 CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert à concevoir en 3D les **constructions de froissartage** : tables, bancs, établis, fauteuils, étagères, vaisseliers, tables à feu… en bois rond (perches). Pour une patrouille : dessiner le meuble avant le camp, vérifier qu'il tient, sortir le plan coté et la **liste de matériel** (perches, longueurs, diamètres), puis suivre le montage pas à pas.
 
 ## Ouvrir CathIA
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/CathIA/ (version GitHub Pages, recommandée ; aussi https://fsggb.github.io/CathIA/). Une version Google Apps Script existe en parallèle.
-- Utilisable sans compte ; l'enregistrement dans Google Drive demande la connexion Google.
+- Adresse : https://fsggb.github.io/CathIA/ (dossier du dépôt CathIA, publié par GitHub Pages ; l'ancienne version Apps Script n'est plus utilisée). Nom affiché : **SoLeadWorks** (ancien nom : CathIA) ; à ne pas confondre avec l'ancien outil SoLeadWorks (ScoutCraft, /SoLeadWorks/), qui est une autre application.
+- Utilisable sans compte ; l'enregistrement dans Google Drive demande la connexion Google (fenêtre Google, accès limité aux seuls fichiers créés par l'application).
 
 ## Interface
-- **En-tête** marine : logo, menus **Fichier, Édition, Affichage, Aide**, titre du projet (modifiable), annuler / rétablir, historique, messages récents (cloche), bascule **Simple / Expert**, réglages, compte.
+- **En-tête** marine : logo, titre du projet (modifiable), enregistrement automatique, annuler / rétablir, historique, messages récents (cloche), bascule **Simple / Expert**, réglages, compte Google.
 - **Rail à gauche** (barre du bas sur téléphone) : **Accueil**, **Modèle 3D**, **Plan** (mise en plan), **Nomenclature** (mode expert), **Modèles** (références) et **Communauté** (modèles partagés), **Aide**.
 - **Barre d'outils** sous l'en-tête, propre à l'espace : dans Modèle 3D, onglets **Créer** et **Façonner et assembler** ; **Formes** et **Esquisse** en mode expert.
 - **Panneau latéral** à gauche (liste des pièces, groupes, réglages de la pièce sélectionnée) et **vue 3D** ; les dimensions se règlent à gauche ou en cliquant sur les cotes orange.
-- Un bouton indisponible explique pourquoi (par exemple « Sélectionnez d'abord une seule pièce de bois »). Les messages s'empilent en bas puis se rangent dans la cloche.
+- Un bouton indisponible explique pourquoi (par exemple « Sélectionnez d'abord une seule pièce de bois »). Les simples indications s'affichent dans une bulle discrète au bas de l'écran ; seuls les succès, avertissements et erreurs ouvrent une carte (en haut à droite), l'historique est dans la cloche.
 - Unités : **centimètres** (millimètres au choix dans Réglages).
 
 Contenu de la barre d'outils :
-- **Menu Fichier** : Nouveau, Ouvrir, Enregistrer, .json, Drive (si connecté), Exporter (PDF du plan, PDF/PNG de la vue 3D, PNG, SVG du plan, matériel CSV), Imprimer le plan.
-- **Créer** : Traverse, Modèles de référence, Modèles partagés ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif).
+- **Onglet Fichier** : Nouveau, Ouvrir, Enregistrer (fichier sur l'appareil), Enregistrer en .json, **Enregistrer dans Drive**, **Proposer à la communauté**, Exporter…, Imprimer le plan, Modèles de référence, Communauté, Accueil.
+- **Créer** : Traverse ; Modèles de référence, Communauté ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif). Autres onglets : **Édition** (annuler, dupliquer, grouper, collisions, aimant…), **Affichage** (vues isométrique, face, dessus, droite, cadrer ; orthogonale, cotes 3D, grille, transparence ; mode expert), **Aide**.
 - **Façonner et assembler** : Façonner (Fendre en planches, Quart de bois, Couper, Pointe) ; Assemblages (Tenon, Mi-bois, Queue d'aronde, Chevilles, Brêlage « dernier recours ») ; Contrôle (Stabilité) ; Booléens en mode expert (Union, A − B, Intersection).
-- **Mise en plan** : Nouvelle page, Supprimer la page, Imprimer ; Ajouter une projection…, Disposition auto, Feuille Installation + détails, Vue de détail, Capture 3D, Image, Nomenclature, Texte ; Cotation (horizontale, verticale, alignée, angle, diamètre, suppression) ; Feuille (paramètres, traits cachés, axes).
+- **Plan** (méthode inspirée de FreeCAD TechDraw, dans l'ordre) : **1 · Feuille** (nouvelle page, format et cartouche) ; **2 · Vues** (ajouter une vue, disposition auto, feuilles auto installation + détails, vue de détail, capture 3D) ; **3 · Cotes** (sélection, **Cote (auto)** : un clic sur une arête donne sa longueur, deux points donnent horizontale / verticale / alignée selon la direction, puis un clic place la cote ; horizontale, verticale, alignée, angle, diamètre) ; **4 · Annotations** (texte, image, nomenclature) ; **5 · Affichage et sortie** (traits cachés, axes, exporter, imprimer). Molette : zoom régulier (on ne peut pas dézoomer au-delà de la feuille entière) ; aucun élément ne peut sortir de la feuille.
 - **Expert** : Formes (bloc, cylindre, tube rond, tube carré, cornière, sphère, cône…), Esquisse (polyligne, rectangle, cercle, contraintes, extrusion, révolution, congé, chanfrein), Nomenclature.
+
+## Communauté
+Les modèles de la communauté sont des fichiers du dépôt GitHub CathIA, dossier `library/communaute/` (un modèle = `nom.cathia.html` + `nom.fiche.json`, ou un sous-dossier). Pour proposer un modèle : Fichier > Proposer à la communauté, puis déposer les deux fichiers téléchargés dans ce dossier du dépôt ; l'équipe valide, et le site recalcule l'index à la publication. Les modèles « vérifiés » sont dans `library/verifies/`.
 
 ## Pas à pas
 ### Construire un assemblage simple
