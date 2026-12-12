@@ -25,7 +25,7 @@ CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert 
 ## Interface
 - **En-tête** marine : logo, titre du projet (modifiable), enregistrement automatique, annuler / rétablir, historique, messages récents (cloche), bascule **Simple / Expert**, réglages, compte Google.
 - **Rail à gauche** (barre du bas sur téléphone) : **Accueil**, **Modèle 3D**, **Plan** (mise en plan), **Nomenclature** (mode expert), **Modèles** (références) et **Communauté** (modèles partagés), **Aide**.
-- **Barre d'outils** sous l'en-tête, propre à l'espace : dans Modèle 3D, onglets **Créer** et **Façonner et assembler** ; **Formes** et **Esquisse** en mode expert.
+- **Barre d'outils** sous l'en-tête, propre à l'espace : dans Modèle 3D, un seul onglet **Construire** (pièces, façonnage, assemblages dont l'équerre, parois, contrôle) ; **Formes** et **Esquisse** en mode expert.
 - **Panneau latéral** à gauche (liste des pièces, groupes, réglages de la pièce sélectionnée) et **vue 3D** ; les dimensions se règlent à gauche ou en cliquant sur les cotes orange.
 - Un bouton indisponible explique pourquoi (par exemple « Sélectionnez d'abord une seule pièce de bois »). Les simples indications s'affichent dans une bulle discrète au bas de l'écran ; seuls les succès, avertissements et erreurs ouvrent une carte (en haut à droite), l'historique est dans la cloche.
 - Unités : **centimètres** (millimètres au choix dans Réglages).
@@ -33,7 +33,7 @@ CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert 
 Contenu de la barre d'outils :
 - **Onglet Fichier** : Nouveau, Ouvrir, Enregistrer (fichier sur l'appareil), Enregistrer en .json, **Enregistrer dans Drive**, **Proposer à la communauté**, Exporter…, Imprimer le plan, Modèles de référence, Communauté, Accueil.
 - **Créer** : Traverse ; Modèles de référence, Communauté ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif). Autres onglets : **Édition** (annuler, dupliquer, grouper, collisions, aimant…), **Affichage** (vues isométrique, face, dessus, droite, cadrer ; orthogonale, cotes 3D, grille, transparence ; mode expert), **Aide**.
-- **Façonner et assembler** : Façonner (Fendre en planches, Quart de bois, Couper, Pointe) ; Assemblages (Tenon, Mi-bois, Queue d'aronde, Chevilles, Brêlage « dernier recours ») ; Contrôle (Stabilité) ; Booléens en mode expert (Union, A − B, Intersection).
+- **Construire** (suite de l'onglet) : Façonner (Fendre en planches, Quart de bois, Couper, Pointe) ; Assemblages (Tenon, Mi-bois, Queue d'aronde, Chevilles, Brêlage « dernier recours ») ; Contrôle (Stabilité) ; Booléens en mode expert (Union, A − B, Intersection).
 - **Plan** (méthode inspirée de FreeCAD TechDraw, dans l'ordre) : **1 · Feuille** (nouvelle page, format et cartouche) ; **2 · Vues** (ajouter une vue, disposition auto, feuilles auto installation + détails, vue de détail, capture 3D) ; **3 · Cotes** (sélection, **Cote (auto)** : un clic sur une arête donne sa longueur, deux points donnent horizontale / verticale / alignée selon la direction, puis un clic place la cote ; horizontale, verticale, alignée, angle, diamètre) ; **4 · Annotations** (texte, image, nomenclature) ; **5 · Affichage et sortie** (traits cachés, axes, exporter, imprimer). Molette : zoom régulier (on ne peut pas dézoomer au-delà de la feuille entière) ; aucun élément ne peut sortir de la feuille.
 - **Expert** : Formes (bloc, cylindre, tube rond, tube carré, cornière, sphère, cône…), Esquisse (polyligne, rectangle, cercle, contraintes, extrusion, révolution, congé, chanfrein), Nomenclature.
 
@@ -44,12 +44,12 @@ Les modèles de la communauté sont des fichiers du dépôt GitHub CathIA, dossi
 ### Construire un assemblage simple
 1. Créer > **Traverse** (bois rond, à l'aplomb au départ) ; régler diamètre et longueur à gauche ou sur les cotes orange.
 2. Déplacer avec les flèches droites, tourner avec les petites flèches courbes ; CathIA affiche l'inclinaison par rapport à la verticale et au sol.
-3. Ajouter une seconde traverse, sélectionner les deux pièces, Façonner et assembler > **Mi-bois** (ou Tenon, Queue d'aronde…). Une fenêtre s'ouvre avec un aperçu 3D en direct et un schéma ; le texte en bas rappelle ce que bloque l'assemblage. Valider avec **Créer**.
+3. Ajouter une seconde traverse, sélectionner les deux pièces, Construire > Assemblages > **Mi-bois** (ou Tenon, Queue d'aronde…). Une fenêtre s'ouvre avec un aperçu 3D en direct et un schéma ; le texte en bas rappelle ce que bloque l'assemblage. Valider avec **Créer**.
 4. Une pièce peut cumuler plusieurs assemblages ; chaque opération se modifie (✎) ou se supprime sans toucher aux autres. Les pièces assemblées se déplacent ensemble (Édition > Désolidariser pour les séparer).
 5. Allonger une pièce après coup : les assemblages qui la touchent sont recalculés.
 
 ### Vérifier la stabilité
-Façonner et assembler > Contrôle > **Stabilité** : CathIA calcule les degrés de liberté de toute la structure (« 1 mobilité restante », la pièce mobile est sélectionnée, ou « rigide »). Ce que bloque chaque assemblage :
+Construire > Contrôle > **Stabilité** : CathIA calcule les degrés de liberté de toute la structure (« 1 mobilité restante », la pièce mobile est sélectionnée, ou « rigide »). Ce que bloque chaque assemblage :
 | Assemblage | Degrés bloqués | Reste libre |
 |---|---|---|
 | Tenon rond | 4 | rotation autour du tenon, retrait |
@@ -86,7 +86,7 @@ CathIA n'a plus d'assistant intégré : c'est **ChatGDB qui le pilote** (même c
 - `projet.nouveau` : Efface le projet en cours (annulable avec edition.annuler).
 - `projet.charger` : Remplace le projet par des données CathIA (objet obtenu avec projet.exporter). Paramètres : donnees*.
 - `projet.exporter` : Renvoie les données complètes du projet, à ranger ou à recharger plus tard.
-- `projet.informations` : Titre, société, désignation, matière, référence, indice du plan. Paramètres : titre, societe, designation, matiere, reference, indice, echelle.
+- `projet.informations` : Titre, dessinateur, référence et échelle du cartouche. Paramètres : titre, designation, reference, echelle.
 - `projet.parametres` : Unité d’affichage, pas de déplacement et de rotation, aimant. Paramètres : unite (cm|mm), pas_deplacement_mm (1|5|10|50|100), pas_rotation_deg (1|5|15|45|90), aimant.
 
 #### Pièces
@@ -162,3 +162,10 @@ Règle du tiers : une mortaise ne dépasse pas le tiers du diamètre de la pièc
 - Comment obtenir le plan coté et la liste des perches à couper ?
 - Où sont enregistrés mes projets CathIA ?
 - Quelle différence entre CathIA et SoLeadWorks ?
+
+
+## Menu d'action et degrés de liberté
+Chaque assemblage ouvre une fenêtre en 3 colonnes (réglages, aperçu 3D, schéma et degrés de liberté) sans défilement sur PC. Les degrés de liberté dépendent de l'assemblage : tenon rond (4 bloqués : reste le tour et la sortie), tenon plat (5 : reste la sortie), queue d'aronde (5 : reste la coulisse), mi-bois (5, rigide avec cheville), cheville seule (5 : reste la rotation), brêlage en X (reste les ciseaux), équerre (bloque les ciseaux).
+
+## Plan
+Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feuille, format) avec le symbole de projection européenne ; logo SoLeadWorks à côté. Vues, captures et images se déplacent et se redimensionnent à la poignée.
