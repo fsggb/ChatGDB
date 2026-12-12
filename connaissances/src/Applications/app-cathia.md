@@ -6,13 +6,13 @@ type: application
 sources:
   - titre: CathIA - fiche CHATGDB.md et README.md
     url: https://github.com/fsggb/CathIA
-  - titre: CathIA - src/app.js (ruban, aide intégrée)
-    url: https://github.com/fsggb/CathIA/blob/main/src/app.js
+  - titre: CathIA - src/core.js (commandes pilotables)
+    url: https://github.com/fsggb/CathIA/blob/main/src/core.js
   - titre: CathIA - tuto-video-stabilite.md
     url: https://github.com/fsggb/CathIA/blob/main/tuto-video-stabilite.md
 mots_cles: CathIA, froissartage, 3D, perche, traverse, tenon, mortaise, mi-bois, queue d'aronde, cheville, brêlage, claies, filet, plateau, stabilité, mise en plan, nomenclature, liste de matériel, meuble de camp, établi, table
 liens: app-soleadworks, app-scouthub, applications-panorama, app-solidcraft
-resume: CathIA est l'application web de conception 3D de la FSGGB pour le froissartage, les constructions de camp en bois rond. La fiche explique son ruban, comment créer des traverses, les façonner, les assembler (tenon, mi-bois, queue d'aronde, chevilles, brêlage), vérifier la stabilité, partir d'un modèle, faire la mise en plan cotée et la liste de matériel, et où sont enregistrés les projets.
+resume: CathIA est l'application web de conception 3D de la FSGGB pour le froissartage, les constructions de camp en bois rond. La fiche explique son interface (menus, rail, barre d'outils), les commandes que ChatGDB peut exécuter, comment créer des traverses, les façonner, les assembler (tenon, mi-bois, queue d'aronde, chevilles, brêlage), vérifier la stabilité, partir d'un modèle, faire la mise en plan cotée et la liste de matériel, et où sont enregistrés les projets.
 ---
 
 ## À quoi sert CathIA
@@ -23,18 +23,19 @@ CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert 
 - Utilisable sans compte ; l'enregistrement dans Google Drive demande la connexion Google.
 
 ## Interface
-- **Onglets du ruban** : Fichier, Créer, Façonner et assembler (Opérations), Mise en plan, Nomenclature ; en **mode expert** s'ajoutent Édition, Formes et Esquisse (bouton « Passer en mode expert / simple » en haut à droite).
-- À droite des onglets : Annuler, Rétablir, Paramètres (roue), mode expert, Assistant IA, Historique (revenir à une étape), Aide.
+- **En-tête** marine : logo, menus **Fichier, Édition, Affichage, Aide**, titre du projet (modifiable), annuler / rétablir, historique, messages récents (cloche), bascule **Simple / Expert**, réglages, compte.
+- **Rail à gauche** (barre du bas sur téléphone) : **Accueil**, **Modèle 3D**, **Plan** (mise en plan), **Nomenclature** (mode expert), **Modèles** (références) et **Communauté** (modèles partagés), **Aide**.
+- **Barre d'outils** sous l'en-tête, propre à l'espace : dans Modèle 3D, onglets **Créer** et **Façonner et assembler** ; **Formes** et **Esquisse** en mode expert.
 - **Panneau latéral** à gauche (liste des pièces, groupes, réglages de la pièce sélectionnée) et **vue 3D** ; les dimensions se règlent à gauche ou en cliquant sur les cotes orange.
-- Un bouton indisponible explique pourquoi (par exemple « Sélectionnez d'abord une seule pièce de bois »).
-- Unités : **centimètres** (millimètres au choix dans Paramètres).
+- Un bouton indisponible explique pourquoi (par exemple « Sélectionnez d'abord une seule pièce de bois »). Les messages s'empilent en bas puis se rangent dans la cloche.
+- Unités : **centimètres** (millimètres au choix dans Réglages).
 
-Contenu des onglets :
-- **Fichier** : Accueil, Nouveau, Ouvrir, Enregistrer, Fichier .json ; Exporter : PDF du plan, PDF vue 3D, PNG vue 3D, PNG du plan, SVG du plan, Matériel CSV, Imprimer le plan ; Paramètres, mode expert, Aide.
+Contenu de la barre d'outils :
+- **Menu Fichier** : Nouveau, Ouvrir, Enregistrer, .json, Drive (si connecté), Exporter (PDF du plan, PDF/PNG de la vue 3D, PNG, SVG du plan, matériel CSV), Imprimer le plan.
 - **Créer** : Traverse, Modèles de référence, Modèles partagés ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif).
 - **Façonner et assembler** : Façonner (Fendre en planches, Quart de bois, Couper, Pointe) ; Assemblages (Tenon, Mi-bois, Queue d'aronde, Chevilles, Brêlage « dernier recours ») ; Contrôle (Stabilité) ; Booléens en mode expert (Union, A − B, Intersection).
-- **Mise en plan** : Nouvelle page, Supprimer la page, Imprimer ; Ajouter une projection…, Disposition auto, Feuille Installation + détails, Vue de détail, Capture 3D, Image, Nomenclature, Texte ; Cotation (horizontale, verticale, alignée, angle, diamètre) ; Paramètres de feuille, Traits cachés, Axes.
-- **Expert** : Formes (bloc, cylindre, tube rond, tube carré, cornière, sphère, cône…), Esquisse (polyligne, rectangle, cercle, contraintes, extrusion, révolution, congé, chanfrein).
+- **Mise en plan** : Nouvelle page, Supprimer la page, Imprimer ; Ajouter une projection…, Disposition auto, Feuille Installation + détails, Vue de détail, Capture 3D, Image, Nomenclature, Texte ; Cotation (horizontale, verticale, alignée, angle, diamètre, suppression) ; Feuille (paramètres, traits cachés, axes).
+- **Expert** : Formes (bloc, cylindre, tube rond, tube carré, cornière, sphère, cône…), Esquisse (polyligne, rectangle, cercle, contraintes, extrusion, révolution, congé, chanfrein), Nomenclature.
 
 ## Pas à pas
 ### Construire un assemblage simple
@@ -66,10 +67,75 @@ Sélectionner deux supports parallèles (deux traverses), puis Créer > Plateau,
 ### Plan et liste de matériel
 Onglet **Mise en plan** : pages multiples, projections, disposition automatique, feuille d'installation avec détails, cotes, nomenclature déplaçable, cartouche modifiable en cliquant le texte, impression. Onglet **Nomenclature** : liste des pièces et des opérations, export CSV.
 
-## Assistant (ChatGDB)
-- Bouton **Assistant** en haut à droite. Pour une personne **connectée à ScoutHub**, l'assistant est **ChatGDB**, sans clé à fournir, dans la limite de ses crédits ChatGDB ; la réponse s'affiche au fil de l'eau.
-- Il connaît la base de connaissances de la fédération (froissartage, nœuds, outils…) et agit sur le projet ouvert : lister les pièces, ajouter une traverse, une courbe, une série, clayonner, assembler, modifier ou supprimer une pièce.
-- **IA et clé** : on peut aussi choisir sa propre IA (Gemini, Claude, ChatGPT, Grok, Mistral) avec sa clé personnelle, gardée dans le navigateur. Elle sert de **secours** quand ChatGDB n'est pas disponible (crédits épuisés, réseau) ; sans connexion à ScoutHub, c'est elle qui répond.
+## Piloter CathIA depuis ChatGDB
+CathIA n'a plus d'assistant intégré : c'est **ChatGDB qui le pilote** (même canal que les applications de la suite Craft et ScoutMap). L'application expose `window.cathia` avec `commands()`, `execute(id, params)`, `docInspect()` et `request(méthode, params)`.
+- **Ouvrir** CathIA avec l'action `ouvrir` (app « CathIA »), puis `api_commandes` pour lister les commandes (filtre `requete`), `api_inspecter` pour l'état du projet (pièces, assemblages, sélection, collisions, matériel, encombrement), `api_executer` pour une commande, `api_lot` pour plusieurs à la suite, `api_requete` pour `render.capture` (image PNG de la vue 3D).
+- Repère : X et Y horizontaux, **Z vers le haut**, toutes les longueurs **en mm**, rotations en degrés. Une traverse se définit par ses deux extrémités `de` et `vers`.
+- Les paramètres sont vérifiés (nombres, bornes, choix, pièces trouvées par identifiant ou par nom). Une commande refusée **ne change rien** au projet, et chaque commande est **une seule étape d'historique** (`edition.annuler` la défait).
+- Un lot peut être **atomique** (`engine.batch` avec `atomique: true` : si une étape échoue, tout est annulé).
+- Règle de travail conseillée : inspecter, agir, inspecter, puis vérifier `controle.collisions`, `controle.stabilite` et `controle.materiel` ; proposer `plan.disposition_auto` pour la mise en plan.
+- Un meuble courant se construit en une commande : `modele.creer` (établi, banc, banc à dossier, fauteuil, table à pieds en X, table de prépa, étagère, vaisselier, table à feu ; réglages avec `modele.lister`).
+
+### Commandes
+
+#### Projet
+- `projet.resume` : Titre, nombre de pièces, encombrement, collisions et liste du matériel. Paramètres : limite.
+- `projet.nouveau` : Efface le projet en cours (annulable avec edition.annuler).
+- `projet.charger` : Remplace le projet par des données CathIA (objet obtenu avec projet.exporter). Paramètres : donnees*.
+- `projet.exporter` : Renvoie les données complètes du projet, à ranger ou à recharger plus tard.
+- `projet.informations` : Titre, société, désignation, matière, référence, indice du plan. Paramètres : titre, societe, designation, matiere, reference, indice, echelle.
+- `projet.parametres` : Unité d’affichage, pas de déplacement et de rotation, aimant. Paramètres : unite (cm|mm), pas_deplacement_mm (1|5|10|50|100), pas_rotation_deg (1|5|15|45|90), aimant.
+
+#### Pièces
+- `piece.lister` : Liste détaillée des pièces (id, nom, dimensions, position, assemblage, opérations). Paramètres : limite.
+- `piece.ajouter_traverse` : Ajoute un bois rond droit entre deux points. Renvoie son identifiant. Paramètres : nom, diametre*, de*, vers*, couleur.
+- `piece.ajouter_bloc` : Ajoute une forme de base : équarri (box), cylindre, tube, sphère, cône, tube carré, cornière, profilé U, poutre I. Paramètres : forme* (box|cyl|tube|sph|cone|tcar|corn|U|I), dimensions, nom, position, couleur.
+- `piece.formes` : Liste des formes de base et de leurs dimensions (en mm).
+- `piece.ajouter_courbe` : Tube lissé qui passe par des points ; une gaule conique est possible. Avertit si le rayon de courbure est trop faible. Paramètres : nom, points*, diametre_debut*, diametre_fin.
+- `piece.modifier` : Change le nom, les dimensions (diamètre, longueur ou toute dimension de la forme) ou les extrémités d’une traverse. Paramètres : piece*, nom, diametre, longueur, de, vers, dimensions, couleur.
+- `piece.deplacer` : Déplace (dx, dy, dz) ou place (x, y, z) une ou plusieurs pièces, avec leurs pièces assemblées. Paramètres : pieces*, dx, dy, dz, x, y, z.
+- `piece.tourner` : Fixe l’orientation (degrés) d’une pièce : rotation autour de X, Y, Z. Paramètres : piece*, rx, ry, rz.
+- `piece.supprimer` : Supprime une ou plusieurs pièces (annulable). Paramètres : pieces*.
+- `piece.dupliquer` : Copie des pièces (avec leurs opérations). Paramètres : pieces*, decalage.
+- `piece.poser_au_sol` : Descend la sélection pour que sa face basse touche le sol. Paramètres : pieces*.
+
+#### Assemblages
+- `assemblage.creer` : Tenon-mortaise, mi-bois, queue d’aronde ou chevilles entre deux pièces qui se touchent. Pour un tenon, « a » porte le tenon et « b » reçoit la mortaise. Paramètres : type* (hache|scie|plat|platscie|mibois|aronde1|aronde2|cheville), a*, b*, diametre, profondeur_pct, mortaise (thru|blind).
+- `assemblage.serie` : Répète une pièce en ligne (pas en mm) ou en cercle (angle en degrés). « nombre » compte l’original. Paramètres : piece*, type* (lineaire|circulaire), nombre*, direction (X|Y|Z), pas, inverser, axe (X|Y|Z), angle, centre.
+- `assemblage.clayonner` : Claies tressées sous et sur au moins 2 supports parallèles (diamètre de 8 à 20 mm). Paramètres : supports*, diametre*, pas, debut, longueur, cavaliers.
+- `assemblage.grouper` : Range des pièces dans un assemblage nommé de l’arborescence. Paramètres : pieces*, nom.
+- `assemblage.degrouper` : Défait un assemblage de l’arborescence (les pièces restent). Paramètres : assemblage*.
+
+#### Modèles
+- `modele.lister` : Meubles prêts à régler et à construire (établi, banc, table, étagère…), avec leurs réglages.
+- `modele.creer` : Construit un meuble complet avec ses assemblages. Réglages : voir modele.lister. Paramètres : modele* (etabli|banc|fauteuil|bancdos|bancdiag|table|prepa|cuisine|etagere|vaisselier|feu), reglages.
+
+#### Sélection
+- `selection.definir` : Sélectionne des pièces (liste vide : tout désélectionner). Paramètres : pieces.
+- `selection.tout` : Sélectionne toutes les pièces.
+
+#### Vue
+- `vue.orienter` : Vue isométrique, de face, de dessus… Paramètres : vue* (iso|front|back|right|left|top|bottom).
+- `vue.cadrer` : Ajuste la caméra pour voir tout le projet.
+- `vue.projection` : Change le type de caméra. Paramètres : mode* (perspective|orthogonale).
+- `vue.cotes` : Montre ou cache les cotes orange dans la vue 3D. Paramètres : afficher*.
+- `espace.aller` : Ouvre l’accueil, le modèle 3D, la mise en plan, la nomenclature ou une bibliothèque. Paramètres : espace* (accueil|modele|plan|nomenclature|bibliotheque|partages).
+
+#### Édition
+- `edition.annuler` : Annule la dernière modification.
+- `edition.retablir` : Rétablit la modification annulée.
+
+#### Contrôle
+- `controle.collisions` : Liste les pièces qui se traversent.
+- `controle.materiel` : Quantités de bois rond, assemblages, corde, clous cavaliers, et lignes de la liste.
+- `controle.stabilite` : Analyse la mobilité du montage (degrés de liberté des assemblages).
+
+#### Plan
+- `plan.disposition_auto` : Crée la mise en plan avec les vues du modèle, disposées automatiquement.
+- `plan.feuilles_auto` : Crée une feuille d’installation et des feuilles de détail par pièce.
+
+#### Export
+- `export.fichier` : Déclenche le téléchargement d’un fichier : plan en PDF/SVG/PNG, vue 3D en PNG/PDF, matériel en CSV, projet en .json ou .html. Paramètres : format* (plan_pdf|plan_svg|plan_png|vue3d_png|vue3d_pdf|materiel_csv|projet_json|projet_html).
 
 ## Fichiers et enregistrement
 - **Enregistrer** : projet dans le Google Drive de l'utilisateur (dossier CathIA, fichier `nom.cathia` : modèle 3D en .html lisible dans tout navigateur, plan en .svg et vignette), privé, accès limité aux fichiers créés par CathIA.
