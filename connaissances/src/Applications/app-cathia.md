@@ -177,3 +177,7 @@ Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feui
 - Les modèles de référence sont des fichiers complets stockés dans le dépôt GitHub (`library/verifies/<modèle>.slw.html`), ouverts instantanément ; le bouton « Personnaliser… » ouvre la fenêtre de réglage (3 étapes).
 - Les claies tressées gardent obligatoirement une petite traverse centrale. Les mi-bois entre une traverse et un poteau sont chevillés.
 - Table de prépa avec étagère (`cuisine`) : `cote` = droite, gauche ou deux (colonne de chaque côté) ; `nbb` = 1 à 3 plateaux sous le plan (`dessous` : filet, droit, fendu, non).
+- **Personnaliser un modèle** : chaque meuble créé à partir d'un modèle (ou ouvert depuis la bibliothèque de référence) garde ses réglages ; Construire › « Personnaliser le modèle » rouvre la fenêtre en 3 étapes et remplace le meuble au même endroit.
+- **Compte intranet** : SoLeadWorks reconnaît automatiquement la personne connectée à l'intranet de la fédération (connexion unifiée), sans mot de passe ; la sauvegarde dans Drive passe par ce compte.
+- Un onglet **Contrôle** regroupe Stabilité, Collisions et Liste des opérations.
+- Sous chaque filet de la table de prépa avec colonne, des traverses de largeur empêchent la ficelle tendue de rapprocher les pieds.
