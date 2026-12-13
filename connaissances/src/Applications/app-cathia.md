@@ -189,7 +189,8 @@ Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feui
 - L'image de l'accueil alterne entre plusieurs modèles de référence (grandes images dans `library/hero/`).
 - Le dépôt GitHub s'appelle maintenant **fsggb/SoLeadWorks** (ancien nom CathIA).
 - **Plateau par plateau** : dans la fenêtre de création de la table de prépa (simple ou avec colonne), chaque plateau sous le plan et chaque étagère de la colonne porte une **pastille dorée** dans l'aperçu 3D ; un clic ouvre la liste des types (claies droites, tressées, planches fendues, filet, aucun) pour ce niveau seulement, avec « Revenir au réglage général ». Pas encore disponible pour l'étagère simple.
-- **Atelier** : le rail n'a plus de boutons séparés « Modèle 3D » et « Plan » ; un bouton **Atelier** ouvre la liste (Modèle 3D, Mise en plan, et en mode expert Esquisse, Nomenclature), comme dans SolidWorks ou FreeCAD.
+- **Atelier** : le rail n'a plus de boutons séparés « Modèle 3D » et « Plan » ; un sélecteur **Atelier** (à gauche de la barre d'onglets, avant « Fichier ») ouvre la liste (Modèle 3D, Mise en plan, et en mode expert Esquisse, Nomenclature), comme dans SolidWorks ou FreeCAD.
 - **Fichier exporté (.slw.html)** : en-tête bleu avec les logos de la fédération et de SoLeadWorks, et un **cube de vues** cliquable (Face, Dessus, Droite…) à la place des boutons de vues.
 - La bibliothèque de modèles replie ses filtres derrière un bouton « Filtres ». Le volet gauche de Fichier est clair. L'image d'accueil change toutes les 24 secondes.
+- **Mise en plan** : on déplace à la souris les vues, les textes, les images, la **nomenclature** et les **cotes** (une cote se glisse pour changer son écartement) ; la touche **Suppr** supprime l'élément sélectionné (la nomenclature se masque, elle se réaffiche dans Format et cartouche / paramètres). Le cartouche reste fixe : on clique ses cases pour les modifier.
 
