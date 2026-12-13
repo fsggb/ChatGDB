@@ -31,8 +31,8 @@ CathIA (rubrique « Conception et CAO » de ScoutHub, tuile mise en avant) sert 
 - Unités : **centimètres** (millimètres au choix dans Réglages).
 
 Contenu de la barre d'outils :
-- **Onglet Fichier** : Nouveau, Ouvrir, Enregistrer (fichier sur l'appareil), Enregistrer en .json, **Enregistrer dans Drive**, **Proposer à la communauté**, Exporter…, Imprimer le plan, Modèles de référence, Communauté, Accueil.
-- **Créer** : Traverse ; Modèles de référence, Communauté ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif). Autres onglets : **Édition** (annuler, dupliquer, grouper, collisions, aimant…), **Affichage** (vues isométrique, face, dessus, droite, cadrer ; orthogonale, cotes 3D, grille, transparence ; mode expert), **Aide**.
+- **Onglet Fichier** : Nouveau, Ouvrir, Enregistrer (fichier sur l'appareil), Enregistrer en .json, **Enregistrer dans Drive**, **Proposer à la communauté**, Exporter…, Imprimer le plan, Meubles de référence, Communauté, Accueil.
+- **Créer** : Traverse ; Meubles de référence, Communauté ; Équerre (renfort) ; Plateau, claies, filet ; PH (cordes, décoratif). Autres onglets : **Édition** (annuler, dupliquer, grouper, collisions, aimant…), **Affichage** (vues isométrique, face, dessus, droite, cadrer ; orthogonale, cotes 3D, grille, transparence ; mode expert), **Aide**.
 - **Construire** (suite de l'onglet) : Façonner (Fendre en planches, Quart de bois, Couper, Pointe) ; Assemblages (Tenon, Mi-bois, Queue d'aronde, Chevilles, Brêlage « dernier recours ») ; Contrôle (Stabilité) ; Booléens en mode expert (Union, A − B, Intersection).
 - **Plan** (méthode inspirée de FreeCAD TechDraw, dans l'ordre) : **1 · Feuille** (nouvelle page, format et cartouche) ; **2 · Vues** (ajouter une vue, disposition auto, feuilles auto installation + détails, vue de détail, capture 3D) ; **3 · Cotes** (sélection, **Cote (auto)** : un clic sur une arête donne sa longueur, deux points donnent horizontale / verticale / alignée selon la direction, puis un clic place la cote ; horizontale, verticale, alignée, angle, diamètre) ; **4 · Annotations** (texte, image, nomenclature) ; **5 · Affichage et sortie** (traits cachés, axes, exporter, imprimer). Molette : zoom régulier (on ne peut pas dézoomer au-delà de la feuille entière) ; aucun élément ne peut sortir de la feuille.
 - **Expert** : Formes (bloc, cylindre, tube rond, tube carré, cornière, sphère, cône…), Esquisse (polyligne, rectangle, cercle, contraintes, extrusion, révolution, congé, chanfrein), Nomenclature.
@@ -61,8 +61,8 @@ Construire > Contrôle > **Stabilité** : CathIA calcule les degrés de liberté
 | Brêlage | 5 | rotation d'une perche sur l'autre (d'où le triangle) |
 Ajouter une cheville bloque la rotation d'un tenon rond.
 
-### Partir d'un modèle
-Créer > **Modèles de référence** (bibliothèque : établi, banc, fauteuil, table… avec dimensions réglables) ou **Modèles partagés**.
+### Partir d'un meuble de référence
+Créer > **Meubles de référence** (bibliothèque : établi, banc, fauteuil, table… avec dimensions réglables) ou **Réalisations partagées** (onglet Communauté).
 
 ### Plateau, claies, filet
 Sélectionner deux supports parallèles (deux traverses), puis Créer > Plateau, claies, filet. Fendre / Quart de bois permettent de poser un plateau ; Répétition (linéaire ou circulaire), Clayonnage automatique et contrôle des Collisions existent aussi.
@@ -152,7 +152,7 @@ CathIA n'a plus d'assistant intégré : c'est **ChatGDB qui le pilote** (même c
 Règle du tiers : une mortaise ne dépasse pas le tiers du diamètre de la pièce. Le brêlage est un dernier recours (seul, il laisse tourner ; en triangle, il tient). Paramètres règle l'aimant, le jeu des mortaises, les liaisons.
 
 ## Limites
-- Les modèles de référence couvrent les meubles courants ; le reste se construit pièce par pièce.
+- Les meubles de référence couvrent les meubles courants ; le reste se construit pièce par pièce.
 - L'enregistrement Drive demande un compte Google et un consentement d'accès.
 
 ## Questions auxquelles la fiche répond
@@ -174,10 +174,10 @@ Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feui
 - Le ruban ressemble à celui d'Office. L'onglet Édition n'existe plus : Dupliquer, Répétition, Poser au sol et Supprimer sont dans **Construire** (groupe Édition) ; Collisions et Liste des opérations sont dans Contrôle ; Grouper, Dégrouper, Détacher, Rattacher sont réservés au mode expert.
 - Le cube de vues a des arêtes arrondies (congés), comme dans FreeCAD.
 - Le format d'enregistrement est **.slw.html** (SoLeadWorks). Les anciens fichiers .cathia.html s'ouvrent toujours.
-- Les modèles de référence sont des fichiers complets stockés dans le dépôt GitHub (`library/verifies/<modèle>.slw.html`), ouverts instantanément ; le bouton « Personnaliser… » ouvre la fenêtre de réglage (3 étapes).
+- Les meubles de référence sont des fichiers complets stockés dans le dépôt GitHub (`library/verifies/<modèle>.slw.html`), ouverts instantanément ; le bouton « Personnaliser… » ouvre la fenêtre de réglage (3 étapes).
 - Les claies tressées gardent obligatoirement une petite traverse centrale. Les mi-bois entre une traverse et un poteau sont chevillés.
 - Table de prépa avec étagère (`cuisine`) : `cote` = droite, gauche ou deux (colonne de chaque côté) ; `nbb` = 1 à 3 plateaux sous le plan (`dessous` : filet, droit, fendu, non).
-- **Personnaliser un modèle** : chaque meuble créé à partir d'un modèle (ou ouvert depuis la bibliothèque de référence) garde ses réglages ; Construire › « Personnaliser le modèle » rouvre la fenêtre en 3 étapes et remplace le meuble au même endroit.
+- **Personnaliser un meuble** : chaque meuble créé à partir d'un modèle (ou ouvert depuis la bibliothèque de référence) garde ses réglages ; Construire › « Personnaliser le meuble » rouvre la fenêtre en 3 étapes et remplace le meuble au même endroit.
 - **Compte intranet** : SoLeadWorks reconnaît automatiquement la personne connectée à l'intranet de la fédération (connexion unifiée), sans mot de passe ; la sauvegarde dans Drive passe par ce compte.
 - Un onglet **Contrôle** regroupe Stabilité, Collisions et Liste des opérations.
 - Entretoises : sous les filets, des traverses de largeur (tenons traversants qui dépassent à peine, comme des chevilles) aux **deux extrémités seulement**, sous le filet le plus bas ; elles empêchent la ficelle tendue de rapprocher les pieds. Les filets sont légèrement creusés et posés dans le plan médian des deux traverses.
@@ -186,13 +186,27 @@ Cartouche selon ISO 7200 (titre, n° de plan, dessiné par, date, échelle, feui
 - **Cadre : trois choix réellement différents** : *Mi-bois + tenons* (cadre du haut en mi-bois, traverses basses à tenons), *Tenons seuls*, *Mi-bois seuls* (les traverses basses croisent les pieds, entaillés à mi-épaisseur et chevillés, sans tenon ; pour l'instant sur la table de prépa simple).
 - **Établi de camp** : diamètre des pieds réglable de 40 à 80 mm (60 par défaut). Une ficelle relie le centre du palonnier à la pédale ; deux boucles relient les bouts du palonnier à la bûche : en appuyant sur la pédale, la traction serre la bûche.
 - **Fichier** (comme dans Word) : un volet à gauche (Accueil, Nouveau, Ouvrir, Enregistrer, Exporter et imprimer, Partager, Compte). Le projet en cours est **enregistré automatiquement dans le navigateur** (sur cet appareil seulement, ce n'est pas une sauvegarde) ; le fichier .slw.html se télécharge à la demande (dossier Téléchargements) ; l'envoi dans Google Drive (dossier CathIA) n'est **pas automatique**. « Proposer à la communauté » concerne uniquement le modèle ouvert (son nom et son nombre de pièces sont rappelés) : deux fichiers sont téléchargés puis déposés sur GitHub, l'équipe les relit avant publication.
-- L'image de l'accueil alterne entre plusieurs modèles de référence (grandes images dans `library/hero/`).
+- L'image de l'accueil alterne entre plusieurs meubles de référence (grandes images dans `library/hero/`).
 - Le dépôt GitHub s'appelle maintenant **fsggb/SoLeadWorks** (ancien nom CathIA).
 - **Plateau par plateau** : dans la fenêtre de création de la table de prépa (simple ou avec colonne), chaque plateau sous le plan et chaque étagère de la colonne porte une **pastille dorée** dans l'aperçu 3D ; un clic ouvre la liste des types (claies droites, tressées, planches fendues, filet, aucun) pour ce niveau seulement, avec « Revenir au réglage général ». Pas encore disponible pour l'étagère simple.
 - **Atelier** : le rail n'a plus de boutons séparés « Modèle 3D » et « Plan » ; un sélecteur **Atelier** (à gauche de la barre d'onglets, avant « Fichier ») ouvre la liste (Modèle 3D, Mise en plan, et en mode expert Esquisse, Nomenclature), comme dans SolidWorks ou FreeCAD.
 - **Fichier exporté (.slw.html)** : en-tête bleu avec les logos de la fédération et de SoLeadWorks, et un **cube de vues** cliquable (Face, Dessus, Droite…) à la place des boutons de vues.
-- La bibliothèque de modèles replie ses filtres derrière un bouton « Filtres ». Le volet gauche de Fichier est clair. L'image d'accueil change toutes les 24 secondes.
+- La bibliothèque de meubles de référence replie ses filtres derrière un bouton « Filtres ». Le volet gauche de Fichier est clair. L'image d'accueil change toutes les 24 secondes.
 - **Mise en plan, comme dans Word** : un clic sur une vue, une image ou un tableau (nomenclature, tableau des assemblages) l'entoure d'un cadre bleu avec 8 petits carrés (coins et côtés) pour redimensionner et une poignée ronde au-dessus pour la **rotation** (Maj = pas de 15°). On déplace l'élément en le tirant par son contenu ou par son cadre. Les vues, images et tableaux peuvent dépasser un peu de la feuille (une partie reste toujours dedans). La disposition automatique n'est qu'un point de départ : toute vue déplacée n'est plus replacée. Les cotes se glissent pour changer leur écartement. **Suppr** supprime l'élément sélectionné (la nomenclature se masque, le tableau des assemblages se retire ; ils se réactivent dans Format et cartouche). **Relier** : Maj + clic ajoute des éléments à la sélection (Ctrl + A : tout) ; clic droit ou Ctrl + G : **Grouper** (les éléments se déplacent d'un bloc), Ctrl + Maj + G : Dissocier ; clic droit › **Aligner** (gauche, centre, droite, haut, milieu, bas) ou **Répartir**. Ctrl + clic sur deux arêtes d'une vue = cote. **Cartouche** : on le tire à la souris (un simple clic sur une case la modifie) ; clic droit › Replacer en bas à droite. **Tableaux** : poignées gauche/droite = largeur des colonnes, haut/bas = hauteur des lignes, coins = taille du texte.
 
 
 - **Réglage par plateau** : pour la table de prépa, la table de cuisine et l'**étagère simple**, chaque plateau/étagère (et celle du haut) a sa pastille dorée dans l'aperçu 3D pour choisir claies droites, tressées, planches fendues ou filet. « Mi-bois seuls » (cadre) s'applique à la prépa, à la cuisine et à l'étagère. Sur l'établi, les deux boucles de ficelle autour du rondin passent dans la fente entre les perches.
+
+## Vocabulaire de l'interface (décembre 2026)
+- **Modèle 3D** : votre projet en cours (onglet du bas « Modèle 3D »). **Meuble de référence** : un meuble de la bibliothèque (établi, banc, table…), onglet **Meubles** du rail. **Réalisation** : ce que publient d'autres groupes, onglet **Communauté** (« Réalisations partagées »).
+- Accueil : le bouton « Partir d'un meuble de référence » ouvre la bibliothèque ; la galerie d'images de l'accueil a des **flèches discrètes** (au survol) et des pastilles pour changer de meuble ; le défilement automatique (24 s) repart de zéro après un clic.
+
+## Réglage étagère par étagère (assistant de création)
+- Pour l'étagère simple, la table de cuisine et la table de prépa, l'étape « Plateaux et étagères » (ou « Étagères », « Dessous ») propose : **choisir l'étagère** dans la liste (ou cliquer sur son étiquette dorée dans l'aperçu 3D), puis **Plateau / Filet / Rien**, le **type de plateau** (claies droites, tressées, planches fendues) ou la **forme des mailles du filet** (losange, triangles, carrés), et le bouton **Appliquer à toutes les étagères**.
+
+## Mise en plan : pages, arêtes, cartouche
+- **Onglets du bas** : « Modèle 3D » et une page par mise en plan, plus « + Page » et « + Mise en plan » ; l'atelier change tout seul.
+- **Arêtes et cotes** : dans l'outil Sélection, un **clic sur le trait** d'une arête la sélectionne ; **glisser** déplace la vue (le déplacement n'est jamais bloqué) ; **Ctrl ou Maj + clic** en choisit une deuxième. Une barre propose alors Longueur, Horizontale, Verticale, Alignée (diagonale), Distance ou Angle. Échap efface la sélection.
+- **Cartouche** (modèle de type TechDraw) : colonnes H à A, lignes 4 à 1, cartouche avec dessiné par, date, vérifié par, format (un clic bascule A3 / A4), symbole de projection, échelle, masse, titre, sous-titre, n° de plan, feuille et tableau de révisions ; il se déplace. Le logo SoLeadWorks est à côté, hors du cadre. L'export PDF reste aux dimensions A3.
+- **Édition sur place** : un clic sur un texte du cartouche (ou un double-clic sur un texte libre) permet d'écrire directement dans la case, sans boîte de saisie visible.
+- **Relier** : Maj+clic pour plusieurs éléments, Grouper (Ctrl+G), Dissocier (Ctrl+Maj+G), Aligner / Répartir.
