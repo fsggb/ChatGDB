@@ -38,7 +38,7 @@
     const p = String(spec.params || "").replace(/^\?/, "");
     if (p) { const extra = new URLSearchParams(p); extra.forEach((v, k) => u.searchParams.set(k, v.slice(0, k === "donnees" ? 60000 : 600))); }
     if (craftDe(u)) u.searchParams.set("host", "parent");
-    return u.origin === location.origin ? u : null;
+    return u.origin === location.origin && !/\/(registre|inscriptions|admin|aide|compte|partage)(\.html)?$/i.test(u.pathname) ? u : null;
   }
   const parseSpec = text => { try { const o = JSON.parse(text); return o && typeof o === "object" ? o : null; } catch { return null; } };
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -47,9 +47,11 @@
   // Panneau latéral (panneau.js) : ChatGDB est dans un cadre à côté d'une page d'administration du même site. Par défaut, l'outil agit
   // directement sur cette page hôte (lire, chercher, cliquer, saisir, capture…), avec le même curseur visible et les mêmes garde-fous.
   const PANNEAU = (() => { try { return new URLSearchParams(location.search).get("panneau") === "1" && window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
+  // Pages qui montrent des personnes (inscriptions, comptes) : jamais lues, jamais capturées, jamais envoyées à l'IA.
+  const PRIVEES = /\/(registre|inscriptions|admin|aide|compte|partage)(\.html)?$/i;
   function hoteFrame() {
     try {
-      const p = window.parent; if (!PANNEAU || p.location.origin !== location.origin) return null;
+      const p = window.parent; if (!PANNEAU || p.location.origin !== location.origin || PRIVEES.test(p.location.pathname)) return null;
       return { isHote: true, get isConnected() { return !!p.document && !!p.document.body; }, get contentDocument() { return p.document; }, get contentWindow() { return p; },
         getBoundingClientRect: () => ({ left: 0, top: 0, width: p.innerWidth, height: p.innerHeight }), get clientWidth() { return p.innerWidth; }, get clientHeight() { return p.innerHeight; } };
     } catch { return null; }

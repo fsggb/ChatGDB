@@ -1113,10 +1113,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         const avantTexte = liveText.length;
         const corps = { model: conf.modele, max_tokens: maxSortie(conf.modele), stream: true, system: [{ type: "text", text: conf.systeme[0], cache_control: { type: "ephemeral" } }, { type: "text", text: systemeVariable(conf, apps) }], messages, tools: outils, output_config: { effort: prefs.effort || "low" } };
         if ((prefs.effort && prefs.effort !== "low") || prefs.profondeur === "approfondie") corps.thinking = { type: "adaptive" };
-        // Relais (la clé reste chez lui, le navigateur n'a qu'un jeton signé) ou, à défaut, clé dédiée de l'administrateur
-        const appeler = () => conf.relais
-          ? fetch(conf.relais, { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify(corps) })
-          : fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-api-key": conf.cle, "anthropic-version": conf.version, "anthropic-dangerous-direct-browser-access": "true", ...(conf.espace ? { "anthropic-workspace-id": conf.espace } : {}) }, body: JSON.stringify(corps) });
+        // Relais : la clé reste chez lui, le navigateur n'a qu'un jeton signé
+        if (!conf.relais || !conf.jeton) throw new Error("ChatGDB n'est pas disponible pour le moment.");
+        const appeler = () => fetch(conf.relais, { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify(corps) });
         let res, ajust = 0;
         for (let essai = 0; ; essai++) {          // surcharge ou coupure passagère : jusqu'à 3 essais, sans rien perdre
           try { res = await appeler(); } catch (e) { if (e.name === "AbortError") throw e; if (essai < 2) { pas({ k: "web", t: "Connexion coupée : nouvel essai…" }); await new Promise(r => setTimeout(r, 1500 * (essai + 1))); continue; } throw new Error("Connexion au serveur impossible : vérifiez votre réseau, puis réessayez."); }

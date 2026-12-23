@@ -1,5 +1,5 @@
-/* Calcul exact pour l'IA : exécute un petit programme (JavaScript, ou Python via Pyodide chargé à la demande) dans un « Worker »
-   isolé de la page (aucun accès à la page, aux cookies ni au stockage), avec une limite de temps. Sert à chiffrer, déchiffrer,
+/* Calcul exact pour l'IA : exécute un petit programme (JavaScript, ou Python via Pyodide chargé à la demande) dans un cadre
+   isolé du site (aucun accès à la page, à la session, au stockage ni au réseau), avec une limite de temps. Sert à chiffrer, déchiffrer,
    compter, convertir, calculer : tout ce où une IA se trompe si elle le fait « de tête ». */
 (function () {
   "use strict";
@@ -25,14 +25,24 @@
         postMessage({ ok: true, out: out.trimEnd(), valeur: r === undefined || r === null ? undefined : String(r) });
       } catch (err) { postMessage({ ok: false, out: "", erreur: String(err && err.message || err) }); }
     };`;
+  // Le programme tourne dans un cadre « sandbox » SANS l'origine du site : ni session, ni fichiers gardés, ni réseau (sauf la
+  // bibliothèque Python). Un « Worker » seul ne suffit pas : il hérite de l'origine de la page, donc de ses données.
+  const CADRE = `onmessage = e => {
+    const url = URL.createObjectURL(new Blob([e.data.src], { type: "text/javascript" })), w = new Worker(url), port = e.ports[0];
+    w.onmessage = x => port.postMessage(x.data); w.onerror = x => { x.preventDefault(); port.postMessage({ ok: false, out: "", erreur: String(x.message || "erreur") }); };
+    w.postMessage({ code: e.data.code });
+  };`;
   function lancer(langage, code, ms) {
     return new Promise(res => {
-      const py = /^py/i.test(langage || ""), url = URL.createObjectURL(new Blob([py ? SRC_PY : SRC_JS], { type: "text/javascript" }));
-      const w = new Worker(url); let fini = false;
-      const fin = r => { if (fini) return; fini = true; clearTimeout(t); w.terminate(); URL.revokeObjectURL(url); res(r); };
+      const py = /^py/i.test(langage || ""), f = document.createElement("iframe"), canal = new MessageChannel(); let fini = false;
+      const regle = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:" + (py ? " https://cdn.jsdelivr.net/pyodide/" : "") + "; worker-src blob:; connect-src " + (py ? "https://cdn.jsdelivr.net/pyodide/" : "'none'");
+      f.setAttribute("sandbox", "allow-scripts"); f.hidden = true; f.setAttribute("aria-hidden", "true");
+      f.srcdoc = '<meta http-equiv="Content-Security-Policy" content="' + regle + '"><script>' + CADRE + "<\/script>";
+      const fin = r => { if (fini) return; fini = true; clearTimeout(t); canal.port1.close(); f.remove(); res(r); };
       const t = setTimeout(() => fin({ ok: false, out: "", erreur: "temps dépassé (" + Math.round(ms / 1000) + " s)" }), ms);
-      w.onmessage = e => fin(e.data); w.onerror = e => fin({ ok: false, out: "", erreur: String(e.message || "erreur") });
-      w.postMessage({ code: String(code || "").slice(0, 20000) });
+      canal.port1.onmessage = e => fin(e.data && typeof e.data === "object" ? e.data : { ok: false, out: "", erreur: "réponse illisible" });
+      f.onload = () => f.contentWindow.postMessage({ src: py ? SRC_PY : SRC_JS, code: String(code || "").slice(0, 20000) }, "*", [canal.port2]);
+      document.body.append(f);
     });
   }
   async function executer(e) {
