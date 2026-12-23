@@ -1,12 +1,10 @@
-/* Charte d'utilisation de ChatGDB : à valider une fois, avant d'envoyer le premier message.
-   Trois étapes, un clic par étape (« J'ai lu et je comprends »), puis l'acceptation est mémorisée
-   sur l'appareil et sur le compte. Le texte complet est dans charte.html (ouvert dans un nouvel onglet).
-   Version 3 : tout le monde revalide. Changer CHARTE_VERSION (ici et dans charte.html) fait revalider tout le monde. */
+/* Charte d'utilisation de ChatGDB : à signer UNE SEULE FOIS par personne, avant d'envoyer le premier message.
+   Deux façons, au choix : les trois étapes (dans la conversation), ou la charte complète (charte.html) et son bouton final, qui vaut pour tout.
+   La signature est retenue sur l'appareil et sur le compte. Elle reste valable quand le texte évolue : ne JAMAIS la redemander (décision de
+   l'administrateur). Les signatures des versions précédentes (« …v1 », « …v2 », « …v3 ») comptent aussi. */
 (function () {
   "use strict";
-  var CHARTE_VERSION = 3;
-  var CLE = "scoutgdb.charte.v" + CHARTE_VERSION;
-  var PREF = "charte_chatgdb_v" + CHARTE_VERSION;
+  var CLE = "scoutgdb.charte", PREF = "charte_chatgdb";
   var PAGE = "charte.html";
 
   var ETAPES = [
@@ -21,12 +19,24 @@
       bouton: "J’ai lu et je m’engage à respecter la charte" }
   ];
 
-  function accepte() { try { return localStorage.getItem(CLE) === "1"; } catch (e) { return false; } }
-  function marquerAccepte() {
-    try { localStorage.setItem(CLE, "1"); } catch (e) { /* navigateur privé : revalidation à chaque session, tant pis */ }
-    // Mémorisé aussi sur le compte : plus de nouvelle validation sur un autre appareil ou un autre site de la fédération.
-    try { if (window.Hub && Hub.token) Hub.call("prefEcrire", { cle: PREF, valeur: "1" }).catch(function () {}); } catch (e) {}
+  function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function qui() { try { return String((window.Hub && Hub.user && Hub.user.email) || (JSON.parse(lire("scouthub.user")) || {}).email || "").toLowerCase(); } catch (e) { return ""; } }
+  // Signatures de cet appareil : { adresse: { t: date, compte: true une fois enregistrée sur le compte } }
+  function signatures() { try { return JSON.parse(lire(CLE)) || {}; } catch (e) { return {}; } }
+  function retenir(mail, compte) { var o = signatures(); o[mail] = { t: (o[mail] && o[mail].t) || Date.now(), compte: !!compte }; try { localStorage.setItem(CLE, JSON.stringify(o)); } catch (e) { /* navigation privée : le compte s'en souvient */ } memoire[mail] = 1; }
+  var memoire = {};
+  function ancienne() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^scoutgdb\.charte\.v\d+$/.test(k) && localStorage.getItem(k) === "1") return true; } } catch (e) {} return false; }
+  function accepte() { var m = qui(); return !!(signatures()[m] || memoire[m]) || ancienne(); }
+  // Service d'identité, avec ou sans le script du portail (charte.html ne le charge pas).
+  function serveur(chemin, corps) {
+    var j = (window.Hub && Hub.token) || lire("scouthub.token"), api = window.SCOUTHUB_AUTH_API; if (!j || !api) return Promise.reject(new Error("hors connexion"));
+    corps.token = j; return fetch(api + chemin, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(corps) })
+      .then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.ok) throw new Error("refus"); return o; });
   }
+  function enregistrer(mail) { return serveur("/auth/prefs/ecrire", { cle: PREF, valeur: "1" }).then(function () { if (qui() === mail) retenir(mail, true); }).catch(function () { /* réessayé à la prochaine ouverture */ }); }
+  function marquerAccepte() { var m = qui(); retenir(m, false); return enregistrer(m); }
+  // Signée sur l'appareil mais pas encore sur le compte (réseau coupé ce jour-là) : on termine, pour ne pas la redemander ailleurs.
+  (function () { var m = qui(), s = signatures()[m]; if (m && s && !s.compte) enregistrer(m); })();
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // Contenu d'une étape (partagé par la carte de la conversation et l'écran plein cadre).
@@ -40,7 +50,7 @@
       '<button type="button" class="charte-btn" id="charte-suite">' + esc(e.bouton) + '</button>' +
       (pas > 0 ? '<button type="button" class="charte-prev" id="charte-retour">Précédent</button>' : '') +
       '</div>' +
-      '<a class="charte-full" href="' + PAGE + '" target="_blank" rel="noopener">Lire la charte complète <span aria-hidden="true">↗</span></a>';
+      '<a class="charte-full" href="' + PAGE + '" target="_blank" rel="noopener">Lire et signer la charte complète, en une fois <span aria-hidden="true">↗</span></a>';
   }
   // Monte l'assistant d'étapes dans le conteneur d.
   function monter(d, onFini) {
@@ -62,10 +72,13 @@
     var d = document.createElement("div"); d.className = "charte-chat";
     d.setAttribute("role", "group"); d.setAttribute("aria-label", "Charte d’utilisation de ChatGDB");
     var intro = document.createElement("p"); intro.className = "charte-intro";
-    intro.innerHTML = '<b>Avant de commencer</b>, trois règles simples pour bien utiliser ChatGDB.';
+    intro.innerHTML = '<b>Avant de commencer</b>, trois règles simples pour bien utiliser ChatGDB. À signer une seule fois.';
     var corps = document.createElement("div"); corps.className = "charte-body"; corps.setAttribute("aria-live", "polite");
     d.appendChild(intro); d.appendChild(corps);
     monter(corps, onFini);
+    // Déjà signée depuis un autre appareil ? On attend la réponse du compte (2,5 s au plus) avant de montrer les étapes.
+    if (!window.Hub || !Hub.token) return d;
+    d.hidden = true; var montrer = function () { d.hidden = false; }; setTimeout(montrer, 2500); compte().then(function (ok) { if (!ok) montrer(); });
     return d;
   }
 
@@ -79,23 +92,28 @@
     monter(c, function () { fermer(); onFini(); });
     return overlay;
   }
-  // Acceptée sur un autre appareil ou un autre site de la fédération ? Le compte s'en souvient.
-  function acceptee(o) { return !!(o && o.prefs && o.prefs[PREF] === "1"); }
+  // Le compte se souvient-il d'une signature (toutes versions confondues) ? Une seule demande par page.
+  var demande = null;
+  function acceptee(o) { return Object.keys((o && o.prefs) || {}).some(function (k) { return /^charte_chatgdb(_v\d+)?$/.test(k) && o.prefs[k] === "1"; }); }
+  function compte() { return demande || (demande = serveur("/auth/prefs", {}).then(function (o) { var ok = acceptee(o); if (ok) retenir(qui(), true); return ok; }).catch(function () { demande = null; return false; })); }
   function verifier(onFini) {
     if (accepte()) { onFini(); return; }
-    var fini = false, afficher = function () { if (fini) return; fini = true; document.body.appendChild(construire(onFini)); };
-    if (window.Hub && Hub.token && Hub.call) {
-      var minuteur = setTimeout(afficher, 2000);
-      Hub.call("prefs").then(function (o) {
-        if (fini) return; clearTimeout(minuteur);
-        if (acceptee(o)) { fini = true; try { localStorage.setItem(CLE, "1"); } catch (e) {} onFini(); } else afficher();
-      }).catch(function () { clearTimeout(minuteur); afficher(); });
-    } else afficher();
+    compte().then(function (ok) { if (ok) onFini(); else document.body.appendChild(construire(onFini)); });
   }
-  // Acceptée ailleurs (compte) ? Sans rien afficher : on prévient seulement si c'est le cas.
+  // Signée ailleurs : sur un autre appareil (compte), ou à l'instant dans l'onglet de la charte complète.
   function synchro(siAcceptee) {
-    if (accepte() || !(window.Hub && Hub.token && Hub.call)) return;
-    Hub.call("prefs").then(function (o) { if (acceptee(o)) { try { localStorage.setItem(CLE, "1"); } catch (e) {} siAcceptee(); } }).catch(function () {});
+    if (accepte()) return;
+    var fini = false, faire = function () { if (!fini && accepte()) { fini = true; removeEventListener("storage", faire); removeEventListener("focus", faire); siAcceptee(); } };
+    addEventListener("storage", faire); addEventListener("focus", faire); compte().then(faire);
   }
-  window.GDBCharte = { accepte: accepte, verifier: verifier, carte: carte, synchro: synchro };
+  // Bas de charte.html : un seul bouton, qui vaut signature de toute la charte.
+  function pageComplete(zone) {
+    var dire = function (t) { zone.innerHTML = '<p role="status"><b>' + t + '</b> Vous n’aurez plus à la signer.</p><p><a href="./">Aller à ChatGDB</a></p>'; };
+    if (accepte()) { dire("Vous avez signé cette charte."); return; }
+    if (!lire("scouthub.token")) { zone.innerHTML = '<p>Pour signer, <a href="./">connectez-vous à ChatGDB</a>, puis revenez sur cette page.</p>'; return; }
+    zone.innerHTML = '<button type="button" class="signer">J’ai lu la charte complète et je m’engage à la respecter</button><p class="note">Une seule signature suffit : les trois étapes ne vous seront pas demandées.</p>';
+    zone.querySelector("button").addEventListener("click", function () { marquerAccepte(); dire("Merci, c’est signé."); });
+    compte().then(function (ok) { if (ok) dire("Vous avez signé cette charte."); });
+  }
+  window.GDBCharte = { accepte: accepte, verifier: verifier, carte: carte, synchro: synchro, pageComplete: pageComplete };
 })();

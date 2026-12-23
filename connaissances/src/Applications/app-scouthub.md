@@ -53,7 +53,7 @@ Du plus au moins privilégié : administrateur, chef de groupe, chef d'unité, p
 
 ## Mon compte et Aide
 - **Mon compte** (compte.html) : adresse e-mail, profil, changement du mot de passe (sauf compte Google), session et déconnexion.
-- **Aide** (aide.html) : « Écrire au service informatique avec ChatGDB ». ChatGDB pose quelques questions (quelle application, que s'est-il passé, depuis quand), peut demander une capture d'écran, puis rédige le message ; l'utilisateur le relit et le valide avant l'envoi (rien ne part sans son accord, 5 envois par jour au plus). Conseils pour être aidé vite : indiquer l'application, ce qu'on essayait de faire, le message d'erreur, joindre une capture, préciser appareil et navigateur. Autre moyen : fsggb@fsggb.fr.
+- **Aide** (aide.html) : messagerie du service informatique, à ne pas confondre avec ChatGDB. On y décrit son problème comme à un collègue (application, ce qui s'est passé, message affiché), avec une capture si besoin. Claude G. répond en premier ; un autre membre de l'équipe reprend la conversation quand il le faut. Si quelqu'un demande sincèrement si Claude G. est une IA, la réponse honnête est oui. ChatGDB, lui, est l'assistant IA de la fédération et se présente comme tel : questions, recherche, préparation de documents.
 
 ## Crédits ChatGDB gagnés en utilisant les applications
 ChatGDB fonctionne avec des crédits (limite par session de 5 heures et par semaine). Utiliser les outils rapporte 1 crédit par tranche de 5 minutes d'activité réelle (page visible, geste récent), avec un plafond hebdomadaire. Le script commun ne lit rien de la page : il signale seulement le temps actif au serveur, qui applique la règle. Ce gain ne vaut que dans les applications qui chargent le client ScoutHub (connecté).

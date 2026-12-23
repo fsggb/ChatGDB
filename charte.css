@@ -46,3 +46,4 @@
   .charte-btn,.charte-prev{width:100%;text-align:center;padding:13px 16px}
   .charte-full{margin-top:12px}
 }
+.charte-chat[hidden]{display:none}

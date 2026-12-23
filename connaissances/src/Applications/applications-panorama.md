@@ -24,7 +24,7 @@ resume: Liste de toutes les applications de ScoutHub avec une ligne par applicat
 |---|---|---|---|---|
 | ChatGDB (Assistant) | ChatGDB | /ScoutHub/ChatGDB/ | assistant IA de la fédération, avec compte et crédits | app-chatgdb |
 | Bibliothèque (Ressources) | ScoutBibliotheque | /ScoutHub/ScoutBibliotheque/ | documents de la fédération, recherche dans les PDF, accès par rôle | app-scoutbibliotheque |
-| Aide (Ressources) | page du portail | /ScoutHub/aide.html | écrire au service informatique avec ChatGDB | app-scouthub |
+| Aide (Ressources) | page du portail | /intranet/aide.html | discuter avec le service informatique (messagerie, distincte de ChatGDB) | app-scouthub |
 | Word (Bureautique) | WordCraft | /ScoutHub/Word/ | traitement de texte, .docx, export PDF, publipostage | app-word |
 | Excel (Bureautique) | GridCraft | /ScoutHub/Excel/ | tableur, .xlsx et .csv, formules, graphiques | app-excel |
 | PowerPoint (Bureautique) | DeckCraft | /ScoutHub/PowerPoint/ | présentations .pptx, diaporama plein écran, export PDF/GIF | app-powerpoint |

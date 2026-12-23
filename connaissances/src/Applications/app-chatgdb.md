@@ -48,7 +48,7 @@ Images collées, déposées ou jointes (réduites à 1568 px dans le navigateur)
 Dans la Bibliothèque, ouvrir le document puis « Poser une question » : ChatGDB s'ouvre avec la question préremplie « Dans le document « … » de la bibliothèque, ». ChatGDB peut aussi chercher lui-même dans la bibliothèque et cite le titre du document.
 
 ### Écrire au service informatique
-Page Aide de ScoutHub > « Demander de l'aide à ChatGDB » (ou ChatGDB avec `?aide=1`). ChatGDB pose quelques questions, demande éventuellement une capture, rédige le message et affiche une carte de validation : rien n'est envoyé sans clic de l'utilisateur.
+Le plus simple est la page Aide de l'intranet, une messagerie distincte de ChatGDB. Depuis ChatGDB, on peut aussi faire préparer un message (adresse avec `?aide=1`). ChatGDB pose quelques questions, demande éventuellement une capture, rédige le message et affiche une carte de validation : rien n'est envoyé sans clic de l'utilisateur.
 
 ### Modifier un artefact
 1. Ouvrir l'artefact (document, page, tableau, image vectorielle, script) dans le volet de droite.

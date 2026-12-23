@@ -1315,7 +1315,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   $("form").addEventListener("submit", async ev => {
     ev.preventDefault();
-    if (window.GDBCharte && !GDBCharte.accepte()) { toast("Parcourez d’abord les trois étapes de la charte ci-dessus."); return; }
+    if (window.GDBCharte && !GDBCharte.accepte()) { toast("Signez d’abord la charte ci-dessus : les trois étapes, ou la charte complète en une fois."); return; }
     if (busy) { if (abort) abort.abort(); return; }
     const text = input.value.trim(); if (!text && !pending.length) return;
     if (!live) return notice((closedMsg || "ChatGDB n’est pas encore activé.") + " Votre message n’a pas été envoyé.");
