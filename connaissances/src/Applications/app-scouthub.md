@@ -8,7 +8,7 @@ sources:
     url: https://github.com/fsggb/intranet/blob/main/guide.html
   - titre: Intranet - cahier des charges
     url: https://github.com/fsggb/intranet/blob/main/docs/cahier-des-charges.md
-mots_cles: intranet, ScoutHub, portail, accueil, menu, page d'accueil, site de la fédération, recherche, applications, tuiles, adresse, neuf points, raccourci
+mots_cles: intranet, ScoutHub, tuile disparue, outil manquant, portail, accueil, menu, page d'accueil, site de la fédération, recherche, applications, tuiles, adresse, neuf points, raccourci
 liens: app-intranet-connexion, app-intranet-compte, app-intranet-inscriptions, app-intranet-hors-ligne, app-intranet-aide, app-intranet-securite, app-scouthub-acces-chef, app-intranet-developpeurs, applications-panorama, app-chatgdb
 resume: L'intranet réunit au même endroit les outils numériques de la FSGGB, sa documentation, les inscriptions et l'aide du service informatique. La fiche dit comment y entrer, se repérer dans le menu, chercher, et ce qui change selon le profil.
 ---
@@ -36,7 +36,7 @@ Bouton ☰ en haut à gauche :
 ## Faut-il un compte ?
 Non pour les applications publiques, comme la cartographie. Oui pour le reste : documentation, inscriptions, ChatGDB, aide et outils réservés. Il n'y a ni inscription ni mot de passe : voir « Se connecter à l'intranet ».
 
-## Je ne vois pas une tuile, une page ou une rubrique
+## Je ne vois pas (ou plus) une tuile, un outil, une page ou une rubrique
 L'intranet n'affiche que ce qui correspond au profil de la personne. Dans l'ordre :
 1. Vérifier l'adresse utilisée (clic sur la photo ou les initiales) : l'adresse @fsggb.fr donne plus d'accès qu'une adresse personnelle inconnue.
 2. Regarder si l'outil n'a pas été masqué par soi-même : Mon compte › Mes applications.
