@@ -115,7 +115,7 @@ Un texte posé sur une photo doit toujours atteindre **4,5:1** de contraste (3:1
 - **Niveau de correction** : M (15 %) par défaut ; éviter un logo au milieu (il oblige au niveau H, et le code devient plus dense).
 - **Test obligatoire** : scanner l'épreuve imprimée à taille réelle, avec deux téléphones différents et à la distance de lecture, avant d'imprimer le tirage.
 - Toujours **donner l'adresse en clair** près du QR (« Inscriptions : fsggb.fr/camp ») pour ceux qui ne scannent pas ; ne jamais cacher une information indispensable derrière le QR seul.
-- Dans ScoutHub, les applications Word, PowerPoint et Illustrator n'ont **pas de commande native de génération de QR code** : produire le code ailleurs (service de génération de la fédération, en vectoriel SVG ou PNG 1000 px) puis l'insérer comme image.
+- Dans l'intranet, les applications Word, PowerPoint et Illustrator n'ont **pas de commande native de génération de QR code** : produire le code ailleurs (service de génération de la fédération, en vectoriel SVG ou PNG 1000 px) puis l'insérer comme image.
 
 ## Mentions obligatoires et usuelles
 
@@ -275,7 +275,7 @@ Chaque volet intérieur : titre de section en bandeau 9 mm (bleu givre #eef0fb, 
 
 Marge de 5 mm tout autour ; le prénom est lisible à 1,5 m (24 pt). Sur planche A4 : 2 colonnes × 5 lignes d'étiquettes 85 × 55 mm avec marges de 15 mm en haut et en bas et 20 mm sur les côtés. Papier adhésif ou carte 220 g plastifiée ; couleur de branche toujours doublée du nom de l'unité écrit.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 ### PowerPoint : la diapositive comme canevas d'affiche
 

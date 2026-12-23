@@ -259,7 +259,7 @@ Règles : **ne jamais agrandir** une photo au-delà de 120 % de ses pixels (l'in
 |---|---|---|---|---|
 | Courriel (quelques photos) | 1 600 px bord long | 80 | 300–600 Ko | < 10 Mo |
 | Courriel aux parents (album) | Lien vers un album en ligne plutôt qu'une pièce jointe | — | — | — |
-| Site / ScoutHub | 1 920 px | 80 | < 500 Ko | — |
+| Site / intranet | 1 920 px | 80 | < 500 Ko | — |
 | Vignette | 400 px | 75 | < 40 Ko | — |
 | Pièce jointe Word / PowerPoint | 1 600 px, 150 ppp | 80–85 | 300–500 Ko | document < 10 Mo |
 
@@ -322,7 +322,7 @@ Cette section résume des règles générales ; en cas de doute (publication de 
 
 Les photos des **adultes** (chefs, aumônier, bénévoles) demandent aussi une autorisation écrite pour un usage public.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 La liste des commandes natives fournies pour Photoshop et Lightroom n'existe pas dans les références disponibles : **pas de commande native vérifiée pour ces deux applications ; passer par l'interface** (outils, panneaux et raccourcis décrits plus haut). Pour les cas où une image est ensuite intégrée à un document vectoriel, les commandes d'Illustrator (VectorCraft) suivantes existent et sont vérifiées :
 

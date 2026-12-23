@@ -295,9 +295,9 @@ Pour l'envoi : `file.export` en PDF, une diapositive par page (disposition « di
 | Chiffres sans source | Source en 14 pt sous le chiffre |
 | Pas de copie de secours | PDF + clé USB + copie dans la messagerie |
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
-PowerPoint dans ScoutHub est **DeckCraft**. ChatGDB utilise les actions `api_commandes` (recherche), `api_executer` (une commande), `api_lot` (suite d'au plus 60 commandes, arrêt à la première erreur, sauf `continuer: true`) et `api_inspecter`. Toutes les valeurs de position et de taille sont en **points** (diapositive 16:9 = 960 × 540 pt).
+PowerPoint dans l'intranet est **DeckCraft**. ChatGDB utilise les actions `api_commandes` (recherche), `api_executer` (une commande), `api_lot` (suite d'au plus 60 commandes, arrêt à la première erreur, sauf `continuer: true`) et `api_inspecter`. Toutes les valeurs de position et de taille sont en **points** (diapositive 16:9 = 960 × 540 pt).
 
 ### Commandes natives vérifiées
 
@@ -547,7 +547,7 @@ Deuxième temps : pour chaque grand chiffre (`ID_CHIFFRE_1…3`) : `format.size 
 5. Contrôler visuellement : `file.render` (une diapositive) ou une capture ; vérifier lisibilité à distance (reculer, ou zoom à 30 %).
 6. `review.accessibility`, puis `file.export` en PDF et `file.save`.
 
-## Particularités dans le navigateur (ScoutHub) : à lire avant d'exécuter une séquence
+## Particularités dans le navigateur (intranet) : à lire avant d'exécuter une séquence
 Les séquences `api_lot` de cette fiche ont été **exécutées sur l'application réelle** pour en vérifier les paramètres ; elles supposent le contexte indiqué dans leur titre. Dans le navigateur :
 - **Pas de chemins de fichiers.** Les commandes qui prennent un `path` pour LIRE un fichier (`insert.picture` avec `path`, ouverture de fichiers) répondent « files are opened through the browser on the web ». Pour une image, la personne l'insère par l'interface (Insertion ▸ Image) ou la commande reçoit `data` (image en base64) quand l'application l'accepte. Ne jamais inventer un chemin comme `/chemin/image.jpg`.
 - **Enregistrer** = l'action `enregistrer` de ChatGDB (jamais `file.save` avec un chemin : « saving to a path is not available in the browser »). Le document est alors gardé dans la conversation et la personne le retrouve sous ta réponse avec les boutons « Ouvrir » et « Télécharger ».

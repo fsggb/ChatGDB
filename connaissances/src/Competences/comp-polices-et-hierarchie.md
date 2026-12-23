@@ -36,7 +36,7 @@ Une hiérarchie typographique réussie repose sur très peu de moyens : **deux p
 Un document n'est beau que si la police est bien présente sur l'ordinateur du lecteur. Quand elle manque, le logiciel la remplace, et la mise en page se déforme.
 
 - **Polices sûres** (présentes sur presque tous les Windows et Mac) : Arial, Times New Roman, Georgia, Verdana, Calibri, Cambria, Courier New, Trebuchet MS, Palatino Linotype.
-- **Polices de l'interface ScoutHub** : une serif de titre (Georgia ou Times) et une sans-serif de texte (Inter). Inter n'est pas toujours installée sur un poste : prévoir Arial (ou Calibri) comme secours.
+- **Polices de l'interface de l'intranet** : une serif de titre (Georgia ou Times) et une sans-serif de texte (Inter). Inter n'est pas toujours installée sur un poste : prévoir Arial (ou Calibri) comme secours.
 - **Polices ajoutées** : un fichier TTF, OTF ou WOFF peut être ajouté à Word par `font.add` ; la liste des polices ajoutées est donnée par `font.list` ; les polices manquantes sont signalées par `font.missing`.
 - **PDF** : pour un document destiné à un envoi à l'extérieur, l'export en PDF fige les polices (voir `comp-pdf-export-accessibilite`).
 
@@ -419,7 +419,7 @@ La charte de couleurs complète est dans `comp-couleur-et-identite-fsggb`.
 
 Pour un livret de 12 à 40 pages, voir `comp-word-document-professionnel`.
 
-## 14. Avec les outils de ScoutHub
+## 14. Avec les outils de l'intranet
 
 Tous les identifiants ci-dessous ont été vérifiés dans les listes de commandes natives de Word, Excel et PowerPoint.
 

@@ -295,7 +295,7 @@ Les valeurs sont en mm pour les marges et en points (pt) pour les corps. Polices
 - Papier : 80 g pour les documents courants ; 120 à 160 g pour couverture et cartes ; 250 à 350 g pour cartons.
 - Photocopie : vérifier la lisibilité en noir et blanc (voir la fiche couleur). Fond de page : pas de gris sous 5 % (disparaît) ni au-dessus de 20 % pour du texte noir.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 Toutes les valeurs de Word sont en **points** (1 mm = 2,835 pt ; A4 = 595,3 × 841,9 pt). Les identifiants ci-dessous sont ceux de la liste native de Word (action `api_commandes` avec une `requete` pour vérifier, puis `api_executer` ou `api_lot`). Les commandes de mise en forme agissent sur la **sélection ou la position du curseur** : sélectionner d'abord (`select.paragraph`, `select.all`, `select.text`).
 

@@ -254,7 +254,7 @@ Procédure : vérifier la **zone de travail** (point d'entrée et de sortie), ch
 
 Règle : **pas d'effets de rotation, de rebond ni de volets** ; un mouvement doit être à peine perceptible.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 Les commandes natives FilmCraft (Premiere) ci-dessous ont été vérifiées dans la liste des commandes. Les temps se donnent de préférence en **secondes** (`"seconds"`) ou en **images** (`"frame"`) quand le paramètre existe ; les « ticks » sont l'unité interne. Pour les noms exacts de transitions, d'effets et de préréglages, appeler `api_commandes` avec un mot-clé (`effects.list`, `export.formats`). **Pro Tools et After Effects** : pas de liste de commandes natives dans les références ; passer par l'interface.
 

@@ -10,27 +10,33 @@ sources:
     url: https://github.com/tangency-labs/solidcraft/blob/main/docs/capabilities.md
   - titre: SolidCraft - guide (getting-started, ui-tour, shortcuts, files, features, sketching)
     url: https://docs.solidcraft.io/
+  - titre: ScoutCAD - dépôt de la version de l'intranet
+    url: https://github.com/JavaBatchCSS/ScoutCAD
   - titre: SolidCraft - docs/browser-api.md
     url: https://github.com/tangency-labs/solidcraft/blob/main/docs/browser-api.md
-mots_cles: SolidCraft, SolidWorks, ScoutCAD, CAO, 3D, paramétrique, esquisse, contrainte, cote, extrusion, révolution, congé, assemblage, STEP, STL, 3MF, impression 3D, timeline
-liens: app-cadcraft, app-soleadworks, app-cathia, applications-panorama
-resume: SolidCraft est un logiciel libre de CAO 3D paramétrique, présenté dans ScoutHub sous la tuile SolidWorks. La fiche explique son interface, le dessin d'une esquisse contrainte, les fonctions volumiques, les assemblages, l'enregistrement dans le navigateur, les formats STEP, STL ou 3MF, les raccourcis clavier et les paramètres d'adresse.
+mots_cles: SolidCraft, SolidWorks, Solid Works, Solidworks, ScoutCAD, Scout CAD, pièce, porte-foulard, CAO, 3D, paramétrique, esquisse, contrainte, cote, extrusion, révolution, congé, assemblage, STEP, STL, 3MF, impression 3D, timeline
+liens: app-cadcraft, app-soleadworks, applications-panorama
+resume: SolidCraft est un logiciel libre de CAO 3D paramétrique, ouvert par la tuile « SolidWorks » de l'intranet. La fiche explique son interface en français, une première pièce, les fonctions, l'enregistrement dans le navigateur, les formats STEP, STL ou 3MF, les raccourcis et les problèmes fréquents.
 ---
 
 ## À quoi sert SolidCraft
-Application libre (MIT/Apache, Tangency Labs) de **CAO 3D paramétrique** écrite en Rust, comparable dans l'usage à SolidWorks ou Fusion : on dessine des esquisses contraintes, on les transforme en volumes, et changer une cote reconstruit le modèle. Pour des scouts : modéliser une pièce à imprimer en 3D (porte-foulard, insigne, crochet), une pièce mécanique d'un projet, un objet en vue de sa fabrication. Pour le froissartage, préférer CathIA ou SoLeadWorks.
+Application libre (MIT/Apache, Tangency Labs) de **CAO 3D paramétrique** écrite en Rust, comparable dans l'usage à SolidWorks ou Fusion : on dessine des esquisses contraintes, on les transforme en volumes, et changer une cote reconstruit le modèle. Pour des scouts : modéliser une pièce à imprimer en 3D (porte-foulard, insigne, crochet), une pièce mécanique d'un projet, un objet en vue de sa fabrication. Pour le froissartage, préférer la tuile SoLeadWorks.
 Statut : « précoce mais utilisable pour des pièces simples ».
 
-## Ouvrir SolidCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutCAD/?lang=fr (tuile « SolidWorks », rubrique Conception et CAO). Compilé depuis le dernier commit du dépôt.
-- Interface traduite en français (et 24 autres langues).
+## Ouvrir SolidCraft (tuile SolidWorks)
+- Adresse : https://fsggb.github.io/ScoutCAD/?lang=fr, qui renvoie vers https://javabatchcss.github.io/ScoutCAD/?lang=fr. Ce changement d'adresse est normal.
+- Dans l'intranet : page Outils, tuile « SolidWorks », visible une fois connecté. L'application elle-même ne demande pas de compte.
+- Ce n'est **pas** le logiciel SolidWorks du commerce, mais SolidCraft, un logiciel libre indépendant. La page s'appelle aussi ScoutCAD.
+- Version affichée en haut à droite : 0.27.1 au 23 décembre 2026.
 
 ## Interface
-- **Barre du haut** : menu Fichier (Nouveau, Ouvrir, Enregistrer, Enregistrer sous, Exporter…), annuler/rétablir, onglet Accueil (page de démarrage) et un onglet par design ouvert ; à droite, Signaler un bogue, Aide (?), Préférences (dont le thème).
-- **Ruban** : sélecteur d'espace de travail (DESIGN) puis onglets MODEL, SURFACE, ASSEMBLE, INSERT, INSPECT, MANAGE, VIEW, SHEET METAL ; SKETCH apparaît pendant l'édition d'une esquisse. Les onglets se masquent ou se personnalisent (glisser des commandes).
-- **Navigateur** (à gauche) : arbre du design (réglages et unités, vues nommées, origine, corps, esquisses, plans, articulations, composants), œil pour afficher/masquer, clic droit pour le menu.
-- **Vue 3D** : clic = sélection (Maj/Ctrl ajoute), molette = zoom au curseur, bouton du milieu = déplacement, clic droit glissé = orbite (préréglages souris SolidWorks, Inventor, Blender, Tinkercad… dans Préférences). Appui long ou clic droit > « Select Other… » pour choisir un objet caché sous un autre.
-- **Timeline** des fonctions : chaque fonction se modifie (double-clic), se supprime, se renomme, se réordonne.
+- **Barre du haut** : page d'accueil (maison), menu **Fichier**, enregistrer, annuler, rétablir, un onglet par conception ouverte ; à droite, préférences, aide (?) et « Signaler un bug ».
+- **Accueil** : nouvelle conception, ouvrir, importer, et des exemples à explorer.
+- **Ruban** : onglets **Modèle**, Surface, Assembler, Insérer, Inspecter, Gérer, Vue, Tôlerie, Mécano-soudure. « Rechercher des commandes » (touche S) retrouve une fonction.
+- **Navigateur** (à gauche) : corps, esquisses, origine, fonctions ; l'œil affiche ou masque.
+- **Vue 3D** : clic = sélection, molette = zoom, clic droit glissé = tourner, bouton du milieu = déplacer.
+- **Historique** (en bas) : la suite des fonctions ; double-clic pour en modifier une.
+L'interface est en français, mais quelques commandes restent en anglais, par exemple « Download design » ou « Export STL… ».
 
 ## Fonctions principales
 - **Esquisses** sur plans d'origine, plans décalés ou faces planes : lignes, rectangles, cercles, arcs, polygones, oblongs, ellipses, splines, texte ; géométrie de construction, projection, ajustement, congés.
@@ -42,23 +48,23 @@ Statut : « précoce mais utilisable pour des pièces simples ».
 - **Mesure** (touche I), mesure rapide optionnelle.
 
 ## Pas à pas : une première pièce
-1. Ctrl+N (nouveau design).
-2. **Create Sketch** puis cliquer le plan XY (Top).
-3. `R` : rectangle deux points ; cliquer deux coins.
-4. `D` (cote) : cliquer un côté, taper la valeur, Entrée ; recommencer pour l'autre côté.
-5. **Finish Sketch**, puis `E` (Extrude) : saisir la hauteur, valider.
-6. `F` (Fillet) : cliquer des arêtes, saisir le rayon.
-7. Modifier une cote plus tard : double-clic sur la fonction dans la timeline ou sur l'esquisse ; le modèle se reconstruit.
-8. Enregistrer (Ctrl+S) ; exporter en STL ou 3MF pour l'impression 3D.
+1. Fichier › **Nouvelle conception** (`Ctrl+N`).
+2. Modèle › **Nouvelle esquisse**, puis cliquer un plan.
+3. `R` : rectangle ; cliquer deux coins.
+4. `D` : cote ; cliquer un côté, taper la valeur, Entrée. Recommencer pour l'autre côté.
+5. **Terminer l'esquisse**, puis **Extrusion** (`E`) : saisir la hauteur, valider.
+6. **Congé** (`F`) : cliquer des arêtes, saisir le rayon.
+7. Pour changer une cote : double-clic sur la fonction dans l'Historique. Le modèle se reconstruit.
+8. Enregistrer (`Ctrl+S`), puis Fichier › « Export STL… » ou « Export 3MF… » pour l'imprimante 3D.
 
 ## Fichiers
 - **Format natif** : `.sc` (les `.solidcraft` des anciennes versions s'ouvrent encore) ; JSON aussi en ouverture, Save As et export.
 - **Export** : STEP (AP242, avec noms, couleurs et assemblages), IGES 5.3, 3MF, STL (binaire/ASCII), OBJ, URDF (assemblages articulés), DXF de la vue courante.
 - **Import** : STEP/STP, IGES/IGS (comme corps de base), 3MF, STL, OBJ, glTF/GLB (comme maillages, qui s'affichent, se mesurent et s'exportent mais ne prennent pas de fonctions volumiques).
-- **Enregistrer dans le navigateur** : dans Chrome, Edge et Opera, Enregistrer sous ouvre la boîte d'enregistrement et écrit le `.sc` dans le dossier choisi ; Enregistrer réécrit ensuite le même fichier. Dans Firefox et Safari, Enregistrer garde les designs dans le stockage privé du navigateur (effacer les données du site peut les supprimer). **Fichier > Download design** télécharge une copie dans tout navigateur ; **Fichier > Files in this browser…** liste les designs gardés. Taille maximale dans le navigateur : 512 Mo.
-- Fichier > Install app… installe SolidCraft comme application (hors ligne).
+- **Enregistrer dans le navigateur** : dans Chrome, Edge et Opera, Enregistrer sous ouvre la boîte d'enregistrement et écrit le `.sc` dans le dossier choisi ; Enregistrer réécrit ensuite le même fichier. Dans Firefox et Safari, Enregistrer garde les designs dans le stockage privé du navigateur (effacer les données du site peut les supprimer). **Fichier > Download design** télécharge une copie dans tout navigateur ; **Fichier > Files in this browser…** liste les designs gardés. Taille maximale dans le navigateur : 512 Mo pour un STEP, 256 Mo pour une conception. Rien n'est envoyé dans GitHub ni dans l'intranet : les fichiers restent chez vous.
+- Fichier > « Installer l'app… », quand le navigateur le permet, installe SolidCraft comme application (hors ligne).
 
-## Raccourcis clavier (par défaut, modifiables dans Fichier > Keyboard Shortcuts)
+## Raccourcis clavier (par défaut, modifiables dans Fichier > Raccourcis clavier…)
 | Touche | Commande | Touche | Commande |
 |---|---|---|---|
 | L | Ligne | E | Extrusion |
@@ -78,6 +84,17 @@ Ctrl+Z / Ctrl+Y annuler / rétablir ; Ctrl+N nouveau ; Ctrl+O ouvrir ; Ctrl+S en
 - `?embed` (avec `open`) : vue intégrée sans ruban ni menus.
 Exemple : `https://fsggb.github.io/ScoutCAD/?lang=fr&sample`.
 Dans la console du navigateur, `window.solidcraft` (`execute`, `request`, `commands`, `inspect`) pilote le design ouvert.
+
+## Problèmes fréquents et solutions
+| Problème | Solution |
+|---|---|
+| L'adresse passe de fsggb.github.io à javabatchcss.github.io | C'est normal : c'est là que l'application est publiée. |
+| Écran figé sur « Chargement » ou affichage abîmé | Le premier chargement est long. Ensuite, essayer https://fsggb.github.io/ScoutCAD/?lang=fr&webgl, qui utilise un affichage plus compatible (`?webgpu` revient en arrière). |
+| Je ne retrouve pas mon fichier | Firefox et Safari le gardent dans le navigateur : Fichier › « Files in this browser… ». Dans Chrome ou Edge, il est dans le dossier choisi. |
+| Je veux une copie sûre ou changer d'ordinateur | Fichier › « Download design » télécharge le `.sc`. |
+| Je ne peux ni arrondir ni percer un STL importé | Un maillage ne reçoit pas les fonctions volumiques. Partir d'un STEP, ou redessiner la pièce. |
+| Un bouton est grisé dans Fichier | Aucune conception n'est ouverte : en créer ou en ouvrir une. |
+| L'interface est en anglais | Ouvrir l'adresse avec `?lang=fr`. |
 
 ## Limites
 - Logiciel jeune : pièces simples fiables, cas complexes encore incomplets ; garder des copies.

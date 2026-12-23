@@ -94,7 +94,7 @@ Bonnes pratiques : **dupliquer la forme avant l'opération** (garder une copie m
 - **Vectoriser** (convertir en tracés, « Create Outlines ») uniquement pour le logo et pour le fichier remis à un imprimeur qui n'a pas les polices : la commande transforme chaque lettre en forme. **Conserver toujours une copie du fichier avec le texte vivant** ; un fichier vectorisé n'est plus corrigeable.
 - Alignement optique du texte : kerning optique ou manuel sur les paires problématiques (AV, TY, LT) ; espacement des lettres (approche) de 0 à 50 / 1000 em pour des titres, positif pour des capitales (+ 40 à + 100).
 - Titre en capitales : approche + 40 à + 80 (/1000 em) pour aérer ; ne pas souligner.
-- Ne mélanger **jamais plus de deux familles** (voir comp-polices-et-hierarchie) : Georgia ou Times en titre, Inter en texte, comme dans l'interface ScoutHub.
+- Ne mélanger **jamais plus de deux familles** (voir comp-polices-et-hierarchie) : Georgia ou Times en titre, Inter en texte, comme dans l'interface de l'intranet.
 
 ## 4. Couleurs, nuanciers et dégradés
 
@@ -247,7 +247,7 @@ L'**imposition** place les pages d'un document sur une grande feuille d'impressi
 - Pagination : ne pas numéroter la couverture ; la première page numérotée est la page 3 ou 5 selon le choix.
 - En bureautique (Word), l'impression en **livret** existe (voir `file.printPdf` avec `pagesPerSheet: "booklet"`, comp-pdf-export-accessibilite).
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 **InDesign** : aucune commande native ne figure dans les références disponibles ; ce travail se fait par l'interface selon les procédures ci-dessus. **VectorCraft / Illustrator** : les commandes ci-dessous ont été vérifiées dans la liste des commandes natives et leurs paramètres sont recopiés tels quels. Les coordonnées sont en points (1 mm = 2,835 pt). Utiliser `api_commandes` pour découvrir les paramètres supplémentaires d'une commande.
 

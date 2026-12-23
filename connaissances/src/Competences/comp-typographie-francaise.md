@@ -546,7 +546,7 @@ Ce tableau est un référentiel de contrôle : un texte qui franchit toutes ces 
 - **Titres en capitales** : on maintient tous les accents et cédilles sur les lettres (voir la section 6.1).
 - **Inclusif et genre** : suivre les consignes écrites de la fédération (par exemple « les chefs » au sens générique) ; ne pas improviser des formes à point médian.
 
-## 18. Avec les outils de ScoutHub (Word)
+## 18. Avec les outils de l'intranet (Word)
 
 Tous les identifiants ci-dessous sont des commandes natives de Word (vérifiées dans la liste Word.txt).
 

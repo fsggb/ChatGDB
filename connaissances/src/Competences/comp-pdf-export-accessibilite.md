@@ -47,7 +47,7 @@ Règle : on **conserve toujours le fichier source** (DOCX, XLSX, PPTX, projet) �
 3. **Exporter** : « Fichier › Exporter › PDF » avec options « Standard (publication en ligne et impression) » ou « Taille minimale » pour l'envoi par courriel ; cocher **« Créer des signets à l'aide des titres »**, **« Propriétés du document »**, **« Balises de structure du document pour l'accessibilité »**, **« Conformité PDF/A »** pour l'archivage.
 4. **Contrôler** le PDF (voir section 8).
 
-Les commandes natives de Word : voir la section « Avec les outils de ScoutHub ».
+Les commandes natives de Word : voir la section « Avec les outils de l'intranet ».
 
 ### Réglages d'export recommandés
 
@@ -78,7 +78,7 @@ Exporter le **classeur ou la feuille** en PDF après avoir réglé la **mise en 
 | Contexte | Poids cible | Limite |
 |---|---|---|
 | Courriel (pièce jointe) | **< 2 à 5 Mo** | 10 Mo (certaines messageries refusent au-delà de 10 à 25 Mo) |
-| Site, ScoutHub | < 5 Mo | 10 Mo |
+| Site, intranet | < 5 Mo | 10 Mo |
 | Document texte sans image | 100 à 500 Ko | — |
 | Document avec quelques photos | 1 à 4 Mo | — |
 | Brochure illustrée à diffuser | 4 à 8 Mo | — |
@@ -308,7 +308,7 @@ Les documents de la fédération contiennent des **données personnelles de mine
 6. **Pas d'envoi sur une messagerie personnelle** ni de photo de fiche sanitaire sur un téléphone personnel.
 7. **Suppression** des exemplaires après usage, y compris sur les téléphones et les messageries.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 Les commandes ci-dessous ont été vérifiées dans les listes de commandes natives de Word, Excel et PowerPoint (`api_commandes` donne les paramètres complets). **Acrobat (PDF)** : pas de liste de commandes natives dans les références ; passer par l'interface (caviardage, formulaires, signature, optimisation).
 
@@ -399,7 +399,7 @@ Excel (autre application, autre lot) :
 ]
 ```
 
-## Particularités dans le navigateur (ScoutHub) : à lire avant d'exécuter une séquence
+## Particularités dans le navigateur (intranet) : à lire avant d'exécuter une séquence
 Les séquences `api_lot` de cette fiche ont été **exécutées sur l'application réelle** pour en vérifier les paramètres ; elles supposent le contexte indiqué dans leur titre. Dans le navigateur :
 - **Pas de chemins de fichiers.** Les commandes qui prennent un `path` pour LIRE un fichier (`insert.picture` avec `path`, ouverture de fichiers) répondent « files are opened through the browser on the web ». Pour une image, la personne l'insère par l'interface (Insertion ▸ Image) ou la commande reçoit `data` (image en base64) quand l'application l'accepte. Ne jamais inventer un chemin comme `/chemin/image.jpg`.
 - **Enregistrer** = l'action `enregistrer` de ChatGDB (jamais `file.save` avec un chemin : « saving to a path is not available in the browser »). Le document est alors gardé dans la conversation et la personne le retrouve sous ta réponse avec les boutons « Ouvrir » et « Télécharger ».

@@ -143,7 +143,7 @@ Un tableau sert à **comparer des données** (horaires, budgets, responsables), 
 - **Export** : `file.exportPdf` `{"path":"…","strict":true}` (échoue si un caractère ou une image manque), puis `file.strictReport`. Le PDF garde texte sélectionnable, liens et signets ; ses options de balisage ne sont pas réglables : voir la fiche comp-pdf-export-accessibilite. `file.accessibility` vérifie titres, textes alternatifs, tableaux. Enregistrer aussi en .docx (`file.save`).
 - **Vérifier la mise en page** : `file.exportPng` `{"path":"…","page":1,"scale":1}` puis lire l'image ; `document.layout` donne le résumé des pages.
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 Les actions `api_commandes`, `api_executer` et `api_lot` pilotent WordCraft. Les commandes agissent sur la **sélection ou le paragraphe du curseur** : toujours sélectionner avant de mettre en forme (`select.paragraph`, `select.all`, `select.text` `{"text":"…","occurrence":n}`). Lire l'état avec `api_inspecter` ou `document.inspect`. Les unités sont des **points**. Les séquences ci-dessous sont à rejouer telles quelles ; après chacune, contrôler avec `document.layout` ou une image de page. Les espaces insécables s'écrivent ` ` dans le JSON.
 
 ### Index des besoins
@@ -359,7 +359,7 @@ Dans ces cas, le dire à la personne et agir à la souris dans l'interface plut�
 | Police remplacée à l'ouverture | police absente chez le destinataire | `font.missing`, polices communes, PDF |
 | Image floue | 72 ppp ou agrandissement | 200 ppp à la taille finale |
 
-## Particularités dans le navigateur (ScoutHub) : à lire avant d'exécuter une séquence
+## Particularités dans le navigateur (intranet) : à lire avant d'exécuter une séquence
 Les séquences `api_lot` de cette fiche ont été **exécutées sur l'application réelle** pour en vérifier les paramètres ; elles supposent le contexte indiqué dans leur titre. Dans le navigateur :
 - **Pas de chemins de fichiers.** Les commandes qui prennent un `path` pour LIRE un fichier (`insert.picture` avec `path`, ouverture de fichiers) répondent « files are opened through the browser on the web ». Pour une image, la personne l'insère par l'interface (Insertion ▸ Image) ou la commande reçoit `data` (image en base64) quand l'application l'accepte. Ne jamais inventer un chemin comme `/chemin/image.jpg`.
 - **Enregistrer** = l'action `enregistrer` de ChatGDB (jamais `file.save` avec un chemin : « saving to a path is not available in the browser »). Le document est alors gardé dans la conversation et la personne le retrouve sous ta réponse avec les boutons « Ouvrir » et « Télécharger ».

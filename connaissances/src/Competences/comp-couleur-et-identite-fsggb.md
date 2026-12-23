@@ -7,7 +7,7 @@ sources:
   - titre: WCAG 2.1, critères de contraste (rapports 4,5:1 et 3:1) et formule de luminance relative
   - titre: Théorie de la couleur appliquée au graphisme (teinte, saturation, luminosité, harmonies, règle 60-30-10)
   - titre: Pratiques de préparation à l'impression (RVB, CMJN, encrage total, noir riche)
-  - titre: Variables de couleur de l'interface ScoutHub (hub.css)
+  - titre: Variables de couleur de l'interface de l'intranet (hub.css)
 mots_cles: couleur, palette, identité visuelle, FSGGB, bleu nuit, or, 000761, c6a24e, fafafc, 12142b, contraste, WCAG, accessibilité, daltonisme, RVB, CMJN, noir riche, encrage, photocopie, noir et blanc, économie d'encre, harmonie, 60-30-10, teinte, saturation, luminosité, dégradé, ombre, bandeau, logo, marge de protection, branches, couleurs de groupe, thème, design.themeColors, pageLayout.themeColors, shape.fill, format.color, home.fillColor
 liens: comp-mise-en-page-principes, comp-polices-et-hierarchie, comp-affiche-flyer-invitation, comp-photo-retouche-et-export, comp-powerpoint-presentation-elegante, comp-excel-tableaux-elegants, comp-pdf-export-accessibilite, app-word, app-excel, app-powerpoint, app-illustrator
 resume: Comment utiliser la couleur sobrement et correctement dans les documents de la fédération : théorie utile, palette bleu nuit et or déclinée en teintes, gris et couleurs d'état, paires de contraste calculées, différences écran et impression, daltonisme, couleurs de branches, bandeaux types et commandes natives pour appliquer couleurs et thèmes dans Word, Excel et PowerPoint.
@@ -48,7 +48,7 @@ Répartir les surfaces en trois : **60 %** de couleur dominante (le fond : blanc
 
 ## La palette FSGGB
 
-Les valeurs principales sont celles de l'interface ScoutHub (`hub.css`). Les équivalents CMJN sont **approximatifs** (conversion simple, valable pour un premier jet) : l'imprimeur doit les valider avec un profil de couleur (voir la section impression).
+Les valeurs principales sont celles de l'interface de l'intranet (`hub.css`). Les équivalents CMJN sont **approximatifs** (conversion simple, valable pour un premier jet) : l'imprimeur doit les valider avec un profil de couleur (voir la section impression).
 
 ### Couleurs de marque
 
@@ -262,7 +262,7 @@ Quatre bandeaux types (largeur de la zone de texte ; marges internes 4 mm) :
 | À retenir | auto, marge 4 mm | crème #f7f0dc | 10,5 pt #12142b ; mot-clé en gras | filet or 2 pt à gauche | encadré de synthèse |
 | Alerte sécurité | auto, marge 4 mm | #fdecec | 10,5 pt #12142b, mot « Sécurité » en gras #c0262d | filet rouge #c0262d 2 pt à gauche | consigne importante (dans les fiches d'activité) |
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 Les valeurs de couleur sont des chaînes hexadécimales ; **le format varie selon l'application** (vérifier la liste avec `api_commandes`).
 

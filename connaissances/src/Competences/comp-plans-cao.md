@@ -333,7 +333,7 @@ Un portique ou une table à feu doit être **dimensionné avec une marge** et **
 | Objets hors du cadre | Impression tronquée | `zoom` étendu pour contrôler |
 | Fichier sans indice de version | Confusion | Cartouche à jour |
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
 Les commandes natives ci-dessous ont été vérifiées dans les listes de CADCraft et de SoLeadWorks. Les identifiants sont ceux de la liste ; utiliser `api_commandes` avec un mot-clé pour voir les paramètres complémentaires. Les coordonnées sont en unités de dessin (mètres dans les séquences ci-dessous).
 

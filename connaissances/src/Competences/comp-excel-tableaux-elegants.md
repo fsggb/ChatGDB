@@ -7,7 +7,7 @@ sources:
   - titre: Usages professionnels de la conception de tableurs (modélisation financière, visualisation de données, lisibilité des tableaux)
 mots_cles: Excel, GridCraft, tableur, tableau, mise en forme, format de nombre, euro, pourcentage, date, figer les volets, filtre, tableau structuré, validation de données, liste déroulante, mise en forme conditionnelle, barres de données, graphique, camembert, tableau de bord, impression, zone d'impression, protection, api_lot, home.numberFormat, insert.chart
 liens: app-excel, comp-excel-budget-et-suivi, comp-couleur-et-identite-fsggb, comp-polices-et-hierarchie, comp-typographie-francaise, comp-pdf-export-accessibilite, suite-craft-mcp
-resume: Les règles de l'art pour qu'un classeur soit propre, lisible et sûr : organisation des données, formats de nombres français, alignements, largeurs, couleurs sobres, filtres, validation, mise en forme conditionnelle, graphiques, tableaux de bord et impression. Donne les valeurs chiffrées, les commandes natives exactes de GridCraft (Excel dans ScoutHub) et six séquences api_lot prêtes à l'emploi.
+resume: Les règles de l'art pour qu'un classeur soit propre, lisible et sûr : organisation des données, formats de nombres français, alignements, largeurs, couleurs sobres, filtres, validation, mise en forme conditionnelle, graphiques, tableaux de bord et impression. Donne les valeurs chiffrées, les commandes natives exactes de GridCraft (Excel dans l’intranet) et six séquences api_lot prêtes à l'emploi.
 ---
 
 ## Principe général
@@ -349,9 +349,9 @@ Chaque chiffre du tableau de bord est une **formule** qui pointe vers les feuill
 | Constantes écrites dans les formules (`*0,055`) | Impossible à mettre à jour | Cellule nommée dans Paramètres |
 | Données personnelles de mineurs dans un classeur partagé | Risque pour les jeunes et les familles | Limiter aux colonnes utiles, protéger, ne pas envoyer sans nécessité |
 
-## Avec les outils de ScoutHub
+## Avec les outils de l'intranet
 
-Excel dans ScoutHub est **GridCraft**. ChatGDB dispose de deux voies complémentaires.
+Excel dans l'intranet est **GridCraft**. ChatGDB dispose de deux voies complémentaires.
 
 ### Créer les données : l'action « classeur »
 
@@ -562,7 +562,7 @@ Sans mot de passe, la protection prévient les fausses manœuvres sans bloquer p
 5. Contrôler : `ui.screenshot` ou `ui.render` par `api_requete`, `file.printPreview`, relire `contenu`.
 6. Enregistrer (`file.save`) ; la carte « Ouvrir / Télécharger » reste dans la conversation.
 
-## Particularités dans le navigateur (ScoutHub) : à lire avant d'exécuter une séquence
+## Particularités dans le navigateur (intranet) : à lire avant d'exécuter une séquence
 Les séquences `api_lot` de cette fiche ont été **exécutées sur l'application réelle** pour en vérifier les paramètres ; elles supposent le contexte indiqué dans leur titre. Dans le navigateur :
 - **Pas de chemins de fichiers.** Les commandes qui prennent un `path` pour LIRE un fichier (`insert.picture` avec `path`, ouverture de fichiers) répondent « files are opened through the browser on the web ». Pour une image, la personne l'insère par l'interface (Insertion ▸ Image) ou la commande reçoit `data` (image en base64) quand l'application l'accepte. Ne jamais inventer un chemin comme `/chemin/image.jpg`.
 - **Enregistrer** = l'action `enregistrer` de ChatGDB (jamais `file.save` avec un chemin : « saving to a path is not available in the browser »). Le document est alors gardé dans la conversation et la personne le retrouve sous ta réponse avec les boutons « Ouvrir » et « Télécharger ».

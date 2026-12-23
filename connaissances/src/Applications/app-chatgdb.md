@@ -23,7 +23,7 @@ Il peut se tromper : pour la sécurité des jeunes, la santé ou le droit, se r�
 ## Ouvrir ChatGDB
 - Accueil de l'intranet, tuile ChatGDB, ou https://fsggb.github.io/ChatGDB/ (même connexion).
 - Il est **réservé aux membres de la fédération** connectés. « ChatGDB est réservé aux membres de la fédération » : l'adresse utilisée n'est pas reconnue ; se connecter avec l'adresse @fsggb.fr ou celle connue de la fédération.
-- Il est aussi présent dans CathIA (bouton « Assistant ») et en panneau latéral sur certaines pages de l'intranet.
+- Il est aussi présent en panneau latéral sur certaines pages de l'intranet.
 
 ## ChatGDB ou l'Aide ?
 ChatGDB répond aux questions de fond et prépare des documents. Un outil en panne, un accès manquant : page **Aide** de l'intranet, où répond le service informatique.

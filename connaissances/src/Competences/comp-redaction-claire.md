@@ -537,7 +537,7 @@ Règles de fond : **supprimer les mots qui n'apportent rien** ; remplacer l'abst
 
 *Commentaire* : on met **l'information pratique d'abord** (annulation et nouvelle date), puis la raison, puis le contact. « Raisons indépendantes de notre volonté » n'apprend rien ; « le chef est souffrant » est simple et vrai.
 
-## 15. Avec les outils de ScoutHub
+## 15. Avec les outils de l'intranet
 
 La rédaction est un travail de fond ; les outils servent à appliquer la forme. Tous les identifiants sont des commandes natives de Word vérifiées.
 
