@@ -6,7 +6,7 @@ maj: 2026-11-10
 
 # ChatGDB : l'assistant IA de la fédération
 
-Application de ScoutHub (rubrique « Assistant ») : https://fsggb.github.io/ScoutHub/ChatGDB/ . Réservée aux comptes connectés.
+Application de ScoutHub (rubrique « Assistant ») : https://fsggb.github.io/ChatGDB/ . Réservée aux comptes connectés.
 
 - **Conversation** : on pose une question, ChatGDB répond en français ; les conversations sont gardées sur l'appareil, avec recherche, épinglage et export.
 - **Il comprend le contexte tout seul** : il connaît les applications de la fédération (fiches par dépôt), la bibliothèque de documents et, pour l'administrateur, une mémoire de notes.

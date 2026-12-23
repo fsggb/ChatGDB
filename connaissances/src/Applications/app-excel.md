@@ -7,7 +7,7 @@ sources:
   - titre: GridCraft - README.md
     url: https://github.com/storytold/gridcraft
   - titre: ScoutHub - fiche CHATGDB.md et apps.txt
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: GridCraft, Excel, tableur, xlsx, csv, formules, budget de camp, liste, inscriptions, graphique, tableau croisé dynamique, tri, filtre
 liens: app-word, app-powerpoint, applications-panorama
 resume: GridCraft est le tableur libre présenté dans ScoutHub sous la tuile Excel. La fiche explique comment l'ouvrir, ouvrir et enregistrer un classeur .xlsx ou .csv, ses fonctions (formules, tableaux, graphiques, filtres, mise en forme conditionnelle), les touches d'accès du ruban et ses limites, avec l'exemple d'un budget de camp.
@@ -17,7 +17,7 @@ resume: GridCraft est le tableur libre présenté dans ScoutHub sous la tuile Ex
 Tableur libre et gratuit (MIT/Apache, équipe ArtCraft / storytold), au fonctionnement familier d'Excel : ruban, barre de formule, zone Nom, onglets de feuilles, poignée de recopie. Format natif **XLSX**. Usages scouts : budget de camp, intendance (menus, quantités, courses), liste des inscrits et cotisations, planning des services, inventaire du matériel de troupe.
 
 ## Ouvrir GridCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Excel/ (tuile « Excel », rubrique Bureautique). Ce n'est pas Microsoft Excel.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Excel/ (tuile « Excel », rubrique Bureautique). Ce n'est pas Microsoft Excel.
 - Sans compte. **Ouvrir** utilise le sélecteur de fichiers du navigateur (on peut aussi déposer un fichier sur la page) ; **Enregistrer** télécharge le classeur.
 
 ## Fonctions principales

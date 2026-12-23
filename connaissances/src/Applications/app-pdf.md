@@ -7,7 +7,7 @@ sources:
   - titre: PdfCraft - README.md
     url: https://github.com/storytold/pdfcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: PDFCraft, PdfCraft, Acrobat, PDF, fusionner, combiner, scinder, extraire des pages, pivoter, formulaire, signature, mot de passe, OCR, commentaires, caviardage
 liens: app-word, app-scoutbibliotheque, applications-panorama
 resume: PDFCraft est l'application libre de lecture et d'édition de PDF présentée dans ScoutHub sous la tuile Acrobat. La fiche explique comment lire et chercher dans un PDF, organiser les pages, combiner plusieurs PDF, scinder ou extraire des pages, remplir un formulaire, ouvrir un document protégé, reconnaître le texte d'un scan, et ses limites.
@@ -17,7 +17,7 @@ resume: PDFCraft est l'application libre de lecture et d'édition de PDF présen
 Lecteur et atelier PDF libre et gratuit (MIT/Apache, équipe ArtCraft / storytold), sans compte, sans télémétrie, les documents ne quittent pas l'appareil. Usages scouts : réunir les autorisations parentales scannées en un seul PDF, extraire quelques pages d'un document de la fédération, remplir un formulaire PDF (inscription, déclaration de camp), faire pivoter un scan, rendre un scan cherchable.
 
 ## Ouvrir PDFCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/PDF/ (tuile « Acrobat », rubrique Bureautique ; « Lecture et édition de PDF »). Ce n'est pas Adobe Acrobat.
+- Dans ScoutHub : https://fsggb.github.io/intranet/PDF/ (tuile « Acrobat », rubrique Bureautique ; « Lecture et édition de PDF »). Ce n'est pas Adobe Acrobat.
 - Sans compte ; les fichiers s'ouvrent depuis l'ordinateur et s'enregistrent sur l'ordinateur.
 
 ## Interface

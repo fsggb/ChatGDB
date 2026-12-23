@@ -9,7 +9,7 @@ sources:
   - titre: ChatGDB - README.md
     url: https://github.com/fsggb/ChatGDB/blob/main/README.md
   - titre: ScoutHub - docs/projet-chatgdb.md (sections 6 à 10)
-    url: https://github.com/fsggb/ScoutHub/blob/main/docs/projet-chatgdb.md
+    url: https://github.com/fsggb/intranet/blob/main/docs/projet-chatgdb.md
   - titre: ChatGDB - chatgdb.js (paramètres d'adresse)
     url: https://github.com/fsggb/ChatGDB/blob/main/chatgdb.js
 mots_cles: ChatGDB, assistant, IA, intelligence artificielle, Claude, conversation, crédits, recherche web, artefact, pièce jointe, dictée, bibliothèque, mémoire, Haiku, Sonnet, aide
@@ -23,7 +23,7 @@ ChatGDB est l'assistant IA de la fédération (modèles Claude d'Anthropic, Haik
 ChatGDB peut se tromper : pour la sécurité des jeunes, la santé ou le droit, il renvoie vers le responsable de groupe ou les documents officiels.
 
 ## Ouvrir ChatGDB
-- Adresse : https://fsggb.github.io/ScoutHub/ChatGDB/ (tuile « ChatGDB », rubrique Assistant de l'accueil ScoutHub). Il est aussi publié seul depuis son dépôt, à https://fsggb.github.io/ChatGDB/ (même connexion).
+- Adresse : https://fsggb.github.io/ChatGDB/ (tuile « ChatGDB », rubrique Assistant de l'accueil ScoutHub). Il est aussi publié seul depuis son dépôt, à https://fsggb.github.io/ChatGDB/ (même connexion).
 - ChatGDB est aussi l'assistant de **CathIA** (bouton « Assistant ») pour les personnes connectées à ScoutHub.
 - **Compte ScoutHub obligatoire** (Google ou e-mail). Ouvert à tout compte connecté ; si ChatGDB est fermé, l'interface affiche la raison (clé absente, compte non autorisé, serveur pas à jour).
 
@@ -88,8 +88,8 @@ Garde-fous : applications du même site seulement (pas ScoutCloud ni la boutique
 L'administrateur peut apprendre des choses à ChatGDB (« retiens que… ») : l'IA prépare une note, enregistrée seulement après son clic sur « Enregistrer ». Les notes ne sont pas envoyées à chaque question : ChatGDB lit les notes utiles quand il en a besoin.
 
 ## Liens d'action
-- `https://fsggb.github.io/ScoutHub/ChatGDB/?q=<texte encodé>` : ouvre ChatGDB avec la question préremplie.
-- `https://fsggb.github.io/ScoutHub/ChatGDB/?aide=1` : parcours guidé de demande d'aide au service informatique.
+- `https://fsggb.github.io/ChatGDB/?q=<texte encodé>` : ouvre ChatGDB avec la question préremplie.
+- `https://fsggb.github.io/ChatGDB/?aide=1` : parcours guidé de demande d'aide au service informatique.
 
 ## Limites
 - Les applications d'un autre site (boutique, ScoutCloud) ne peuvent pas être pilotées.

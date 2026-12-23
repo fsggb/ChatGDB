@@ -14,7 +14,7 @@ resume: Application de ScoutHub : la messe du jour (propre et ordinaire, avec tr
 ---
 
 ## À quoi sert Divinum Officium
-Application de lecture de la liturgie traditionnelle, **en latin, selon les rubriques de 1960** (missel romain et bréviaire romain de 1962). Elle est dans ScoutHub (rubrique « Vie spirituelle »), ouverte à tous, sans compte : https://fsggb.github.io/ScoutHub/DivinumOfficium/. Les textes et le calcul du calendrier viennent du projet libre Divinum Officium (licence MIT), dont le moteur d'origine calcule chaque office à l'avance ; la mise en page et les fonctions sont celles de la FSGGB. Les pages sont régénérées chaque jour.
+Application de lecture de la liturgie traditionnelle, **en latin, selon les rubriques de 1960** (missel romain et bréviaire romain de 1962). Elle est dans ScoutHub (rubrique « Vie spirituelle »), ouverte à tous, sans compte : https://fsggb.github.io/intranet/DivinumOfficium/. Les textes et le calcul du calendrier viennent du projet libre Divinum Officium (licence MIT), dont le moteur d'origine calcule chaque office à l'avance ; la mise en page et les fonctions sont celles de la FSGGB. Les pages sont régénérées chaque jour.
 
 ## L'accueil
 - Une **barre de recherche** : elle comprend le français courant, par exemple « vêpres demain », « complies », « évangile », « messe de dimanche », « 8 décembre », « Immaculée Conception », « Toussaint », « défunts ». Elle fonctionne aussi sans connexion. En ligne, elle propose en plus de poser la question à ChatGDB.

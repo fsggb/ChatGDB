@@ -9,7 +9,7 @@ sources:
   - titre: Excalidraw - packages/excalidraw/components/HelpDialog.tsx (raccourcis)
     url: https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/components/HelpDialog.tsx
   - titre: ScoutHub - apps.txt et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/apps.txt
+    url: https://github.com/fsggb/intranet/blob/main/apps.txt
 mots_cles: Excalidraw, Draw, dessin, tableau blanc, schéma, croquis, main levée, plan de jeu, organigramme, flèche, PNG, SVG, .excalidraw
 liens: app-illustrator, app-figma, app-cadcraft, app-scoutmap, applications-panorama
 resume: Excalidraw est un tableau blanc virtuel au style dessiné à la main, servi dans ScoutHub dans le dossier Draw. La fiche explique comment l'ouvrir, dessiner formes, flèches et textes, exporter en PNG, SVG ou fichier .excalidraw, les raccourcis clavier et les limites.
@@ -19,7 +19,7 @@ resume: Excalidraw est un tableau blanc virtuel au style dessiné à la main, se
 Tableau blanc libre et open source au rendu « dessiné à la main », sur un canevas infini. Usages scouts : schéma rapide d'un grand jeu ou d'un terrain, organigramme de la maîtrise, plan d'une veillée, explication d'un nœud ou d'une construction en croquis, carte mentale de réunion de patrouille.
 
 ## Ouvrir Excalidraw
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Draw/ (tuile « Excalidraw », rubrique Création, « Dessin libre et tableaux blancs »). Compilé depuis le dernier commit d'Excalidraw.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Draw/ (tuile « Excalidraw », rubrique Création, « Dessin libre et tableaux blancs »). Compilé depuis le dernier commit d'Excalidraw.
 - Sans compte ; le dessin est sauvegardé automatiquement dans le navigateur ; fonctionne hors ligne une fois chargé.
 
 ## Interface

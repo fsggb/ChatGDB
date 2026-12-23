@@ -281,7 +281,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const menu = $("menu"), acct = $("acct");
   $("menu-name").textContent = $("me-name").textContent; $("menu-mail").textContent = user.email;
   // Pages du portail : adresses absolues (jamais relatives à /ChatGDB/, qui tomberaient sur une page introuvable)
-  const PORTAIL = Hub.root && /^https?:/.test(Hub.root) ? Hub.root : new URL("/ScoutHub/", location.origin).href;
+  const PORTAIL = Hub.root && /^https?:/.test(Hub.root) ? Hub.root : new URL("/intranet/", location.origin).href;
   [["m-help", "aide.html"], ["m-account", "compte.html"], ["m-admin", "admin.html"], ["m-home", "index.html"]].forEach(([id, page]) => { $(id).href = new URL(page, PORTAIL).href; });
   const menuItems = () => [...menu.querySelectorAll("[role=menuitem]")].filter(n => !n.hidden);
   function closeMenu(rendreFocus) { if (menu.hidden) return; menu.hidden = true; acct.setAttribute("aria-expanded", "false"); if (rendreFocus) try { acct.focus(); } catch { /* ignoré */ } }

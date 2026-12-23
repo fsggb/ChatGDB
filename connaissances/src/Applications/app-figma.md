@@ -7,7 +7,7 @@ sources:
   - titre: FigCraft - README.md
     url: https://github.com/storytold/figcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: FigCraft, Figma, maquette, interface, prototype, frame, auto layout, composant, variables, design, site web, application, collaboration, partage
 liens: app-illustrator, app-indesign, app-draw, applications-panorama
 resume: FigCraft est l'outil libre de design d'interfaces et de prototypage présenté dans ScoutHub sous la tuile Figma. La fiche décrit ses fonctions (frames, auto layout, composants, variables, réseaux vectoriels, prototypes), les formats .figcraft, SVG, PNG et PDF, le partage en direct et ses précautions.
@@ -17,7 +17,7 @@ resume: FigCraft est l'outil libre de design d'interfaces et de prototypage pré
 Logiciel libre (MIT/Apache, équipe ArtCraft / storytold) de conception d'interfaces au fonctionnement familier de Figma : barre d'outils, panneau Calques, panneau Design, menus et raccourcis habituels. Usages scouts : maquette du site du groupe ou d'une application, visuels pour réseaux sociaux en série (composants), carte d'invitation, prototype cliquable d'un jeu.
 
 ## Ouvrir FigCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Figma/ (tuile « Figma », rubrique Création). Ce n'est pas Figma.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Figma/ (tuile « Figma », rubrique Création). Ce n'est pas Figma.
 - Hors ligne, sans compte ; fichiers `.figcraft` sur l'ordinateur. Interface traduite (brouillon français) via Préférences.
 
 ## Fonctions principales

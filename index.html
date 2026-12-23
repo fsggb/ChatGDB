@@ -16,7 +16,7 @@
       cadre = cadre || q.get("integre") === "1" || q.get("panneau") === "1" || q.get("reglages") === "1";
       h.classList.add(cadre ? "cadre" : "portail");
       if (q.get("integre") === "1") h.classList.add("integre");
-      if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/ScoutHub/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
+      if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/intranet/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
     })();
   </script>
   <link rel="stylesheet" href="chatgdb.css?v=202612010900">
@@ -209,10 +209,10 @@
     </div>
     <div class="menu-sep" role="separator"></div>
     <div class="menu-grp" role="group" aria-label="Portail ScoutHub">
-      <a role="menuitem" id="m-help" href="/ScoutHub/aide.html"><svg class="ic sm"><use href="#i-help"/></svg><span>Aide</span></a>
-      <a role="menuitem" id="m-account" href="/ScoutHub/compte.html"><svg class="ic sm"><use href="#i-user"/></svg><span>Mon compte ScoutHub</span></a>
-      <a role="menuitem" id="m-admin" href="/ScoutHub/admin.html" hidden><svg class="ic sm"><use href="#i-shield"/></svg><span>Administration</span></a>
-      <a role="menuitem" id="m-home" href="/ScoutHub/index.html"><svg class="ic sm"><use href="#i-home"/></svg><span>Accueil de ScoutHub</span></a>
+      <a role="menuitem" id="m-help" href="/intranet/aide.html"><svg class="ic sm"><use href="#i-help"/></svg><span>Aide</span></a>
+      <a role="menuitem" id="m-account" href="/intranet/compte.html"><svg class="ic sm"><use href="#i-user"/></svg><span>Mon compte ScoutHub</span></a>
+      <a role="menuitem" id="m-admin" href="/intranet/admin.html" hidden><svg class="ic sm"><use href="#i-shield"/></svg><span>Administration</span></a>
+      <a role="menuitem" id="m-home" href="/intranet/index.html"><svg class="ic sm"><use href="#i-home"/></svg><span>Accueil de ScoutHub</span></a>
     </div>
     <div class="menu-sep" role="separator"></div>
     <button role="menuitem" id="m-out" type="button" class="menu-out"><svg class="ic sm"><use href="#i-logout"/></svg><span>Se déconnecter</span></button>
@@ -312,14 +312,14 @@
     <img class="logo" src="assets/ChatGDB.png" alt="" width="64" height="64">
     <h1>ChatGDB</h1>
     <p>L’assistant IA de la fédération : il connaît toutes les applications et les documents des scouts, cherche sur le web et lit vos images. Connectez-vous pour l’utiliser et suivre vos crédits.</p>
-    <a class="btn primary" href="/ScoutHub/index.html?connexion=1&amp;next=/ChatGDB/">Se connecter</a>
-    <a class="link" href="/ScoutHub/">Retour à ScoutHub</a>
+    <a class="btn primary" href="/intranet/index.html?connexion=1&amp;next=/ChatGDB/">Se connecter</a>
+    <a class="link" href="/intranet/">Retour à ScoutHub</a>
   </div>
 </div>
-<script src="/ScoutHub/config.js"></script>
-<script src="/ScoutHub/common.js"></script>
+<script src="/intranet/config.js"></script>
+<script src="/intranet/common.js"></script>
 <script src="portail.js?v=202612010900"></script>
-<script src="/ScoutHub/scouthub-client.js" data-app="ChatGDB"></script>
+<script src="/intranet/scouthub-client.js" data-app="ChatGDB"></script>
 <script src="dictee.js?v=202611191800"></script>
 <script src="coloration.js?v=202611231800"></script>
 <script src="calcul.js?v=202611231800"></script>

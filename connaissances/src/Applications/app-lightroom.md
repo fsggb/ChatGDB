@@ -7,7 +7,7 @@ sources:
   - titre: LightCraft - README.md
     url: https://github.com/storytold/lightcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: LightCraft, Lightroom, photo, développement, RAW, tri, notation, album, recadrage, exposition, noir et blanc, préréglages, masques, export JPEG, photos du camp
 liens: app-photoshop, app-premiere, applications-panorama
 resume: LightCraft est la photothèque et l'atelier de développement photo libre présentés dans ScoutHub sous la tuile Lightroom. La fiche explique comment trier et noter les photos du camp, les retoucher sans les abîmer (lumière, couleur, recadrage, masques, noir et blanc, préréglages), les exporter, les formats acceptés et les limites de la version web.
@@ -17,7 +17,7 @@ resume: LightCraft est la photothèque et l'atelier de développement photo libr
 Chambre noire numérique libre (MIT/Apache, équipe ArtCraft / storytold), au fonctionnement familier de Lightroom : bibliothèque de photos et développement **non destructif** (les originaux ne sont jamais modifiés). Usages scouts : trier des centaines de photos de camp, garder les meilleures, corriger la lumière et les couleurs, faire une série en noir et blanc, exporter pour le diaporama ou l'album souvenir.
 
 ## Ouvrir LightCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Lightroom/ (tuile « Lightroom », rubrique Création). Ce n'est pas Adobe Lightroom.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Lightroom/ (tuile « Lightroom », rubrique Création). Ce n'est pas Adobe Lightroom.
 - Sans compte, sans cloud. Dans le navigateur, la bibliothèque est gardée dans le stockage du navigateur (OPFS/IndexedDB) et les exports sont téléchargés.
 
 ## Fonctions principales

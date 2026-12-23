@@ -22,7 +22,7 @@ Application libre (MIT/Apache, Tangency Labs) de **CAO 3D paramétrique** écrit
 Statut : « précoce mais utilisable pour des pièces simples ».
 
 ## Ouvrir SolidCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/SolidCraft/?lang=fr (tuile « SolidWorks », rubrique Conception et CAO). Compilé depuis le dernier commit du dépôt.
+- Dans ScoutHub : https://fsggb.github.io/ScoutCAD/?lang=fr (tuile « SolidWorks », rubrique Conception et CAO). Compilé depuis le dernier commit du dépôt.
 - Interface traduite en français (et 24 autres langues).
 
 ## Interface
@@ -76,7 +76,7 @@ Ctrl+Z / Ctrl+Y annuler / rétablir ; Ctrl+N nouveau ; Ctrl+O ouvrir ; Ctrl+S en
 - `?webgl` : force WebGL2 si WebGPU manque ou se comporte mal (`?webgpu` pour revenir).
 - `?open=<URL HTTPS encodée>` : ouvre un design `.sc` hébergé, comme copie non enregistrée (le serveur doit autoriser CORS).
 - `?embed` (avec `open`) : vue intégrée sans ruban ni menus.
-Exemple : `https://fsggb.github.io/ScoutHub/SolidCraft/?lang=fr&sample`.
+Exemple : `https://fsggb.github.io/ScoutCAD/?lang=fr&sample`.
 Dans la console du navigateur, `window.solidcraft` (`execute`, `request`, `commands`, `inspect`) pilote le design ouvert.
 
 ## Limites

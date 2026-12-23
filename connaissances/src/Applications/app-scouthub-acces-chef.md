@@ -5,7 +5,7 @@ theme: Applications
 type: application
 sources:
   - titre: ScoutHub - CLAUDE.md et docs/architecture-cible.md
-    url: https://github.com/fsggb/ScoutHub
+    url: https://github.com/fsggb/intranet
 mots_cles: accès chef, chef d'unité, chef de groupe, équipe nationale, administrateur, profil, rôle, groupe, unité, feuille Groupes et unités, adresse personnelle, adresse officielle, partage aux assistants, assistant, inscriptions, simulation, connexion, droits, intranet
 liens: app-scouthub, app-chatgdb, applications-panorama
 resume: Explique comment un chef obtient ses droits sur l'intranet : la feuille « Groupes et unités » fixe le groupe, l'unité et le profil de chacun, l'accès vaut pour l'adresse officielle comme pour l'adresse personnelle listée, la portée des données d'inscription suit le profil (unité, groupe ou fédération), et un chef peut partager un accès à un assistant, par personne, avec une date de fin.

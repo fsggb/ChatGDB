@@ -20,7 +20,7 @@ Application libre (MIT/Apache, équipe ArtCraft / storytold) de **dessin techniq
 Statut : développement précoce (alpha), rapide.
 
 ## Ouvrir CADCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/CADCraft/?lang=fr (tuile « AutoCAD », rubrique Conception et CAO). Compilé depuis le dernier commit.
+- Dans ScoutHub : https://fsggb.github.io/ScoutDraft/?lang=fr (tuile « AutoCAD », rubrique Conception et CAO). Compilé depuis le dernier commit.
 - Langue : Édition > Interface Language (Auto, Français…) ; le choix est gardé dans le navigateur.
 
 ## Interface

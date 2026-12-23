@@ -7,7 +7,7 @@ sources:
   - titre: DeckCraft - README.md
     url: https://github.com/storytold/deckcraft
   - titre: ScoutHub - fiche CHATGDB.md et apps.txt
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: DeckCraft, PowerPoint, présentation, diaporama, pptx, diapositive, thème, animation, transition, diaporama photos, réunion de parents, PDF, GIF
 liens: app-word, app-excel, app-premiere, applications-panorama
 resume: DeckCraft est l'application de présentations libre présentée dans ScoutHub sous la tuile PowerPoint. La fiche explique comment l'ouvrir, construire un diaporama avec thèmes, formes, images, tableaux et animations, le présenter en plein écran, et l'enregistrer en .pptx ou l'exporter en PDF, images ou GIF.
@@ -17,7 +17,7 @@ resume: DeckCraft est l'application de présentations libre présentée dans Sco
 Logiciel libre et gratuit de présentations (MIT/Apache, équipe ArtCraft / storytold) qui ouvre et enregistre les fichiers **.pptx**. Usages scouts : réunion de rentrée avec les parents, présentation du camp d'été, diaporama photos d'une sortie, formation de chefs, veillée avec projection.
 
 ## Ouvrir DeckCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/PowerPoint/ (tuile « PowerPoint », rubrique Bureautique). Ce n'est pas Microsoft PowerPoint.
+- Dans ScoutHub : https://fsggb.github.io/intranet/PowerPoint/ (tuile « PowerPoint », rubrique Bureautique). Ce n'est pas Microsoft PowerPoint.
 - Sans compte ; fichiers enregistrés sur l'ordinateur (ouverture par le sélecteur de fichiers, enregistrement par téléchargement). La récupération automatique garde le travail non enregistré.
 
 ## Fonctions principales

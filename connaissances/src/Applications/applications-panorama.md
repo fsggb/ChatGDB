@@ -5,16 +5,16 @@ theme: Applications
 type: application
 sources:
   - titre: ScoutHub - apps.txt et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/apps.txt
+    url: https://github.com/fsggb/intranet/blob/main/apps.txt
   - titre: ScoutHub - fiche CHATGDB.md
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: applications, ScoutHub, quelle application, outil, bureautique, création, CAO, cartographie, panorama, liste, choisir
 liens: app-divinumofficium, app-scouthub, app-chatgdb, app-scoutbibliotheque, app-scoutmap, app-cathia, app-soleadworks, app-solidcraft, app-cadcraft, app-word, app-excel, app-powerpoint, app-pdf, app-photoshop, app-illustrator, app-indesign, app-lightroom, app-figma, app-draw, app-premiere, app-aftereffects, app-protools, app-substancepainter, app-boutique, suite-craft-mcp
 resume: Liste de toutes les applications de ScoutHub avec une ligne par application, leur adresse et le tableau des tâches scoutes courantes indiquant quelle application utiliser. Point d'entrée pour choisir le bon outil avant de lire la fiche détaillée.
 ---
 
 ## Principes communs
-- Toutes les applications s'ouvrent depuis https://fsggb.github.io/ScoutHub/ , **sans compte** (sauf ChatGDB, Bibliothèque et Aide, qui demandent la connexion ScoutHub).
+- Toutes les applications s'ouvrent depuis https://fsggb.github.io/intranet/ , **sans compte** (sauf ChatGDB, Bibliothèque et Aide, qui demandent la connexion ScoutHub).
 - Les tuiles portent le nom des logiciels connus (Word, Photoshop…), mais ce sont des **équivalents libres et gratuits** qui gardent leur propre nom (WordCraft, PhotoCraft…). Les « Craft » viennent de l'équipe ArtCraft (github.com/storytold), sont écrits en Rust et tournent dans le navigateur (WebAssembly) ; ils sont en version alpha : utiles, mais garder des copies des fichiers importants.
 - Les fichiers s'enregistrent sur l'ordinateur (ou dans le navigateur) : ScoutHub n'en garde aucune copie.
 - Première ouverture plus longue (chargement), puis rapide.

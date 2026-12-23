@@ -4,7 +4,7 @@
 // les boutons destructeurs ou d'envoi sont refusés, les mots de passe jamais saisis, les liens externes jamais suivis.
 (() => {
   "use strict";
-  const BASE = new URL("/ScoutHub/", location.origin);              // le portail ScoutHub, que ChatGDB soit servi par lui ou par son propre dépôt
+  const BASE = new URL("/intranet/", location.origin);              // le portail ScoutHub, que ChatGDB soit servi par lui ou par son propre dépôt
   const BLOCK = /^(scoutcloud|chatgdb|aide|boutique)/i;
   // Toujours refusé : paiement, commande, déconnexion, suppression du compte. Refusé sauf à l'administrateur : supprimer, effacer, vider, envoyer, réinitialiser, quitter…
   const DANGER_DUR = /payer|paiement|command|d[ée]connect|d[ée]connex|log ?out|sign ?out|checkout|purchase|retirer le compte|delete account/i, DANGER_DOUX = /supprim|effac|vider|corbeille|envoy|r[ée]initialis|quitter|d[ée]sinstall|\bdelete\b|\bsend\b/i;

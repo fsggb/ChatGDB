@@ -7,7 +7,7 @@ sources:
   - titre: DesignCraft - README.md
     url: https://github.com/storytold/designcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: DesignCraft, InDesign, mise en page, PAO, journal, brochure, flyer, gazette de camp, carnet, livret, IDML, PDF, EPUB, styles de paragraphe, gabarits
 liens: app-word, app-photoshop, app-illustrator, applications-panorama
 resume: DesignCraft est le logiciel libre de mise en page présenté dans ScoutHub sous la tuile InDesign. La fiche explique son usage pour gazettes, livrets et flyers, ses fonctions (pages parents, blocs de texte chaînés, styles, tableaux, habillage), comment ouvrir, placer et exporter dans le navigateur, et les formats IDML, PDF et EPUB.
@@ -17,7 +17,7 @@ resume: DesignCraft est le logiciel libre de mise en page présenté dans ScoutH
 Logiciel libre de PAO / mise en page (MIT/Apache, équipe ArtCraft / storytold), au fonctionnement familier d'InDesign : planches et pages parents (gabarits), blocs de texte chaînés, styles de paragraphe et de caractère, tableaux, habillage. Usages scouts : gazette de camp, journal de groupe, livret de veillée, carnet de chants (sans paroles protégées), flyer d'inscription, brochure de présentation aux parents.
 
 ## Ouvrir DesignCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/InDesign/ (tuile « InDesign », rubrique Création). Ce n'est pas Adobe InDesign.
+- Dans ScoutHub : https://fsggb.github.io/intranet/InDesign/ (tuile « InDesign », rubrique Création). Ce n'est pas Adobe InDesign.
 - Dans le navigateur : **Ouvrir** et **Importer (Place)** utilisent le sélecteur de fichiers (dépôt de fichiers possible) ; **Enregistrer** et **Exporter** téléchargent le fichier.
 - Aide > Document d'exemple ouvre un magazine d'exemple.
 

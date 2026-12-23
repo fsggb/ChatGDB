@@ -7,7 +7,7 @@ sources:
   - titre: PhotoCraft - README.md
     url: https://github.com/storytold/photocraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: PhotoCraft, Photoshop, retouche, image, photo, calques, masques, PSD, détourage, sélection, filtres, texte, affiche, PNG, JPEG
 liens: app-lightroom, app-illustrator, app-indesign, applications-panorama
 resume: PhotoCraft est l'éditeur d'images libre présenté dans ScoutHub sous la tuile Photoshop. La fiche explique comment l'ouvrir, travailler avec calques, masques, calques de réglage, sélections, texte, formes, filtres et transformations, les formats ouverts et enregistrés dont le PSD, quelques raccourcis et les limites.
@@ -17,7 +17,7 @@ resume: PhotoCraft est l'éditeur d'images libre présenté dans ScoutHub sous l
 Éditeur d'images libre et gratuit (MIT/Apache, équipe ArtCraft / storytold) dont les menus, raccourcis, panneaux et outils suivent Photoshop (« si vous connaissez Photoshop, vous connaissez PhotoCraft »). Hors ligne, sans compte. Usages scouts : retoucher les photos du camp, détourer une personne, monter une affiche de kermesse ou de vente de calendriers, préparer un visuel pour le site du groupe.
 
 ## Ouvrir PhotoCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Photoshop/ (tuile « Photoshop », rubrique Création). Ce n'est pas Adobe Photoshop.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Photoshop/ (tuile « Photoshop », rubrique Création). Ce n'est pas Adobe Photoshop.
 - Sans compte ; images ouvertes depuis l'ordinateur et enregistrées/exportées sur l'ordinateur.
 
 ## Fonctions principales

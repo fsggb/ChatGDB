@@ -7,7 +7,7 @@ sources:
   - titre: WordCraft - README.md
     url: https://github.com/storytold/wordcraft
   - titre: ScoutHub - fiche CHATGDB.md et apps.txt
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: WordCraft, Word, traitement de texte, docx, odt, lettre, compte rendu, styles, tableau, table des matières, publipostage, PDF, correction orthographique, suivi des modifications
 liens: app-excel, app-powerpoint, app-pdf, app-indesign, applications-panorama
 resume: WordCraft est le traitement de texte libre présenté dans ScoutHub sous la tuile Word. La fiche explique à quoi il sert pour un chef scout, comment l'ouvrir, ses fonctions (styles, tableaux, références, révision, publipostage), les formats qu'il lit et écrit dont .docx et PDF, quelques raccourcis et ses limites.
@@ -17,7 +17,7 @@ resume: WordCraft est le traitement de texte libre présenté dans ScoutHub sous
 Traitement de texte libre et gratuit (MIT/Apache, équipe ArtCraft / storytold), au fonctionnement familier pour qui connaît Word : ruban, styles, tableaux, suivi des modifications, références, publipostage. Il lit et écrit le **.docx**. Usages scouts : lettre aux parents, programme de camp, compte rendu de réunion, fiche d'inscription, carnet de chants (titres et premiers vers), dossier de camp, étiquettes et enveloppes par publipostage.
 
 ## Ouvrir WordCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Word/ (tuile « Word », rubrique Bureautique). C'est WordCraft, pas Microsoft Word.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Word/ (tuile « Word », rubrique Bureautique). C'est WordCraft, pas Microsoft Word.
 - Sans compte. ScoutHub sert la dernière version publiée, mise à jour automatiquement ; la première ouverture charge l'application (WebAssembly), les suivantes sont rapides.
 - Les fichiers s'enregistrent sur l'ordinateur (ouvrir = choisir un fichier de l'ordinateur ; enregistrer = télécharger).
 - Interface disponible en français (suit la langue du système par défaut).

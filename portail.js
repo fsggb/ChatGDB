@@ -10,7 +10,7 @@
   const html = document.documentElement;
   if (!html.classList.contains("portail") || !window.Hub) return;
 
-  const RACINE = new URL(Hub.root || "/ScoutHub/", location.href);          // https://…/ScoutHub/ (sur l'intranet, /ScoutHub/x = /x)
+  const RACINE = new URL(Hub.root || "/intranet/", location.href);          // https://…/ScoutHub/ (sur l'intranet, /ScoutHub/x = /x)
   const ICI = new URL("./", location.href);                                  // https://…/ChatGDB/
   const RELATIF = /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i;                       // déjà absolue, ancre ou requête : on n'y touche pas
 

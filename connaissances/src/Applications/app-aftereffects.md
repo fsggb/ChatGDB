@@ -7,7 +7,7 @@ sources:
   - titre: EffectCraft - README.md
     url: https://github.com/storytold/effectcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: EffectCraft, After Effects, animation, motion design, compositing, titre animé, générique, images clés, effets, Lottie, expressions, rendu
 liens: app-premiere, app-illustrator, applications-panorama
 resume: EffectCraft est le compositeur et outil d'animation libre présenté dans ScoutHub sous la tuile After Effects. La fiche explique son usage pour les titres animés et génériques, ses panneaux, calques, images clés, effets, la 3D, la file d'attente de rendu, les formats dont le Lottie et le projet .ecproj, et ses limites.
@@ -17,7 +17,7 @@ resume: EffectCraft est le compositeur et outil d'animation libre présenté dan
 Compositeur libre (MIT/Apache, équipe ArtCraft / storytold) pour titres animés, motion design et compositing, avec les panneaux et raccourcis habituels d'After Effects. Usages scouts : générique animé du film de camp, logo du groupe qui s'anime, transition originale, animation légère pour un site (Lottie).
 
 ## Ouvrir EffectCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/AfterEffects/ (tuile « After Effects », rubrique Création). Ce n'est pas Adobe After Effects.
+- Dans ScoutHub : https://fsggb.github.io/intranet/AfterEffects/ (tuile « After Effects », rubrique Création). Ce n'est pas Adobe After Effects.
 - Sans compte ; projets et rendus enregistrés sur l'ordinateur.
 
 ## Interface

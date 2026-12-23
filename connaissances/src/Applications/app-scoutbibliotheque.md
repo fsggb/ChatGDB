@@ -9,7 +9,7 @@ sources:
   - titre: ScoutBibliotheque - README.md
     url: https://github.com/fsggb/ScoutBibliotheque/blob/main/README.md
   - titre: ScoutHub - docs/projet-chatgdb.md (sections 6 ter et 10)
-    url: https://github.com/fsggb/ScoutHub/blob/main/docs/projet-chatgdb.md
+    url: https://github.com/fsggb/intranet/blob/main/docs/projet-chatgdb.md
 mots_cles: bibliothèque, documents, PDF, rubriques, recherche, télécharger, Google Drive, rôle, chef d'unité, ressources, ScoutBibliotheque
 liens: app-chatgdb, app-scouthub, applications-panorama
 resume: La Bibliothèque présente les documents de la FSGGB (PDF, textes, procédures, ressources scoutes) rangés en rubriques, avec recherche dans les titres et le contenu. La fiche explique comment y accéder, chercher, lire, télécharger un document, le faire analyser par ChatGDB, et pourquoi certaines rubriques sont réservées.
@@ -19,7 +19,7 @@ resume: La Bibliothèque présente les documents de la FSGGB (PDF, textes, proc�
 Application de ScoutHub (rubrique « Ressources et aide ») qui présente les documents d'un dossier Google Drive de la fédération : PDF, textes, procédures, ressources scoutes. Les dossiers Drive deviennent des **rubriques**. Pour un chef : retrouver une fiche technique, un document de formation, une procédure administrative ; la lire dans la page, la télécharger, ou demander à ChatGDB de l'expliquer.
 
 ## Ouvrir la Bibliothèque
-- Adresse : https://fsggb.github.io/ScoutHub/ScoutBibliotheque/
+- Adresse : https://fsggb.github.io/intranet/ScoutBibliotheque/
 - **Compte ScoutHub obligatoire** (la connexion est la même que pour tout ScoutHub).
 
 ## Interface et fonctions

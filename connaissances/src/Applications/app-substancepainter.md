@@ -7,7 +7,7 @@ sources:
   - titre: TextureCraft - README.md
     url: https://github.com/storytold/texturecraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: TextureCraft, Substance Painter, texture, 3D, PBR, matériau, peinture 3D, modèle, glTF, OBJ, FBX, export de textures, jeu vidéo
 liens: app-solidcraft, app-photoshop, applications-panorama
 resume: TextureCraft est le logiciel libre de peinture de textures sur modèles 3D présenté dans ScoutHub sous la tuile Substance Painter. La fiche explique à quoi il sert, ses fonctions (calques, masques, matériaux intelligents, cuisson des cartes), les formats de modèles importés et de textures exportées, et ses limites.
@@ -17,7 +17,7 @@ resume: TextureCraft est le logiciel libre de peinture de textures sur modèles 
 Logiciel libre (MIT/Apache, équipe ArtCraft / storytold) pour **peindre des matériaux PBR directement sur des modèles 3D**, par calques avec masques, cuire les cartes du maillage et exporter les textures pour un moteur de jeu, avec la disposition et les raccourcis de Substance Painter. Usages scouts : projet de jeu vidéo ou de modèle 3D en atelier de branche rouge, habiller en bois ou en toile un modèle (exporté en OBJ ou glTF depuis SolidCraft par exemple) pour une présentation réaliste.
 
 ## Ouvrir TextureCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/SubstancePainter/ (tuile « Substance Painter », rubrique Création). Ce n'est pas Adobe Substance 3D Painter.
+- Dans ScoutHub : https://fsggb.github.io/intranet/SubstancePainter/ (tuile « Substance Painter », rubrique Création). Ce n'est pas Adobe Substance 3D Painter.
 - Sans compte ; fichiers sur l'ordinateur. Interface disponible en français.
 
 ## Fonctions principales

@@ -7,7 +7,7 @@ sources:
   - titre: VectorCraft - README.md
     url: https://github.com/storytold/vectorcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: VectorCraft, Illustrator, vectoriel, logo, insigne, écusson, SVG, PDF, plume, Pathfinder, dégradé, affiche, ai, EPS
 liens: app-photoshop, app-indesign, app-figma, app-draw, applications-panorama
 resume: VectorCraft est le logiciel libre d'illustration vectorielle présenté dans ScoutHub sous la tuile Illustrator. La fiche explique son usage pour créer logos, insignes et affiches, ses outils (plume, Pathfinder, Concepteur de formes, dégradés, texte), les formats SVG, PDF et .ai qu'il lit et écrit, et ses limites.
@@ -17,7 +17,7 @@ resume: VectorCraft est le logiciel libre d'illustration vectorielle présenté 
 Logiciel libre d'illustration vectorielle (MIT/Apache, équipe ArtCraft / storytold) aux outils, menus, panneaux et raccourcis familiers d'Illustrator : plume, sélection directe, Pathfinder, repères commentés, Aspect, Nuancier, Calques. Le vectoriel s'agrandit sans perte. Usages scouts : logo ou écusson de patrouille, foulard, insigne, plan stylisé du camp, affiche, fichier SVG pour une découpe laser ou de la broderie.
 
 ## Ouvrir VectorCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Illustrator/ (tuile « Illustrator », rubrique Création). Ce n'est pas Adobe Illustrator.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Illustrator/ (tuile « Illustrator », rubrique Création). Ce n'est pas Adobe Illustrator.
 - Sans compte ; fichiers sur l'ordinateur. Interface traduite en français.
 
 ## Fonctions principales

@@ -7,7 +7,7 @@ sources:
   - titre: SoundCraft - README.md
     url: https://github.com/storytold/soundcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: SoundCraft, Pro Tools, audio, son, enregistrement, mixage, chant, veillée, podcast, MIDI, WAV, FLAC, MP3, bounce, égaliseur
 liens: app-premiere, app-aftereffects, applications-panorama
 resume: SoundCraft est la station audionumérique libre présentée dans ScoutHub sous la tuile Pro Tools. La fiche explique comment enregistrer, monter et mixer du son (chants de veillée, podcast, bande son du film de camp), ses fenêtres Édition et Mixage, plugins, MIDI, les formats audio, les raccourcis et les limites.
@@ -17,7 +17,7 @@ resume: SoundCraft est la station audionumérique libre présentée dans ScoutHu
 Station audionumérique libre (MIT/Apache, équipe ArtCraft / storytold), au fonctionnement de Pro Tools : fenêtre **Édition** pour arranger et monter, fenêtre **Mixage** pour équilibrer. Usages scouts : enregistrer les chants de la veillée ou de la chorale de groupe, monter un podcast ou une émission de camp, préparer la bande son d'un film ou d'un spectacle, nettoyer un enregistrement.
 
 ## Ouvrir SoundCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/ProTools/ (tuile « Pro Tools », rubrique Création). Ce n'est pas Avid Pro Tools.
+- Dans ScoutHub : https://fsggb.github.io/intranet/ProTools/ (tuile « Pro Tools », rubrique Création). Ce n'est pas Avid Pro Tools.
 - Sans compte ; fichiers sur l'ordinateur. Enregistrer depuis le micro dépend de l'autorisation du navigateur.
 
 ## Fonctions principales

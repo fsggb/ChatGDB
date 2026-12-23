@@ -7,7 +7,7 @@ sources:
   - titre: FilmCraft - README.md
     url: https://github.com/storytold/filmcraft
   - titre: ScoutHub - fiche CHATGDB.md et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
 mots_cles: FilmCraft, Premiere, montage vidéo, film de camp, timeline, découpe, transitions, titres, sous-titres, étalonnage, son, MP4, H.264, export
 liens: app-aftereffects, app-protools, app-lightroom, app-powerpoint, applications-panorama
 resume: FilmCraft est le logiciel libre de montage vidéo présenté dans ScoutHub sous la tuile Premiere Pro. La fiche explique comment monter le film du camp (importer, couper, assembler, titres, sous-titres, musique, étalonnage), exporter en MP4, les formats acceptés, les raccourcis de montage et les limites.
@@ -17,7 +17,7 @@ resume: FilmCraft est le logiciel libre de montage vidéo présenté dans ScoutH
 Logiciel libre de montage non linéaire (MIT/Apache, équipe ArtCraft / storytold), avec les panneaux, espaces de travail, outils et raccourcis habituels de Premiere Pro. Codecs écrits en Rust, sans FFmpeg. Usages scouts : film souvenir du camp, vidéo de présentation du groupe, reportage d'une sortie, sous-titrage d'une vidéo.
 
 ## Ouvrir FilmCraft
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/Premiere/ (tuile « Premiere Pro », rubrique Création). Ce n'est pas Adobe Premiere Pro.
+- Dans ScoutHub : https://fsggb.github.io/intranet/Premiere/ (tuile « Premiere Pro », rubrique Création). Ce n'est pas Adobe Premiere Pro.
 - Sans compte ; médias ouverts depuis l'ordinateur, export téléchargé. Le même moteur tourne dans le navigateur (WebAssembly) ; préférer de courts projets dans le navigateur.
 
 ## Interface

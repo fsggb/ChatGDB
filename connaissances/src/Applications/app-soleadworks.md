@@ -22,7 +22,7 @@ Alternative « de fond » à CathIA, avec le même objectif (froissartage : bois
 Ancien nom du dépôt : ScoutCraft.
 
 ## Ouvrir SoLeadWorks
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/SoLeadWorks/?lang=fr (rubrique « Conception et CAO », tuile mise en avant). Interface en français par défaut.
+- Dans ScoutHub : https://fsggb.github.io/SoLeadWorks/?lang=fr (rubrique « Conception et CAO », tuile mise en avant). Interface en français par défaut.
 - Application compilée en WebAssembly : la première ouverture est plus longue, les suivantes rapides.
 
 ## Interface

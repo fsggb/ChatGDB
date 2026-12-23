@@ -5,24 +5,24 @@ theme: Applications
 type: application
 sources:
   - titre: ScoutHub - fiche CHATGDB.md
-    url: https://github.com/fsggb/ScoutHub/blob/main/CHATGDB.md
+    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
   - titre: ScoutHub - README.md
-    url: https://github.com/fsggb/ScoutHub/blob/main/README.md
+    url: https://github.com/fsggb/intranet/blob/main/README.md
   - titre: ScoutHub - scouthub-client.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/scouthub-client.js
+    url: https://github.com/fsggb/intranet/blob/main/scouthub-client.js
   - titre: ScoutHub - apps.txt et config.js
-    url: https://github.com/fsggb/ScoutHub/blob/main/apps.txt
+    url: https://github.com/fsggb/intranet/blob/main/apps.txt
   - titre: ScoutHub - docs/projet-chatgdb.md
-    url: https://github.com/fsggb/ScoutHub/blob/main/docs/projet-chatgdb.md
+    url: https://github.com/fsggb/intranet/blob/main/docs/projet-chatgdb.md
   - titre: ScoutHub - aide.html, compte.html, backend/Code.gs
-    url: https://github.com/fsggb/ScoutHub
+    url: https://github.com/fsggb/intranet
 mots_cles: ScoutHub, portail, accueil, connexion, compte, Google, mot de passe, rôles, session, applications, tuiles, administration, ScoutHub.connecte, scouthub-client.js, apps.txt, crédits, aide
 liens: applications-panorama, app-chatgdb, app-scoutbibliotheque, app-scoutmap, app-cathia, app-soleadworks
 resume: ScoutHub est la page d'accueil unique des outils numériques de la FSGGB, qui réunit toutes les applications sur un même site. La fiche explique comment s'y connecter une seule fois pour toutes les applications, les rôles, la page d'aide, l'API JavaScript ScoutHub offerte aux applications et la façon d'ajouter une nouvelle application au portail.
 ---
 
 ## À quoi sert ScoutHub
-ScoutHub (https://fsggb.github.io/ScoutHub/) est le portail de la Fédération des Scouts et Guides Godefroy de Bouillon (FSGGB). Il rassemble sur une seule page, rangées par rubriques, toutes les applications utiles aux chefs, aux scouts et aux familles : assistant ChatGDB, bibliothèque de documents, bureautique, création graphique, vidéo et son, conception 3D et cartographie. La boutique de la fédération (https://boutique.fsggb.fr/) y a aussi sa tuile.
+ScoutHub (https://fsggb.github.io/intranet/) est le portail de la Fédération des Scouts et Guides Godefroy de Bouillon (FSGGB). Il rassemble sur une seule page, rangées par rubriques, toutes les applications utiles aux chefs, aux scouts et aux familles : assistant ChatGDB, bibliothèque de documents, bureautique, création graphique, vidéo et son, conception 3D et cartographie. La boutique de la fédération (https://boutique.fsggb.fr/) y a aussi sa tuile.
 
 - **Toutes les applications sont accessibles sans compte.** On clique sur une tuile et l'application s'ouvre.
 - Un **compte** (Google, ou adresse e-mail + mot de passe) sert seulement à ChatGDB, à la Bibliothèque, à l'Aide, à « Mon compte » et à l'administration (tuiles marquées comme protégées).
@@ -64,7 +64,7 @@ Chaque application reste dans son propre dépôt, **sans modification** (ni nom,
 - `trunk` : compilation Rust vers WebAssembly depuis le dernier commit (SolidCraft, CADCraft, SoLeadWorks) ;
 - `excali` : compilation d'Excalidraw (Node) depuis le dernier commit (Draw) ;
 - `static` : site statique cloné tel quel (CathIA, ScoutMap, ChatGDB, ScoutBibliotheque).
-Le déploiement va chercher la dernière version chaque nuit et dès qu'une version change (vérification toutes les 15 minutes, workflow « Synchroniser »), puis la sert sous `https://fsggb.github.io/ScoutHub/<dossier>/`. Un service worker (`sw.js`) garde en cache les gros fichiers WebAssembly : la première ouverture d'une application est normale, les suivantes sont quasi instantanées.
+Le déploiement va chercher la dernière version chaque nuit et dès qu'une version change (vérification toutes les 15 minutes, workflow « Synchroniser »), puis la sert sous `https://fsggb.github.io/intranet/<dossier>/`. Un service worker (`sw.js`) garde en cache les gros fichiers WebAssembly : la première ouverture d'une application est normale, les suivantes sont quasi instantanées.
 
 ## Brancher une nouvelle application
 1. Ajouter une ligne dans `apps.txt` (type `release`, `trunk`, `excali` ou `static`).
@@ -85,7 +85,7 @@ Une application du même site charge `<script src="/ScoutHub/scouthub-client.js"
 Les erreurs sont des exceptions en français (« Serveur ScoutHub injoignable (connexion internet ?) », « Session expirée »…). Une session expirée est effacée automatiquement.
 
 ## Liens d'action
-- `https://fsggb.github.io/ScoutHub/index.html?connexion=1&next=<page>` : ouvre la connexion puis renvoie vers `<page>` (chemin relatif au portail, par exemple `ChatGDB/`).
+- `https://fsggb.github.io/intranet/index.html?connexion=1&next=<page>` : ouvre la connexion puis renvoie vers `<page>` (chemin relatif au portail, par exemple `ChatGDB/`).
 - `?boutique=…` : retour vers la boutique après connexion (utilisé par la boutique elle-même).
 
 ## Limites

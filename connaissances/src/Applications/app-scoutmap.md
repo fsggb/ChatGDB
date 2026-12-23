@@ -21,7 +21,7 @@ Application web de cartes IGN (Géoplateforme) pour les scouts, listée « Carte
 - mesurer une distance ou une surface (terrain de camp), regarder le relief, le cadastre, les sentiers balisés.
 
 ## Ouvrir ScoutMap
-- Dans ScoutHub : https://fsggb.github.io/ScoutHub/ScoutMap/ (aussi publié seul sur https://fsggb.github.io/ScoutMap/).
+- Dans ScoutHub : https://fsggb.github.io/ScoutMap/ (aussi publié seul sur https://fsggb.github.io/ScoutMap/).
 - Aucun compte ni clé. Le travail est mémorisé dans le navigateur. Fonctionne sur téléphone (mode tactile).
 
 ## Interface
@@ -75,7 +75,7 @@ Créer > Simulation du parcours… : un curseur parcourt le tracé en suivant le
 `H` accueil ; `Ctrl+Z` / `Ctrl+Y` annuler / rétablir ; `Ctrl+O` importer GPX ; `Ctrl+S` exporter GPX ; `Ctrl+P` export PDF ; `Suppr` ou `⌫` retirer le point ou l'élément sélectionné ; `Échap` revenir au déplacement de la carte. Sur téléphone : appui long = menu contextuel, bouton « Terminer » pour finir une zone, bouton « Ma position ».
 
 ## Liens d'action (ChatGDB peut préparer la carte)
-Base : `https://fsggb.github.io/ScoutHub/ScoutMap/` (ou `https://fsggb.github.io/ScoutMap/`) suivi de paramètres, tous optionnels, encodés pour une URL (espace = %20) :
+Base : `https://fsggb.github.io/ScoutMap/` (ou `https://fsggb.github.io/ScoutMap/`) suivi de paramètres, tous optionnels, encodés pour une URL (espace = %20) :
 - `lieu=Lyon` : cherche le lieu et centre la carte ; `zoom=14` (2 à 19).
 - `centre=45.76,4.83` : centre sur des coordonnées (latitude,longitude).
 - `fond=plan|ortho|scan25|otm|osm|osmfr|cyclosm|etat` (`scan25` : carte IGN au 1:25 000, SCAN 25 Touristique, jusqu’au zoom 16).
