@@ -16,7 +16,7 @@
     let u; try { u = new URL(a.url, BASE); } catch { return null; }
     // Le dossier (nom technique) est le premier élément du chemin : « /ScoutHub/ScoutMap/ » (suite Craft, encore assemblée
     // par ScoutHub) ou directement « /ScoutMap/ » (application qui se publie désormais seule, même domaine).
-    const dossier = (/^\/(?:ScoutHub\/)?([^/]+)\//.exec(u.pathname) || [])[1] || "";
+    const dossier = (/^\/(?:(?:ScoutHub|intranet)\/)?([^/]+)\//.exec(u.pathname) || [])[1] || "";
     return u.origin === location.origin && !BLOCK.test(a.name) && u.pathname.indexOf("/ChatGDB/") < 0 ? { name: a.name, dossier, url: u } : null;
   }).filter(Boolean);
   // Autres noms que l'IA peut employer pour une application (le portail les affiche sous un nom, le dossier porte l'autre)
@@ -25,7 +25,7 @@
   // Applications de la suite « Craft » (tableur, traitement de texte…) : ouvertes en « mode hôte » (?host=parent), elles reçoivent
   // de ChatGDB des fichiers à ouvrir et lui remettent ce qu'elles enregistrent (pont postMessage prévu par la suite pour les agents).
   const CRAFT = { Excel: "gridcraft", Word: "wordcraft", PowerPoint: "deckcraft", PDF: "pdfcraft", CADCraft: "cadcraft" };
-  const craftDe = u => { const m = /\/ScoutHub\/([^/]+)\//.exec(u.pathname); return m && CRAFT[m[1]] || ""; };
+  const craftDe = u => { const m = /\/(?:ScoutHub|intranet)\/([^/]+)\//.exec(u.pathname); return m && CRAFT[m[1]] || ""; };
   // spec = { app, params, chemin } → adresse sûre, ou null
   function urlOf(spec) {
     if (!spec) return null;
@@ -386,7 +386,7 @@
     InDesign: "designcraft", Lightroom: "lightcraft", Figma: "figcraft", SubstancePainter: "texturecraft", AfterEffects: "effectcraft", ProTools: "soundcraft",
     CADCraft: "cadcraft", SolidCraft: "solidcraft", SoLeadWorks: "solidcraft", ScoutMap: "scoutmap", CathIA: "cathia" };
   // Dossier de l'application d'après l'adresse de son cadre : « /ScoutHub/Word/ » (assemblée par ScoutHub) ou « /CathIA/ » (publiée seule, même domaine)
-  const dossierDe = chemin => (/^\/(?:ScoutHub\/)?([^/]+)\//.exec(String(chemin || "")) || [])[1] || "";
+  const dossierDe = chemin => (/^\/(?:(?:ScoutHub|intranet)\/)?([^/]+)\//.exec(String(chemin || "")) || [])[1] || "";
   const METHODE_OK = /^(engine|document|ui|render)\.[A-Za-z0-9_.]{1,60}$/, COMMANDE_OK = /^[A-Za-z0-9_.:-]{1,90}$/;
   function apiDe() {
     try {
