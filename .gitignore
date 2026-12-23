@@ -2,6 +2,8 @@
 # générés par scripts/connaissances.mjs (au déploiement)
 connaissances/index.json
 connaissances/fiches/
+connaissances/base.sqlite
+connaissances/carte.json
 build/
 cloudflare/src/files.json
 .wrangler/

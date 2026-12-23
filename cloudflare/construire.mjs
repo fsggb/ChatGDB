@@ -8,6 +8,7 @@ const fichiers = {};
 (function lire(rel) {
   for (const nom of readdirSync(join(RACINE, rel))) {
     const r = rel ? rel + "/" + nom : nom, chemin = join(RACINE, r);
+    if (r === "connaissances/fiches" || r === "connaissances/base.sqlite") continue;   // la base est embarquée à part, telle quelle (src/index.js)
     if (statSync(chemin).isDirectory()) { lire(r); continue; }
     const ext = extname(nom).toLowerCase();
     fichiers[r] = TEXTE.has(ext) ? { type: "text", data: readFileSync(chemin, "utf8") } : { type: "b64", data: readFileSync(chemin).toString("base64") };

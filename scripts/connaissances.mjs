@@ -1,9 +1,11 @@
 // Construit la mémoire de ChatGDB à partir des fiches Markdown de connaissances/src/**.md
 //   connaissances/index.json   : la carte (nœuds = fiches, thèmes, sources ; arêtes = liens)
-//   connaissances/fiches/<id>.json : chaque fiche complète
+//   connaissances/fiches/<id>.json : chaque fiche complète (page connaissances/index.html)
+//   connaissances/base.sqlite et carte.json : la base lue par l'Aide et par ChatGDB (scripts/base-sqlite.mjs)
 // Usage : node scripts/connaissances.mjs   (ajoute --verifier pour échouer sur une erreur)
 import fs from 'node:fs';
 import path from 'node:path';
+import { construire } from './base-sqlite.mjs';
 
 const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'connaissances');
 const SRC = path.join(RACINE, 'src'), SORTIE = path.join(RACINE, 'fiches');
@@ -70,4 +72,5 @@ fs.mkdirSync(SORTIE, { recursive: true });
 for (const f of fiches) fs.writeFileSync(path.join(SORTIE, f.id + '.json'), JSON.stringify(f));
 fs.writeFileSync(path.join(RACINE, 'index.json'), JSON.stringify(index));
 console.log(`${fiches.length} fiches, ${Object.keys(themes).length} thèmes, ${aretes.length} liens.`);
+erreurs.push(...await construire(RACINE, fiches));
 if (erreurs.length) { console.error(erreurs.join('\n')); if (process.argv.includes('--verifier')) process.exit(1); }

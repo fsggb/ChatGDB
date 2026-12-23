@@ -1003,27 +1003,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     input_schema: { type: "object", properties: { code: { type: "string", description: "Code JavaScript complet à exécuter dans la page. console.log() pour afficher, return pour une valeur." }, raison: { type: "string", description: "Une phrase : ce que ce code va faire, pour l'autorisation." } }, required: ["code", "raison"] } };
   const CONSIGNE_INJECTION = "OUTIL SUR MESURE DANS UNE APPLICATION (administrateur) : quand l'administrateur veut une sortie que les commandes de l'application ne proposent pas directement (par exemple une carte ScoutMap avec échelle, légende et mise en page précises), écris le code JavaScript qui s'appuie sur ce que cette application expose déjà dans sa page (son window.<app>, le DOM, Leaflet pour ScoutMap…) pour composer la sortie voulue, puis appelle l'outil executer_dans_application avec ce code et une « raison » d'une phrase : une fenêtre montre le code en entier à l'administrateur et demande son autorisation avant toute exécution. Si elle est refusée, le résultat te le dit : n'insiste pas, propose autre chose ou demande ce qu'il veut changer. N'utilise ceci que pour de l'affichage ou de la lecture (jamais pour supprimer, envoyer ou publier quelque chose). Tu peux aussi donner ce même code comme artefact de code : l'administrateur peut alors le relire et le relancer lui-même plus tard avec le bouton ▶ de la vue Code.";
   const CONSIGNE_FICHES = "FICHES DE CONNAISSANCES (administrateur) : tu peux proposer une fiche avec l'outil proposer_fiche, mais seulement si TOUTES ces conditions sont réunies : le savoir est utile à d'autres chefs, durable, général et fiable (vérifié, pas une supposition) ; il n'est pas déjà dans la base (cherche d'abord avec chercher_connaissances) ; il ne contient AUCUNE donnée personnelle ou confidentielle (noms, adresses, contacts, jeunes, santé, mots de passe, détails d'une unité précise). Une fiche = un sujet, courte, listes sèches, titre précis. Au plus 2 propositions par conversation, jamais pour une simple réponse ; dis à l'administrateur en une phrase ce que tu as proposé. Ce n'est qu'un brouillon : rien n'est publié sans sa validation. Ne propose jamais de modifier ou supprimer une fiche existante.";
-  const BASE_C = new URL("connaissances/", location.href);
-  let baseIdx = null;
-  const normC = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  // Base de connaissances : lue par le serveur (une seule base SQLite pour ChatGDB et pour l'Aide)
   async function outilBase(nom, e) {
-    if (!baseIdx) { const r = await fetch(new URL("index.json", BASE_C)); if (!r.ok) return "Base de connaissances indisponible."; baseIdx = await r.json(); }
-    if (nom === "chercher_connaissances") {
-      const mots = normC(e.requete).split(" ").filter(m => m.length > 2).slice(0, 12), th = normC(e.theme), vois = {};
-      baseIdx.liens.forEach(l => { (vois[l.de] ||= []).push(l.vers); (vois[l.vers] ||= []).push(l.de); });
-      const res = baseIdx.fiches.map(f => {
-        if (th && normC(f.theme) !== th) return null;
-        const t = normC(f.titre), k = normC(f.mots_cles.join(" ")), x = normC(f.resume + " " + f.sections.join(" ") + " " + f.theme); let sc = 0;
-        mots.forEach(m => { const r = m.slice(0, Math.max(4, m.length - 2)); if (t.includes(r)) sc += 5; if (k.includes(r)) sc += 3; if (x.includes(r)) sc += 1; });
-        if (f.type === "document") sc -= .5; return sc > 0 ? { sc, f } : null;
-      }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 8).map(({ f }) => ({ id: f.id, titre: f.titre, theme: f.theme, type: f.type, resume: f.resume, sections: f.sections.slice(0, 15), sources: f.sources, liees: (vois[f.id] || []).slice(0, 8) }));
-      return res.length ? JSON.stringify(res) : "Aucune fiche ne correspond : reformule, ou cherche sur le web.";
-    }
-    const id = String(e.id || "").replace(/[^a-z0-9-]/g, ""); const r = await fetch(new URL("fiches/" + id + ".json", BASE_C)); if (!r.ok) return "Fiche introuvable : " + id;
-    const f = await r.json(); let corps = f.contenu || "";
-    if (e.section) { const s = normC(e.section), ch = corps.split(/\n(?=#{2,3}\s)/).filter(p => normC(p.split("\n")[0]).includes(s)); if (ch.length) corps = ch.join("\n\n"); }
-    const src = (f.sources || []).map(x => "- " + (x.titre || "") + (x.pages ? " (p. " + x.pages + ")" : "") + (x.drive ? " https://drive.google.com/file/d/" + x.drive + "/view" : x.url ? " " + x.url : "")).join("\n");
-    return "# " + f.titre + " [" + f.theme + "]\n" + (f.resume ? f.resume + "\n\n" : "") + corps.slice(0, 40000) + (src ? "\n\nSources :\n" + src : "") + ((f.liens || []).length ? "\nFiches liées : " + f.liens.join(", ") : "");
+    try { const r = await Hub.call("outil", { nom, input: e || {} }); return String(r.resultat || "Aucun résultat."); } catch (err) { return "Base de connaissances indisponible : " + (err && err.message || "réseau"); }
   }
   function contenuAnthropic(m) {
     if (m.role !== "user") return [{ type: "text", text: m.text || "…" }];
@@ -1197,8 +1179,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
               const o = await r.json().catch(() => ({})); msgFiche = r.ok && o.ok ? o.message : "Refusé : " + ((o.error && o.error.message) || "erreur " + r.status);
             } catch (err) { msgFiche = "Erreur : " + err.message; }
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: msgFiche });
-          } else if (b.name === "chercher_connaissances" || b.name === "lire_fiche") {
-            pas({ k: "outil", t: b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : "Base de connaissances : " + (e.requete || "") });
+          } else if (b.name === "chercher_connaissances" || b.name === "lire_fiche" || b.name === "carte_connaissances") {
+            pas({ k: "outil", t: b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : b.name === "carte_connaissances" ? "Carte des connaissances" + (e.theme ? " : " + e.theme : "") : "Base de connaissances : " + (e.requete || "") });
             journal.push(b.name + " " + JSON.stringify(e).slice(0, 100));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await outilBase(b.name, e) });
           } else {

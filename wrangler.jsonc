@@ -5,6 +5,8 @@
   "name": "chatgdb",
   "main": "cloudflare/src/index.js",
   "compatibility_date": "2026-10-01",
+  "rules": [{ "type": "Data", "globs": ["**/*.sqlite"], "fallthrough": true }],   // base de connaissances embarquée telle quelle
+  "define": { "process": "undefined", "self.location.href": "'/'" },   // SQLite (sql.js) ne doit se croire ni dans Node ni dans une page
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true }
