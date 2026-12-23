@@ -1,103 +1,64 @@
 ---
 id: app-scouthub
-titre: ScoutHub, le portail des applications FSGGB
+titre: L'intranet de la fédération (anciennement ScoutHub)
 theme: Applications
 type: application
 sources:
-  - titre: ScoutHub - fiche CHATGDB.md
-    url: https://github.com/fsggb/intranet/blob/main/CHATGDB.md
-  - titre: ScoutHub - README.md
-    url: https://github.com/fsggb/intranet/blob/main/README.md
-  - titre: ScoutHub - scouthub-client.js
-    url: https://github.com/fsggb/intranet/blob/main/scouthub-client.js
-  - titre: ScoutHub - apps.txt et config.js
-    url: https://github.com/fsggb/intranet/blob/main/apps.txt
-  - titre: ScoutHub - docs/projet-chatgdb.md
-    url: https://github.com/fsggb/intranet/blob/main/docs/projet-chatgdb.md
-  - titre: ScoutHub - aide.html, compte.html, backend/Code.gs
-    url: https://github.com/fsggb/intranet
-mots_cles: ScoutHub, portail, accueil, connexion, compte, Google, mot de passe, rôles, session, applications, tuiles, administration, ScoutHub.connecte, scouthub-client.js, apps.txt, crédits, aide
-liens: applications-panorama, app-chatgdb, app-scoutbibliotheque, app-scoutmap, app-cathia, app-soleadworks
-resume: ScoutHub est la page d'accueil unique des outils numériques de la FSGGB, qui réunit toutes les applications sur un même site. La fiche explique comment s'y connecter une seule fois pour toutes les applications, les rôles, la page d'aide, l'API JavaScript ScoutHub offerte aux applications et la façon d'ajouter une nouvelle application au portail.
+  - titre: Intranet - guide et questions fréquentes
+    url: https://github.com/fsggb/intranet/blob/main/guide.html
+  - titre: Intranet - cahier des charges
+    url: https://github.com/fsggb/intranet/blob/main/docs/cahier-des-charges.md
+mots_cles: intranet, ScoutHub, portail, accueil, menu, page d'accueil, site de la fédération, recherche, applications, tuiles, adresse, neuf points, raccourci
+liens: app-intranet-connexion, app-intranet-compte, app-intranet-inscriptions, app-intranet-hors-ligne, app-intranet-aide, app-intranet-securite, app-scouthub-acces-chef, app-intranet-developpeurs, applications-panorama, app-chatgdb
+resume: L'intranet réunit au même endroit les outils numériques de la FSGGB, sa documentation, les inscriptions et l'aide du service informatique. La fiche dit comment y entrer, se repérer dans le menu, chercher, et ce qui change selon le profil.
 ---
 
-## À quoi sert ScoutHub
-ScoutHub (https://fsggb.github.io/intranet/) est le portail de la Fédération des Scouts et Guides Godefroy de Bouillon (FSGGB). Il rassemble sur une seule page, rangées par rubriques, toutes les applications utiles aux chefs, aux scouts et aux familles : assistant ChatGDB, bibliothèque de documents, bureautique, création graphique, vidéo et son, conception 3D et cartographie. La boutique de la fédération (https://boutique.fsggb.fr/) y a aussi sa tuile.
+## Adresses et nom
+- L'intranet s'ouvre à https://fsggb.github.io/intranet/ ou à https://intranet.fsggb.workers.dev/ : même site, mêmes données, au choix.
+- Il s'appelait **ScoutHub**. L'ancienne adresse (fsggb.github.io/ScoutHub/) renvoie toute seule vers la nouvelle ; mieux vaut refaire son favori.
+- On peut l'installer comme une application, sur téléphone ou ordinateur (voir la fiche « L'intranet sans réseau »).
 
-- **Toutes les applications sont accessibles sans compte.** On clique sur une tuile et l'application s'ouvre.
-- Un **compte** (Google, ou adresse e-mail + mot de passe) sert seulement à ChatGDB, à la Bibliothèque, à l'Aide, à « Mon compte » et à l'administration (tuiles marquées comme protégées).
-- **ScoutHub ne garde aucun fichier** : chaque application enregistre sur l'ordinateur (ou dans le navigateur) de l'utilisateur. Mon compte le rappelle : « Vos fichiers restent sur votre appareil : ScoutHub n'en conserve aucune copie. »
+## Les pages du menu
+Bouton ☰ en haut à gauche :
+- **Accueil** : ChatGDB et les accès rapides.
+- **Documentation** : documents officiels, revues, lieux de camp, modèles, rangés par rubriques. Elle remplace l'ancienne Bibliothèque.
+- **Inscriptions** : les inscrits de son unité ou de son groupe (chefs seulement).
+- **Outils** : toutes les applications de la fédération.
+- **Partage** : donner son accès à un assistant.
+- **Aide** : écrire au service informatique, et le guide des questions fréquentes.
+- **Mon compte** : en cliquant sur sa photo ou ses initiales, en haut à droite.
+- **Administration** : pour les administrateurs seulement.
 
-## Rubriques de l'accueil (disposition d'origine)
-- **Assistant** : ChatGDB (/ChatGDB/).
-- **Boutique** : Boutique GDB (uniformes, insignes, accessoires).
-- **Ressources et aide** : Bibliothèque (/ScoutBibliotheque/), Aide (/aide.html).
-- **Bureautique** : Word = WordCraft (/Word/), Excel = GridCraft (/Excel/), PowerPoint = DeckCraft (/PowerPoint/), Acrobat = PDFCraft (/PDF/).
-- **Création** : Photoshop = PhotoCraft (/Photoshop/), Illustrator = VectorCraft (/Illustrator/), InDesign = DesignCraft (/InDesign/), Lightroom = LightCraft (/Lightroom/), Figma = FigCraft (/Figma/), Excalidraw (/Draw/), Premiere Pro = FilmCraft (/Premiere/), After Effects = EffectCraft (/AfterEffects/), Pro Tools = SoundCraft (/ProTools/), Substance Painter = TextureCraft (/SubstancePainter/).
-- **Conception et CAO** : CathIA (/CathIA/), SoLeadWorks (/SoLeadWorks/?lang=fr), AutoCAD = CADCraft (/CADCraft/?lang=fr), SolidWorks = SolidCraft (/SolidCraft/?lang=fr).
-- **Cartographie** : Cartes IGN = ScoutMap (/ScoutMap/).
+## Chercher et changer d'application
+- Le champ **Rechercher**, en haut, trouve une page, un outil ou un document. Sur la page Outils, il filtre les tuiles pendant la frappe.
+- Le bouton aux **neuf points**, en haut à droite, permet de passer d'une application à l'autre.
 
-Les noms affichés sur les tuiles sont ceux des logiciels connus (Word, Photoshop…) pour qu'on s'y retrouve ; l'application elle-même garde son nom d'origine (WordCraft, PhotoCraft…). Ce ne sont **pas** les logiciels de Microsoft, Adobe ou Autodesk, mais des équivalents libres et gratuits. L'administrateur peut réordonner, masquer ou renommer les tuiles (Administration, onglet « Affichage du portail ») : l'accueil vu par chacun peut donc différer de cette liste.
+## Faut-il un compte ?
+Non pour les applications publiques, comme la cartographie. Oui pour le reste : documentation, inscriptions, ChatGDB, aide et outils réservés. Il n'y a ni inscription ni mot de passe : voir « Se connecter à l'intranet ».
 
-## Se connecter une fois pour toutes les applications
-1. Sur l'accueil, cliquer sur « Se connecter » (ou ouvrir une application protégée : on est renvoyé à la connexion).
-2. Choisir **Continuer avec Google**, ou saisir adresse e-mail et mot de passe.
-3. Après la connexion, on revient automatiquement à la page demandée (paramètre `next`).
-4. La session est rangée dans le stockage du site fsggb.github.io, commun à toutes les applications du site : **une seule connexion suffit** pour ChatGDB, la Bibliothèque, l'Aide, etc., jusqu'à la déconnexion ou l'expiration (14 jours sur cet appareil d'après la page Mon compte et le serveur).
-5. Se déconnecter (Mon compte > Se déconnecter) déconnecte partout et révoque la session côté serveur.
+## Je ne vois pas une tuile, une page ou une rubrique
+L'intranet n'affiche que ce qui correspond au profil de la personne. Dans l'ordre :
+1. Vérifier l'adresse utilisée (clic sur la photo ou les initiales) : l'adresse @fsggb.fr donne plus d'accès qu'une adresse personnelle inconnue.
+2. Regarder si l'outil n'a pas été masqué par soi-même : Mon compte › Mes applications.
+3. Sinon, écrire au service informatique avec son groupe, son unité et sa fonction.
 
-Sécurité : mots de passe salés et hachés (jamais en clair), cinq échecs de connexion bloquent l'adresse dix minutes, jetons Google vérifiés auprès de Google (audience, émetteur, expiration). Un compte Google n'a pas de mot de passe ScoutHub.
+## Pourquoi « Word » s'appelle WordCraft
+Les tuiles portent le nom des logiciels connus pour qu'on s'y retrouve. Ce sont des **équivalents libres et gratuits**, pas les logiciels de Microsoft, Adobe ou Autodesk. Certaines fonctions des originaux n'y sont pas.
 
-## Rôles
-Du plus au moins privilégié : administrateur, chef de groupe, chef d'unité, parent, membre. Seul l'administrateur change les rôles (page Administration). Le rôle sert par exemple à réserver certaines rubriques de la Bibliothèque aux chefs.
+## Où sont mes fichiers
+Les fichiers créés avec les applications restent **sur l'appareil** (dossier Téléchargements ou emplacement choisi) ou dans le Drive Google, selon l'endroit où on les a enregistrés. L'intranet n'en garde aucune copie. Enregistrer avant de fermer l'onglet.
 
-## Mon compte et Aide
-- **Mon compte** (compte.html) : adresse e-mail, profil, changement du mot de passe (sauf compte Google), session et déconnexion.
-- **Aide** (aide.html) : messagerie du service informatique, à ne pas confondre avec ChatGDB. On y décrit son problème comme à un collègue (application, ce qui s'est passé, message affiché), avec une capture si besoin. Claude G. répond en premier ; un autre membre de l'équipe reprend la conversation quand il le faut. Si quelqu'un demande sincèrement si Claude G. est une IA, la réponse honnête est oui. ChatGDB, lui, est l'assistant IA de la fédération et se présente comme tel : questions, recherche, préparation de documents.
+## Une page reste blanche, ancienne ou ne répond plus
+1. Recharger la page ; sur ordinateur, Ctrl+Maj+R (Cmd+Maj+R sur Mac) force la dernière version.
+2. Fermer l'onglet et rouvrir l'intranet.
+3. Essayer un autre navigateur à jour (Chrome, Edge, Firefox, Safari), ou désactiver le bloqueur de publicités sur ce site.
+4. Les grosses applications (Word, Photoshop, SolidWorks…) sont longues à ouvrir la **première** fois, puis rapides.
 
-## Crédits ChatGDB gagnés en utilisant les applications
-ChatGDB fonctionne avec des crédits (limite par session de 5 heures et par semaine). Utiliser les outils rapporte 1 crédit par tranche de 5 minutes d'activité réelle (page visible, geste récent), avec un plafond hebdomadaire. Le script commun ne lit rien de la page : il signale seulement le temps actif au serveur, qui applique la règle. Ce gain ne vaut que dans les applications qui chargent le client ScoutHub (connecté).
+## Sur téléphone
+Le portail, la documentation, les inscriptions, l'aide, ChatGDB et les cartes conviennent au téléphone. Le dessin, le montage et la conception 3D sont faits pour un ordinateur.
 
-## Comment les applications arrivent sur ScoutHub
-Chaque application reste dans son propre dépôt, **sans modification** (ni nom, ni icône, ni script ajouté). Le fichier `apps.txt` les liste, une ligne par application : `<type> <dossier> <dépôt> [paramètre]`. Types :
-- `release` : dernière version publiée du dépôt (archive web), rapide, sans compilation (WordCraft, GridCraft, DeckCraft, PDFCraft, PhotoCraft, FilmCraft, VectorCraft, DesignCraft, LightCraft, FigCraft, TextureCraft, EffectCraft, SoundCraft) ;
-- `trunk` : compilation Rust vers WebAssembly depuis le dernier commit (SolidCraft, CADCraft, SoLeadWorks) ;
-- `excali` : compilation d'Excalidraw (Node) depuis le dernier commit (Draw) ;
-- `static` : site statique cloné tel quel (CathIA, ScoutMap, ChatGDB, ScoutBibliotheque).
-Le déploiement va chercher la dernière version chaque nuit et dès qu'une version change (vérification toutes les 15 minutes, workflow « Synchroniser »), puis la sert sous `https://fsggb.github.io/intranet/<dossier>/`. Un service worker (`sw.js`) garde en cache les gros fichiers WebAssembly : la première ouverture d'une application est normale, les suivantes sont quasi instantanées.
+## Qui décide de ce qui s'affiche
+Noms, images, liens, ordre et visibilité des outils viennent d'un classeur Google tenu par la fédération. Une demande de changement (nom, lien, nouvel outil) s'adresse au service informatique.
 
-## Brancher une nouvelle application
-1. Ajouter une ligne dans `apps.txt` (type `release`, `trunk`, `excali` ou `static`).
-2. Ajouter une tuile dans `config.js` (`SCOUTHUB_APPS` : rubrique `group`, `name`, `desc`, `url`, `icon`, éventuellement `featured`, `protege`), ou plus simplement « Ajouter un lien d'application » dans la console d'administration.
-3. `git push` : le déploiement fait le reste.
-4. Pour que ChatGDB connaisse l'application, placer une fiche `CHATGDB.md` dans son dépôt et ajouter le dépôt à `knowledge-repos.txt`.
-
-## API JavaScript ScoutHub (pour les développeurs d'applications)
-Une application du même site charge `<script src="/ScoutHub/scouthub-client.js" data-app="MonAppli"></script>` puis utilise l'objet `window.ScoutHub` :
-- `ScoutHub.connecte()` : vrai si la personne est connectée (une seule connexion pour tout le site).
-- `await ScoutHub.utilisateur()` : `{ email, role, name }` ou `null` ; `await ScoutHub.verifier()` revalide la session auprès du serveur (action `me`).
-- `ScoutHub.seConnecter(retour?)` : ouvre la page de connexion ScoutHub puis revient à la page.
-- `await ScoutHub.seDeconnecter()` : déconnecte partout.
-- `ScoutHub.surChangement(fn)` : appelle `fn(utilisateur)` à la connexion ou à la déconnexion, même depuis un autre onglet.
-- `await ScoutHub.api("monappli", "action", {…})` : appelle le module « monappli » du serveur ScoutHub avec la session.
-- `ScoutHub.donnees.lire("cle")`, `.ecrire("cle", valeur)`, `.effacer("cle")`, `.liste()` : données de **cette** application pour **cette** personne, gardées sur le serveur.
-- Autres : `ScoutHub.jeton()`, `ScoutHub.appel(action, données)`, `ScoutHub.ready`, `ScoutHub.app`, `ScoutHub.hubUrl` ; anciens noms gardés : `loggedIn()`, `user()`.
-Les erreurs sont des exceptions en français (« Serveur ScoutHub injoignable (connexion internet ?) », « Session expirée »…). Une session expirée est effacée automatiquement.
-
-## Liens d'action
-- `https://fsggb.github.io/intranet/index.html?connexion=1&next=<page>` : ouvre la connexion puis renvoie vers `<page>` (chemin relatif au portail, par exemple `ChatGDB/`).
-- `?boutique=…` : retour vers la boutique après connexion (utilisé par la boutique elle-même).
-
-## Limites
-- ScoutHub ne stocke pas de fichiers ; l'ancien stockage GitHub (ScoutCloud) a été supprimé ; ScoutCloud sur Google Drive n'est pas encore ouvert.
-- Les applications « Craft » sont en version alpha : utiles mais incomplètes ; garder des copies de ses fichiers.
-
-## Questions auxquelles la fiche répond
-- Qu'est-ce que ScoutHub et quelles applications y trouve-t-on ?
-- Faut-il un compte pour utiliser les applications ?
-- Comment se connecter une seule fois pour toutes les applications ? Combien de temps dure la session ?
-- Où sont enregistrés mes fichiers ?
-- Pourquoi la tuile s'appelle « Word » alors que l'application s'appelle WordCraft ?
-- Comment demander de l'aide au service informatique ?
-- Comment gagner des crédits ChatGDB ?
-- Comment ajouter une nouvelle application au portail ? Comment utiliser l'API `ScoutHub.*` ?
+## Conditions d'utilisation
+Elles se signent **une seule fois**. Lire la charte complète et la signer à la fin vaut pour toutes les étapes. Si elles réapparaissent sans arrêt, c'est en général que le navigateur efface ses données à la fermeture ou qu'on est en navigation privée.

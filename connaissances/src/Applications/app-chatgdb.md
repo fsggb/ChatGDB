@@ -4,28 +4,29 @@ titre: ChatGDB, l'assistant IA de la fédération
 theme: Applications
 type: application
 sources:
-  - titre: ChatGDB - fiche CHATGDB.md
-    url: https://github.com/fsggb/ChatGDB/blob/main/CHATGDB.md
   - titre: ChatGDB - README.md
     url: https://github.com/fsggb/ChatGDB/blob/main/README.md
-  - titre: ScoutHub - docs/projet-chatgdb.md (sections 6 à 10)
+  - titre: Intranet - docs/projet-chatgdb.md (sections 6 à 10)
     url: https://github.com/fsggb/intranet/blob/main/docs/projet-chatgdb.md
   - titre: ChatGDB - chatgdb.js (paramètres d'adresse)
     url: https://github.com/fsggb/ChatGDB/blob/main/chatgdb.js
-mots_cles: ChatGDB, assistant, IA, intelligence artificielle, Claude, conversation, crédits, recherche web, artefact, pièce jointe, dictée, bibliothèque, mémoire, Haiku, Sonnet, aide
-liens: app-scouthub, app-scoutbibliotheque, applications-panorama, app-scoutmap, suite-craft-mcp
-resume: ChatGDB est l'assistant conversationnel de la FSGGB, réservé aux comptes connectés de ScoutHub. La fiche explique comment poser une question, joindre des fichiers, utiliser la recherche web, les artefacts, la dictée et les préférences, comment fonctionnent les crédits, et comment ChatGDB peut ouvrir et piloter une application de ScoutHub.
+mots_cles: ChatGDB, chat, assistant, IA, intelligence artificielle, Claude, conversation, historique, crédits, crédits épuisés, limite atteinte, recherche web, artefact, pièce jointe, dictée, micro, Haiku, Sonnet, chat GDB
+liens: app-scouthub, app-intranet-aide, app-intranet-securite, applications-panorama, app-scoutmap, suite-craft-mcp
+resume: ChatGDB est l'assistant conversationnel de la FSGGB, réservé aux membres connectés. La fiche explique comment poser une question, joindre des fichiers, utiliser la recherche web, les artefacts, la dictée et les préférences, comment fonctionnent les crédits, et comment ChatGDB peut ouvrir et piloter une application de l'intranet.
 ---
 
 ## À quoi sert ChatGDB
-ChatGDB est l'assistant IA de la fédération (modèles Claude d'Anthropic, Haiku ou Sonnet). On lui pose des questions en français : pédagogie scoute, technique (froissartage, matelotage, cuisine, topographie…), aide sur les applications de ScoutHub, recherche dans les documents de la Bibliothèque, rédaction d'un message au service informatique. Il connaît les applications de la fédération (fiches de connaissances), la bibliothèque de documents et, pour l'administrateur, une mémoire de notes.
+ChatGDB est l'assistant IA de la fédération. On lui pose des questions en français : pédagogie scoute, technique (froissartage, nœuds, cuisine, feu, topographie), documents de la fédération, applications de l'intranet, rédaction. Il s'appuie sur la base de connaissances de la fédération, la même que celle du service informatique, puis sur le site fsggb.fr et le web.
 
-ChatGDB peut se tromper : pour la sécurité des jeunes, la santé ou le droit, il renvoie vers le responsable de groupe ou les documents officiels.
+Il peut se tromper : pour la sécurité des jeunes, la santé ou le droit, se référer au responsable de groupe et aux documents officiels.
 
 ## Ouvrir ChatGDB
-- Adresse : https://fsggb.github.io/ChatGDB/ (tuile « ChatGDB », rubrique Assistant de l'accueil ScoutHub). Il est aussi publié seul depuis son dépôt, à https://fsggb.github.io/ChatGDB/ (même connexion).
-- ChatGDB est aussi l'assistant de **CathIA** (bouton « Assistant ») pour les personnes connectées à ScoutHub.
-- **Compte ScoutHub obligatoire** (Google ou e-mail). Ouvert à tout compte connecté ; si ChatGDB est fermé, l'interface affiche la raison (clé absente, compte non autorisé, serveur pas à jour).
+- Accueil de l'intranet, tuile ChatGDB, ou https://fsggb.github.io/ChatGDB/ (même connexion).
+- Il est **réservé aux membres de la fédération** connectés. « ChatGDB est réservé aux membres de la fédération » : l'adresse utilisée n'est pas reconnue ; se connecter avec l'adresse @fsggb.fr ou celle connue de la fédération.
+- Il est aussi présent dans CathIA (bouton « Assistant ») et en panneau latéral sur certaines pages de l'intranet.
+
+## ChatGDB ou l'Aide ?
+ChatGDB répond aux questions de fond et prépare des documents. Un outil en panne, un accès manquant : page **Aide** de l'intranet, où répond le service informatique.
 
 ## Interface
 Calquée sur Claude, avec une conversation façon messagerie : **vos messages à droite**, ceux de ChatGDB **à gauche**, chacun dans sa bulle, avec l'heure et, sous chaque réponse, sa **durée** (« Réponse en 6,4 s »). Les réponses s'affichent **au fil de l'eau**, mot à mot, avec un compteur de secondes pendant que ChatGDB travaille.
@@ -44,11 +45,11 @@ Calquée sur Claude, avec une conversation façon messagerie : **vos messages à
 ### Joindre un document ou une photo
 Images collées, déposées ou jointes (réduites à 1568 px dans le navigateur), PDF (jusqu'à environ 9 Mo), fichiers texte. ChatGDB les lit et en tient compte.
 
-### Interroger un document de la Bibliothèque
-Dans la Bibliothèque, ouvrir le document puis « Poser une question » : ChatGDB s'ouvre avec la question préremplie « Dans le document « … » de la bibliothèque, ». ChatGDB peut aussi chercher lui-même dans la bibliothèque et cite le titre du document.
+### Interroger un document de la fédération
+Poser la question directement : ChatGDB cherche dans la base de connaissances et cite le document. Pour un document qu'il ne connaît pas, le joindre à la question (PDF ou photo).
 
-### Écrire au service informatique
-Le plus simple est la page Aide de l'intranet, une messagerie distincte de ChatGDB. Depuis ChatGDB, on peut aussi faire préparer un message (adresse avec `?aide=1`). ChatGDB pose quelques questions, demande éventuellement une capture, rédige le message et affiche une carte de validation : rien n'est envoyé sans clic de l'utilisateur.
+### Obtenir un calcul ou un code exact
+Pour chiffrer un message, compter, convertir ou calculer une durée, ChatGDB écrit un petit programme et l'exécute dans un espace isolé de l'appareil, sans accès à vos données ni à Internet. Le résultat est donc calculé, pas deviné.
 
 ### Modifier un artefact
 1. Ouvrir l'artefact (document, page, tableau, image vectorielle, script) dans le volet de droite.
@@ -69,8 +70,8 @@ Le plus simple est la page Aide de l'intranet, une messagerie distincte de ChatG
 - **Entrée :** la touche Entrée crée un nouveau paragraphe (Word, PowerPoint) ou valide la cellule (Excel) ; Tab passe à la cellule suivante ; Retour arrière et Suppr effacent ; Ctrl+Z annule. Essais réussis : Word (lignes, sélection, gras, italique, souligné), PowerPoint (titre, sous-titre sur trois lignes, tout sélectionner puis gras), Excel (tableau, sélection de cellules, gras, couleur de fond).
 
 ### Faire ouvrir et préparer une application
-ChatGDB peut proposer des **liens d'action** (boutons) qui ouvrent une application déjà préparée, par exemple une carte ScoutMap avec un itinéraire. Il peut aussi ouvrir une application de ScoutHub dans le volet d'artefact et l'utiliser comme une personne, avec une **souris visible** à l'écran : ouvrir avec des paramètres d'adresse, **chercher** un élément d'interface par son texte (« onglet Insertion », « bouton Enregistrer ») pour obtenir sa position, cliquer (clic droit, double-clic), glisser, taper au clavier lettre par lettre, envoyer des raccourcis (Échap, Entrée, Ctrl+Z…), lire l'écran en texte et prendre des captures avec des repères tous les 100 px. Les applications dessinées dans un canvas (Excel/GridCraft, CAO, 3D) sont vues réellement : ChatGDB y clique par coordonnées et y tape du texte (essai : cellules d'Excel remplies, onglet Insertion ouvert). En secours, le bouton « Laisser ChatGDB voir l'application » partage l'onglet. À la fin, un artefact de type « application » permet de reprendre la main (il rouvre l'application avec ses paramètres ; l'état saisi à la main n'est pas conservé).
-Garde-fous : applications du même site seulement (pas ScoutCloud ni la boutique), jamais de suppression, d'envoi, de paiement, de déconnexion ni de mot de passe, liens externes non suivis. Il n'y a ni nombre maximal d'étapes ni longueur maximale de réponse : ChatGDB continue jusqu'à avoir fini (ou jusqu'à ce que vous l'arrêtiez), et la seule limite est celle de vos crédits.
+ChatGDB peut proposer des **liens d'action** (boutons) qui ouvrent une application déjà préparée, par exemple une carte ScoutMap avec un itinéraire. Il peut aussi ouvrir une application de l'intranet dans le volet d'artefact et l'utiliser comme une personne, avec une **souris visible** à l'écran : ouvrir avec des paramètres d'adresse, **chercher** un élément d'interface par son texte (« onglet Insertion », « bouton Enregistrer ») pour obtenir sa position, cliquer (clic droit, double-clic), glisser, taper au clavier lettre par lettre, envoyer des raccourcis (Échap, Entrée, Ctrl+Z…), lire l'écran en texte et prendre des captures avec des repères tous les 100 px. Les applications dessinées dans un canvas (Excel/GridCraft, CAO, 3D) sont vues réellement : ChatGDB y clique par coordonnées et y tape du texte (essai : cellules d'Excel remplies, onglet Insertion ouvert). En secours, le bouton « Laisser ChatGDB voir l'application » partage l'onglet. À la fin, un artefact de type « application » permet de reprendre la main (il rouvre l'application avec ses paramètres ; l'état saisi à la main n'est pas conservé).
+Garde-fous : applications du même site seulement (pas la boutique), jamais de suppression, d'envoi, de paiement, de déconnexion ni de mot de passe, liens externes non suivis. Il n'y a ni nombre maximal d'étapes ni longueur maximale de réponse : ChatGDB continue jusqu'à avoir fini (ou jusqu'à ce que vous l'arrêtiez), et la seule limite est celle de vos crédits.
 
 ## Préférences
 - **Modèle** : Haiku (rapide, économe) ou Sonnet (plus fin, environ 10 à 20 fois plus de crédits). Aucun modèle plus gros n'est autorisé.
@@ -79,20 +80,24 @@ Garde-fous : applications du même site seulement (pas ScoutCloud ni la boutique
 - Style des réponses, instructions personnalisées, thème clair ou sombre.
 
 ## Crédits
-- 1 crédit = 0,001 $ de coût réel : modèle, réflexion et recherches web sont décomptés. Une question courte coûte environ 1 crédit avec Haiku, environ 11 avec Sonnet, chaque recherche web environ 10.
-- Limites : une par session de 5 heures (fenêtre ouverte à la première question) et une par semaine. Valeurs de novembre 2026 : 30 crédits par session de 5 h, 60 par semaine, plus jusqu'à 40 crédits gagnés en utilisant les autres applications de ScoutHub (1 crédit par 5 minutes d'activité réelle).
-- Les crédits sont comptés par le serveur Cloudflare de ScoutHub, qui transmet les questions à Claude sans jamais montrer sa clé au navigateur ; quand la limite est atteinte, la question est refusée avec le délai avant renouvellement.
-- L'administrateur n'a pas de limite, mais sa consommation est suivie (Paramètres, Utilisation et crédits).
+- Une question courte coûte très peu avec Haiku, environ 20 fois plus avec Sonnet ; chaque recherche sur le web coûte environ 10 crédits.
+- Deux limites : une par période de **5 heures**, une par **semaine**. Les valeurs et ce qu'il reste s'affichent dans ChatGDB (Paramètres › Utilisation et crédits) et dans Mon compte › ChatGDB.
+- Un administrateur n'a pas de limite.
 
-## Mémoire (administrateur)
-L'administrateur peut apprendre des choses à ChatGDB (« retiens que… ») : l'IA prépare une note, enregistrée seulement après son clic sur « Enregistrer ». Les notes ne sont pas envoyées à chaque question : ChatGDB lit les notes utiles quand il en a besoin.
+### « Limite atteinte » : que faire
+Attendre le délai indiqué. Pour économiser : rester sur Haiku, réflexion faible, recherche web coupée quand elle est inutile, une nouvelle conversation par sujet (une longue conversation coûte plus à chaque question).
+
+## Mes conversations
+Elles sont gardées **sur l'appareil seulement**, dans ce navigateur. On ne les retrouve donc pas sur un autre appareil, ni après avoir effacé les données du navigateur. Exporter celles qui comptent. Sur un ordinateur partagé, les supprimer avant de partir.
+
+## Ce qu'il ne faut pas lui donner
+Pas de liste d'enfants, de fiche sanitaire, de document d'identité ni de code. ChatGDB ne peut ni lire ni ouvrir les pages Inscriptions, Administration, Mon compte, Aide et Partage.
 
 ## Liens d'action
 - `https://fsggb.github.io/ChatGDB/?q=<texte encodé>` : ouvre ChatGDB avec la question préremplie.
-- `https://fsggb.github.io/ChatGDB/?aide=1` : parcours guidé de demande d'aide au service informatique.
 
 ## Limites
-- Les applications d'un autre site (boutique, ScoutCloud) ne peuvent pas être pilotées.
+- Les applications d'un autre site (boutique) ne peuvent pas être pilotées.
 - ChatGDB ne génère pas d'images ; les images affichées viennent de la recherche web.
 - La dictée intégrée des navigateurs ne fonctionne pas partout (pas dans Brave) ; ChatGDB enregistre et fait transcrire côté serveur.
 - L'IA ne modifie jamais rien sans carte de confirmation.
@@ -100,10 +105,9 @@ L'administrateur peut apprendre des choses à ChatGDB (« retiens que… ») : l
 ## Questions auxquelles la fiche répond
 - Comment accéder à ChatGDB ? Faut-il un compte ?
 - Comment joindre une photo ou un PDF à ma question ?
-- Pourquoi ma question est-elle refusée ? Combien me reste-t-il de crédits et comment en gagner ?
+- Pourquoi ma question est-elle refusée ? Combien me reste-t-il de crédits ?
 - Quelle différence entre Haiku et Sonnet, recherche standard et approfondie ?
 - Comment ChatGDB peut-il ouvrir une application pour moi ?
-- Comment écrire au service informatique avec ChatGDB ?
 - Qu'est-ce qu'un artefact ?
 
 ## Dicter un message (micro)

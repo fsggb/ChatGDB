@@ -28,7 +28,7 @@ export function ouvrir(SQL, octets) {
   function sections(requete, { theme = "", prefere = "", n = 8, max = 2 } = {}) {
     const th = norme(theme), pr = norme(prefere), par = {}, r = [];
     let cand = noter(requete).slice(0, 80).map(({ n, s }) => ({ s, l: lire("SELECT s.titre AS section, s.texte, f.id, f.titre, f.theme, f.type, f.resume FROM sections s JOIN fiches f ON f.n = s.fiche WHERE s.n = ?", [n])[0] }))
-      .filter(x => x.l && (!th || norme(x.l.theme) === th)).map(x => ({ ...x.l, note: x.s * (pr && norme(x.l.theme) === pr ? 1.6 : 1) * (x.l.type === "document" ? 0.9 : 1) })).sort((a, b) => b.note - a.note);
+      .filter(x => x.l && (!th || norme(x.l.theme) === th)).map(x => ({ ...x.l, note: x.s * (pr && norme(x.l.theme) === pr ? 1.6 : 1) * (x.l.type === "document" ? 0.9 : 1) * (/^Où le trouver/.test(x.l.section) ? 0.5 : 1) })).sort((a, b) => b.note - a.note);
     // « Questions auxquelles la fiche répond » ne contient pas de réponse : sa note va à la meilleure vraie section de la fiche
     const estQ = c => /^questions auxquelles/i.test(c.section), aide = {};
     for (const c of cand) if (estQ(c)) aide[c.id] = c;

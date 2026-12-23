@@ -1,13 +1,13 @@
 ---
 id: app-scouthub-acces-chef
-titre: Accès des chefs sur l'intranet ScoutHub (profils, groupes, unités, partage aux assistants)
+titre: Accès des chefs sur l'intranet (profils, groupes, unités, partage aux assistants)
 theme: Applications
 type: application
 sources:
-  - titre: ScoutHub - CLAUDE.md et docs/architecture-cible.md
+  - titre: Intranet - docs/architecture-cible.md
     url: https://github.com/fsggb/intranet
-mots_cles: accès chef, chef d'unité, chef de groupe, équipe nationale, administrateur, profil, rôle, groupe, unité, feuille Groupes et unités, adresse personnelle, adresse officielle, partage aux assistants, assistant, inscriptions, simulation, connexion, droits, intranet
-liens: app-scouthub, app-chatgdb, applications-panorama
+mots_cles: accès chef, nouveau chef, je ne vois pas mon unité, pas les droits, chef d'unité, chef de groupe, équipe nationale, administrateur, profil, rôle, groupe, unité, feuille Groupes et unités, adresse personnelle, adresse officielle, partage aux assistants, assistant, inscriptions, simulation, connexion, droits, intranet
+liens: app-scouthub, app-intranet-connexion, app-intranet-inscriptions, app-intranet-compte, app-chatgdb, applications-panorama
 resume: Explique comment un chef obtient ses droits sur l'intranet : la feuille « Groupes et unités » fixe le groupe, l'unité et le profil de chacun, l'accès vaut pour l'adresse officielle comme pour l'adresse personnelle listée, la portée des données d'inscription suit le profil (unité, groupe ou fédération), et un chef peut partager un accès à un assistant, par personne, avec une date de fin.
 ---
 
@@ -25,16 +25,22 @@ Les données sensibles (fiches de jeunes) ne sont jamais montrées à un invité
 ## Adresse officielle ou personnelle
 Si l'adresse personnelle d'un chef est inscrite dans la feuille, elle ouvre **les mêmes droits** que l'adresse officielle : la connexion (Google ou code reçu par e-mail) prouve que l'adresse appartient bien à la personne. Une adresse absente de la feuille n'a que les droits d'un membre.
 
-## Quand un chef n'a pas accès
+## Je suis chef mais je ne vois pas mon unité, ou je n'ai pas accès
 1. Vérifier que son adresse figure bien dans « Groupes et unités » (orthographe, pas d'espace).
 2. Lui demander de se déconnecter puis de se reconnecter avec cette adresse.
 3. Si la feuille vient d'être modifiée, demander à l'administrateur de relancer la synchronisation.
 Un chef ne peut pas se donner lui-même des droits : seule la feuille (ou l'administrateur) les fixe.
 
 ## Partager son accès à un assistant
-Un chef peut ouvrir un accès à une personne de confiance (assistant) : page **Partage**, ou onglet « Partage aux assistants » du classeur. Le partage est **individuel** (une adresse précise), **facultatif**, **limité dans le temps** (date de fin) et **non repartageable** : l'assistant ne peut pas le transmettre. Le chef peut le retirer à tout moment. L'assistant a les droits du profil indiqué, dans la portée de celui qui partage.
+Page **Partage** du menu : saisir l'adresse de la personne, choisir une durée, « Partager ».
+- L'assistant se connecte avec **sa propre adresse** et voit la même chose que celui qui partage. Ne jamais lui donner son code de connexion.
+- Le partage est individuel, facultatif, limité dans le temps si on le souhaite, et **non repartageable**.
+- Pour l'arrêter : même page, « Mes partages », retirer. L'effet est immédiat.
+- Les droits d'administrateur ne se partagent pas.
 
 ## Pour l'administrateur
 - Administration › Accès : arbre groupe › unité › personne, avec adresses, profil et dernière connexion ; une fiche détaille les accès de chaque personne.
 - « Voir le site comme cette personne » (simulation) montre exactement ce que verrait cette adresse, sans pouvoir rien modifier.
+- « Fermer ses sessions », dans la fiche d'une personne, la déconnecte partout (appareil perdu, départ).
+- Administration › Données montre qui a consulté les inscriptions, quand et combien de fiches.
 - Chaque action sensible est journalisée et peut être annulée depuis l'historique.
