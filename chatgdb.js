@@ -86,7 +86,7 @@
     svg: { ico: "image", label: "Image vectorielle", ext: "svg", mime: "image/svg+xml" },
     csv: { ico: "table", label: "Tableau", ext: "csv", mime: "text/csv" },
     code: { ico: "code", label: "Code", ext: "txt", mime: "text/plain" },
-    app: { ico: "layers", label: "Application ScoutHub", ext: "json", mime: "application/json" }
+    app: { ico: "layers", label: "Application de l’intranet", ext: "json", mime: "application/json" }
   };
   function parse(text) {
     const segs = []; let last = 0, n = 0; const re = /<artifact\b([^>]*)>([\s\S]*?)(?:<\/artifact>|$)/g; let m;
@@ -238,7 +238,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     $("d-hours").textContent = CFG.windowHours;
     $("d-win-reset").textContent = inf ? "Compte administrateur : aucune limite." : "Se renouvelle " + (w.renouvellement || `${CFG.windowHours} h après votre première question`);
     $("d-week-reset").textContent = inf ? "" : "Se renouvelle " + (k.renouvellement || "chaque semaine") + (k.bonus ? " · dont " + k.bonus + " crédit(s) gagnés" : "");
-    $("d-earn").textContent = `Utiliser les applications de ScoutHub rapporte des crédits : ${CFG.earn.credits} crédit toutes les ${CFG.earn.minutes} minutes d’activité, jusqu’à ${CFG.earn.weekCap} par semaine.`;
+    $("d-earn").textContent = `Utiliser les applications de l’intranet rapporte des crédits : ${CFG.earn.credits} crédit toutes les ${CFG.earn.minutes} minutes d’activité, jusqu’à ${CFG.earn.weekCap} par semaine.`;
     const u = c && c.usage, box = $("u-me"); box.textContent = "";
     if (u) {
       [["Cette semaine", USD(u.semaine.dollars)], ["Questions (semaine)", NUM(u.semaine.appels)], ["Jetons lus", NUM(u.semaine.entree)], ["Jetons écrits", NUM(u.semaine.sortie)], ["Recherches web", NUM(u.semaine.recherches)], ["Total depuis le début", USD(u.total.dollars)]].forEach(([a, b]) => box.append(el("div", { className: "stat", innerHTML: "<b>" + esc(b) + "</b><span>" + esc(a) + "</span>" })));
@@ -683,7 +683,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   // application ouverte par l'IA pendant son travail (hors conversation) : cadre visible, que la personne peut aussi utiliser
   function mountLive(url, title) {
     openArtId = null; app.dataset.art = "open"; $("art").hidden = false;
-    $("art-ico").innerHTML = '<use href="#i-layers"/>'; $("art-name").textContent = title || "Application"; $("art-kind").textContent = "Application ScoutHub · pilotée par ChatGDB";
+    $("art-ico").innerHTML = '<use href="#i-layers"/>'; $("art-name").textContent = title || "Application"; $("art-kind").textContent = "Application de l’intranet · pilotée par ChatGDB";
     $("art-ver").hidden = true; $("art-lib").hidden = true; $("tab-prev").parentElement.hidden = true;
     $("art").classList.add("full");   // une application s'ouvre en pleine page (le bouton plein écran du volet la remet à côté de la conversation)
     const body = $("art-body"); body.textContent = ""; const f = GA.makeFrame(url, title);
@@ -932,7 +932,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- appel au serveur ----------
   async function chatCall(payload, signal) {
-    const API = window.SCOUTHUB_API; if (!API) throw new Error("Le serveur ScoutHub n’est pas configuré.");
+    const API = window.SCOUTHUB_API; if (!API) throw new Error("Le serveur de l’intranet n’est pas configuré.");
     let res; try { res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "chat", token: Hub.token, ...payload }), signal }); }
     catch (e) { if (e.name === "AbortError") throw e; throw new Error("Serveur injoignable."); }
     let out; try { out = await res.json(); } catch { throw new Error("Réponse invalide du serveur."); }
