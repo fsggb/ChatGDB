@@ -174,7 +174,6 @@
       <div class="seg" role="tablist"><button id="tab-prev" role="tab" type="button" aria-selected="true" title="Aperçu"><svg class="ic"><use href="#i-eye"/></svg> Aperçu</button><button id="tab-code" role="tab" type="button" aria-selected="false" title="Code"><svg class="ic"><use href="#i-code"/></svg> Code</button></div>
       <button class="icon-btn" id="art-edit" type="button" title="Modifier le contenu" aria-label="Modifier" aria-pressed="false"><svg class="ic"><use href="#i-pencil"/></svg></button>
       <button class="icon-btn danger" id="art-run" type="button" title="Exécuter ce code dans l’application ouverte (aperçu, réservé à l’administrateur)" aria-label="Exécuter dans l’application" hidden><svg class="ic"><use href="#i-play"/></svg></button>
-      <button class="icon-btn" id="art-lib" type="button" title="Enregistrer dans la bibliothèque" aria-label="Enregistrer dans la bibliothèque" hidden><svg class="ic"><use href="#i-library"/></svg></button>
       <button class="icon-btn" id="art-copy" type="button" title="Copier" aria-label="Copier"><svg class="ic"><use href="#i-copy"/></svg></button>
       <button class="icon-btn" id="art-dl" type="button" title="Télécharger" aria-label="Télécharger"><svg class="ic"><use href="#i-download"/></svg></button>
       <button class="icon-btn" id="art-full" type="button" title="Plein écran" aria-label="Plein écran"><svg class="ic"><use href="#i-expand"/></svg></button>
@@ -204,7 +203,6 @@
     <div class="menu-grp" role="group" aria-label="ChatGDB">
       <button role="menuitem" id="m-settings" type="button"><svg class="ic sm"><use href="#i-gear"/></svg><span>Paramètres</span></button>
       <button role="menuitem" id="m-usage" type="button"><svg class="ic sm"><use href="#i-chart"/></svg><span>Utilisation et crédits</span></button>
-      <button role="menuitem" id="m-memory" type="button" hidden><svg class="ic sm"><use href="#i-brain"/></svg><span>Mémoire et compétences</span></button>
       <button role="menuitem" id="m-theme" type="button"><svg class="ic sm"><use href="#i-moon"/></svg><span id="m-theme-txt">Thème sombre</span></button>
     </div>
     <div class="menu-sep" role="separator"></div>
@@ -229,8 +227,6 @@
         <button data-t="general" class="on" type="button"><svg class="ic sm"><use href="#i-user"/></svg>Général</button>
         <button data-t="modele" type="button"><svg class="ic sm"><use href="#i-sliders"/></svg>Modèle et recherche</button>
         <button data-t="usage" type="button"><svg class="ic sm"><use href="#i-chart"/></svg>Utilisation et crédits</button>
-        <button data-t="memoire" type="button" id="set-nav-mem" hidden><svg class="ic sm"><use href="#i-brain"/></svg>Mémoire et compétences</button>
-        <span id="set-nav-labo" hidden></span>
         <button data-t="donnees" type="button"><svg class="ic sm"><use href="#i-trash"/></svg>Données</button>
       </nav>
       <div class="set-body">
@@ -257,29 +253,6 @@
           <h4>Ma consommation</h4>
           <div class="stats" id="u-me"></div>
           <p class="muted" id="u-cap"></p>
-          <p class="muted" id="d-earn"></p>
-          <div id="u-admin" hidden>
-            <h4>Toute la fédération <small>(administrateur)</small></h4>
-            <p class="status" id="conso-status" role="status"></p>
-            <div class="stats" id="conso-stats"></div>
-            <div class="days" id="conso-days" aria-label="Coût par jour"></div>
-            <div class="table-wrap"><table class="users"><thead><tr><th>Compte</th><th>Questions</th><th>Recherches</th><th>Jetons (entrée / sortie)</th><th>Coût</th></tr></thead><tbody id="conso-users"></tbody></table></div>
-          </div>
-        </section>
-        <section data-p="memoire" hidden>
-          <h3>Mémoire et compétences</h3>
-          <p class="muted">Ce que vous apprenez à ChatGDB. Les notes (faits, règles) et les compétences (procédures) sont enregistrées dans GitHub (dépôt privé) et ne sont pas envoyées avec chaque question : l’IA en voit le sommaire et lit celles dont elle a besoin. Elle peut vous proposer d’en créer, mais n’écrit jamais sans votre confirmation.</p>
-          <p class="status" id="mem-status" role="status"></p>
-          <div class="mem">
-            <div class="mem-list"><button class="btn small" id="mem-new" type="button"><svg class="ic sm"><use href="#i-plus"/></svg> Nouvelle</button><ul id="mem-items"></ul></div>
-            <form class="mem-form" id="mem-form" autocomplete="off">
-              <label class="field">Type<select id="mem-genre"><option value="note">Note (un fait, une règle)</option><option value="competence">Compétence (une procédure)</option></select></label>
-              <label class="field">Titre<input id="mem-titre" type="text" maxlength="120" required></label>
-              <label class="field">Mots-clés <small>(séparés par des virgules)</small><input id="mem-mots" type="text" maxlength="200"></label>
-              <label class="field">Contenu <small>(Markdown)</small><textarea id="mem-contenu" rows="8" maxlength="20000" required></textarea></label>
-              <div class="dlg-actions"><button class="btn danger" id="mem-del" type="button" hidden>Supprimer</button><button class="btn primary" type="submit">Enregistrer</button></div>
-            </form>
-          </div>
         </section>
         <section data-p="donnees" hidden>
           <h3>Données</h3>
@@ -289,18 +262,6 @@
         <div class="set-foot"><button class="btn primary" id="set-save" type="button">Enregistrer</button></div>
       </div>
     </div>
-  </dialog>
-
-  <!-- dépôt en bibliothèque (administrateur) -->
-  <dialog id="dlg-depot" class="dlg-simple">
-    <h2>Ajouter à la bibliothèque</h2>
-    <p class="muted">Le document est enregistré dans Google Drive <b>et</b> dans GitHub, et sa fiche entre dans la mémoire de ChatGDB.</p>
-    <label class="field">Rubrique <small>(par exemple « Pédagogie/Louveteaux », créée si besoin)</small><input id="dp-dossier" type="text" maxlength="200" required></label>
-    <label class="field">Nom du fichier<input id="dp-nom" type="text" maxlength="160" required></label>
-    <label class="field" id="dp-fmt-row">Format<select id="dp-fmt"><option value="pdf">PDF (converti)</option><option value="orig">Fichier d’origine</option></select></label>
-    <label class="field">Fiche pour la mémoire de ChatGDB <small>(facultatif, modifiable)</small><textarea id="dp-fiche" rows="7"></textarea></label>
-    <p class="status" id="dp-status" role="status"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Annuler</button><button class="btn primary" id="dp-ok" type="button">Enregistrer</button></div>
   </dialog>
 
   <dialog id="dlg-image" class="lightbox"><button class="icon-btn lb-close" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-close"/></svg></button><img id="lb-img" alt=""></dialog>
@@ -317,6 +278,7 @@
   </div>
 </div>
 <script src="/intranet/config.js"></script>
+<script src="/intranet/noyau.js"></script>
 <script src="/intranet/common.js"></script>
 <script src="portail.js?v=202612010900"></script>
 <script src="/intranet/scouthub-client.js" data-app="ChatGDB"></script>
@@ -325,6 +287,6 @@
 <script src="calcul.js?v=202612231900"></script>
 <script src="appframe.js?v=202612232100"></script>
 <script src="charte.js?v=202612231800"></script>
-<script src="chatgdb.js?v=202612232100"></script>
+<script src="chatgdb.js?v=202612241300"></script>
 </body>
 </html>

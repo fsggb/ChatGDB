@@ -1,5 +1,7 @@
 # Projet ChatGDB et espace membre : préparation
 
+> **Mise à jour du 24/12/2026.** Ce document raconte l'histoire du projet. Ne sont plus en service : le serveur Apps Script, la mémoire modifiable et le dépôt en bibliothèque depuis ChatGDB, le laboratoire, les crédits gagnés, le parcours `?aide=1` (remplacé par la page Aide). La connaissance passe par les fiches (`connaissances/src`) ; session et serveurs : `docs/noyau.md` du dépôt de l'intranet.
+
 État au 10 novembre 2026. Ce document fixe la direction ; seul ce qui est marqué « fait » existe dans le code.
 
 ## 1. Décisions

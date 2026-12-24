@@ -1,10 +1,11 @@
 // ChatGDB : assistant IA de la fédération, en pleine page.
-// Le serveur (backend/Code.gs, action « chat ») appelle Claude avec la recherche web native ; la clé reste côté serveur.
+// La page appelle Claude à travers le relais de l'intranet (cloudflare/src/index.js, /chat) avec un jeton de 15 minutes ; la clé reste sur le serveur.
+// Session et appels aux serveurs : noyau.js de l'intranet, par Hub.
 // Tant que le serveur ne l'ouvre pas pour ce compte, l'interface reste complète mais l'envoi est refusé poliment.
 (async () => {
   "use strict";
   const { $ } = Hub;
-  const CFG = Object.assign({ live: false, windowHours: 5, windowCredits: 30, weekCredits: 60, earn: { minutes: 5, credits: 1, weekCap: 40 } }, window.SCOUTHUB_CHATGDB || {});
+  const CFG = Object.assign({ live: false, windowHours: 5, windowCredits: 30, weekCredits: 60 }, window.SCOUTHUB_CHATGDB || {});
   const store = {
     get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -13,7 +14,7 @@
   // ---------- utilisateur ----------
   const user = Hub.cachedUser() || (Hub.token ? await Hub.requireUser() : null);
   if (!user) { $("guest").hidden = false; return; }
-  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (window.GDBPortail) GDBPortail.actualiser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => Hub.toLogin());
+  Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (window.GDBPortail) GDBPortail.actualiser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => {});   // session finie : Hub.call ramène à la connexion ; simple coupure : on reste
   const app = $("app"); app.hidden = false;
   const first = (user.name || user.email.split("@")[0]).split(/[ ._-]+/)[0];
   const pretty = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -172,7 +173,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   let convs = store.get(KEY, []).filter(c => c && Array.isArray(c.messages));
   convs.forEach(c => c.messages.forEach((m, i) => { if (!m.id) m.id = "m" + (c.id || "x") + "-" + i; }));
   let current = null, openArtId = null, openArtVer = 0, tab = "prev", busy = false, live = !!CFG.live, abort = null, pending = [], webOn = prefs.web;
-  let isAdmin = false, biblioApi = "", voiceServer = false, creditsInfo = null, view = "chat", liveSteps = [], baseSteps = [], pollTimer = 0, rid = "", closedMsg = "";
+  let isAdmin = false, view = "chat", liveSteps = [], closedMsg = "";
   const persist = () => store.set(KEY, convs.slice(0, 100));
   const uid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -229,7 +230,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const USD = n => (n || 0).toLocaleString("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + " $";
   const NUM = n => (n || 0).toLocaleString("fr-FR");
   function credits(c) {
-    creditsInfo = c || creditsInfo;
     const w = c ? c.fenetre : { max: CFG.windowCredits, utilise: 0, reste: CFG.windowCredits, renouvellement: "" };
     const k = c ? c.semaine : { max: CFG.weekCredits, utilise: 0, reste: CFG.weekCredits, renouvellement: "", bonus: 0 };
     const inf = !!(c && c.illimite);
@@ -238,7 +238,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     $("d-hours").textContent = CFG.windowHours;
     $("d-win-reset").textContent = inf ? "Compte administrateur : aucune limite." : "Se renouvelle " + (w.renouvellement || `${CFG.windowHours} h après votre première question`);
     $("d-week-reset").textContent = inf ? "" : "Se renouvelle " + (k.renouvellement || "chaque semaine") + (k.bonus ? " · dont " + k.bonus + " crédit(s) gagnés" : "");
-    $("d-earn").textContent = `Utiliser les applications de l’intranet rapporte des crédits : ${CFG.earn.credits} crédit toutes les ${CFG.earn.minutes} minutes d’activité, jusqu’à ${CFG.earn.weekCap} par semaine.`;
     const u = c && c.usage, box = $("u-me"); box.textContent = "";
     if (u) {
       [["Cette semaine", USD(u.semaine.dollars)], ["Questions (semaine)", NUM(u.semaine.appels)], ["Jetons lus", NUM(u.semaine.entree)], ["Jetons écrits", NUM(u.semaine.sortie)], ["Recherches web", NUM(u.semaine.recherches)], ["Total depuis le début", USD(u.total.dollars)]].forEach(([a, b]) => box.append(el("div", { className: "stat", innerHTML: "<b>" + esc(b) + "</b><span>" + esc(a) + "</span>" })));
@@ -287,7 +286,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   function closeMenu(rendreFocus) { if (menu.hidden) return; menu.hidden = true; acct.setAttribute("aria-expanded", "false"); if (rendreFocus) try { acct.focus(); } catch { /* ignoré */ } }
   function openMenu(focusPremier) {
     let role = ""; try { role = Hub.normRole((Hub.user || Hub.cachedUser() || user).role); } catch { /* ignoré */ }
-    $("m-admin").hidden = role !== "admin"; $("m-memory").hidden = !isAdmin;
+    $("m-admin").hidden = role !== "admin";
     menu.hidden = false; acct.setAttribute("aria-expanded", "true");
     const r = acct.getBoundingClientRect();
     menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.bottom = Math.max(8, innerHeight - r.top + 8) + "px";
@@ -306,19 +305,18 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("m-out").onclick = () => { closeMenu(); Hub.logout(); };
   $("m-settings").onclick = () => { closeMenu(); openSettings("general"); };
   $("m-usage").onclick = () => { closeMenu(); openSettings("usage"); };
-  $("m-memory").onclick = () => { closeMenu(); openSettings("memoire"); };
   $("m-theme").onclick = () => { closeMenu(true); setTheme(app.dataset.theme === "dark" ? "light" : "dark"); store.set(PREFS_KEY, prefs); };
   $("credits-open").onclick = () => openSettings("usage");
   let setTab = "general";
   function openSettings(t) {
     $("set-theme").value = app.dataset.theme; $("set-custom").value = prefs.custom; $("set-web").checked = prefs.web; $("set-style").value = prefs.style; $("set-model").value = prefs.modele; $("set-effort").value = prefs.effort; $("set-depth").value = prefs.profondeur;
-    $("set-nav-mem").hidden = !isAdmin; $("set-nav-labo").hidden = !isAdmin || !!CTX_ID; showTab(t || setTab); if (!$("dlg-settings").open) $("dlg-settings").showModal();
+    showTab(t || setTab); if (!$("dlg-settings").open) $("dlg-settings").showModal();
     if (t === "usage") loadUsage();
   }
   function showTab(t) {
     setTab = t; document.querySelectorAll("#set-nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
     document.querySelectorAll(".set-body section").forEach(s => s.hidden = s.dataset.p !== t);
-    if (t === "usage") loadUsage(); if (t === "memoire") { memForm(null); memLoad(); }
+    if (t === "usage") loadUsage();
   }
   $("set-nav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) showTab(b.dataset.t); });
   $("set-save").onclick = () => {
@@ -329,33 +327,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("set-clear").onclick = async () => { if (confirm("Supprimer toutes vos conversations ChatGDB et leurs pièces jointes sur cet appareil ?")) { convs = []; persist(); await idb.clear(); $("dlg-settings").close(); show(null); } };
   async function loadUsage() {
     Hub.call("credits").then(o => { if (o.credits) credits(o.credits); }).catch(() => {});
-    $("u-admin").hidden = !isAdmin; if (!isAdmin) return;
-    const st = $("conso-status"); st.textContent = "Chargement…"; st.classList.remove("error");
-    try {
-      const { stats: s } = await Hub.call("consommation"); st.textContent = "Mois en cours : " + s.mois + (s.memoire.configuree ? " · " + s.memoire.notes + " élément(s) en mémoire" : " · mémoire non configurée");
-      const box = $("conso-stats"); box.textContent = "";
-      [["Questions", s.appels], ["Recherches web", s.recherches], ["Jetons lus", NUM(s.entree)], ["Jetons écrits", NUM(s.sortie)], ["Coût estimé", USD(s.cout)]].forEach(([k, v]) => box.append(el("div", { className: "stat", innerHTML: "<b>" + esc(v) + "</b><span>" + esc(k) + "</span>" })));
-      const days = $("conso-days"); days.textContent = ""; const mx = Math.max(0.0001, ...s.jours.map(d => d.cout));
-      s.jours.forEach(d => days.append(el("i", { title: d.jour + " : " + d.appels + " question(s), " + USD(d.cout), style: "height:" + Math.max(4, Math.round(d.cout / mx * 100)) + "%" })));
-      const tb = $("conso-users"); tb.textContent = "";
-      s.utilisateurs.forEach(u => tb.append(el("tr", { innerHTML: "<td>" + esc(u.email) + "</td><td>" + u.appels + "</td><td>" + u.recherches + "</td><td>" + NUM(u.entree) + " / " + NUM(u.sortie) + "</td><td>" + USD(u.cout) + "</td>" })));
-    } catch (e) { st.textContent = e.message; st.classList.add("error"); }
   }
-
-  // ---------- mémoire et compétences (administrateur) ----------
-  let memSel = "";
-  const memStatus = (t, err) => { $("mem-status").textContent = t || ""; $("mem-status").classList.toggle("error", !!err); };
-  function memForm(n) { memSel = n ? n.id : ""; $("mem-genre").value = n && n.genre === "competence" ? "competence" : "note"; $("mem-titre").value = n ? n.titre : ""; $("mem-mots").value = n ? n.mots : ""; $("mem-contenu").value = n ? n.contenu : ""; $("mem-del").hidden = !n; document.querySelectorAll("#mem-items li").forEach(li => li.classList.toggle("on", li.dataset.id === memSel)); }
-  async function memLoad() {
-    memStatus("Chargement…"); const ul = $("mem-items"); ul.textContent = "";
-    try {
-      const { notes } = await Hub.call("memoire", { op: "liste" }); memStatus(notes.length ? "" : "Aucune note ni compétence pour l’instant : créez la première.");
-      notes.forEach(n => { const li = el("li", { innerHTML: esc(n.titre) + "<small>" + (n.genre === "competence" ? "Compétence · " : "") + esc(n.resume || "") + "</small>" }); li.dataset.id = n.id; li.onclick = async () => { try { memStatus("Chargement…"); const { note } = await Hub.call("memoire", { op: "lire", id: n.id }); memForm(note); memStatus(""); } catch (e) { memStatus(e.message, true); } }; ul.append(li); });
-    } catch (e) { memStatus(e.message, true); }
-  }
-  $("mem-new").onclick = () => memForm(null);
-  $("mem-form").addEventListener("submit", async ev => { ev.preventDefault(); try { memStatus("Enregistrement…"); const { note } = await Hub.call("memoire", { op: "ecrire", id: memSel, genre: $("mem-genre").value, titre: $("mem-titre").value, mots: $("mem-mots").value, contenu: $("mem-contenu").value }); memStatus("Enregistré."); await memLoad(); memSel = note.id; document.querySelectorAll("#mem-items li").forEach(li => li.classList.toggle("on", li.dataset.id === memSel)); $("mem-del").hidden = false; } catch (e) { memStatus(e.message, true); } });
-  $("mem-del").onclick = async () => { if (!memSel || !confirm("Supprimer cet élément de la mémoire ?")) return; try { await Hub.call("memoire", { op: "supprimer", id: memSel }); memForm(null); memLoad(); } catch (e) { memStatus(e.message, true); } };
 
   // ---------- menu contextuel d'une conversation ----------
   let ctxEl = null;
@@ -493,9 +465,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     body.append(wrap);
     if (m.sources && m.sources.length) { const src = el("div", { className: "sources" }); m.sources.forEach((s, i) => src.append(el("a", { className: "src", id: "src-" + i, href: s.url, target: "_blank", rel: "noopener noreferrer", innerHTML: `<i>${i + 1}</i><span><b>${esc(s.title)}</b><small>${esc(host(s.url))}</small></span>` }))); body.append(src); }
     curSources = [];
-    (m.proposals || []).forEach(p => body.append(proposalCard(p, m)));
-    (m.aides || []).forEach(a => body.append(aideCard(a, m, conv)));
-    (m.depots || []).forEach(d => body.append(depotCard(d, m, conv)));
     (m.fichiers || []).forEach(f => body.append(fichierCard(f, conv)));
     return body;
   }
@@ -584,96 +553,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("pin").onclick = () => { if (!current) return; current.pinned = !current.pinned; persist(); $("pin").classList.toggle("on", current.pinned); drawList(); };
   $("export").onclick = () => { if (current) exportConv(current); };
 
-  // ---------- propositions : mémoire, aide, dépôt en bibliothèque (rien ne part sans confirmation) ----------
-  function proposalCard(p, m) {
-    const box = el("div", { className: "proposal" }, el("b", { innerHTML: ic("brain") + "Retenir dans la mémoire " + (p.genre === "competence" ? "(compétence)" : "(note)") + " : " + esc(p.titre) }), el("p", { textContent: p.contenu }));
-    if (p.state === "ok") box.append(el("div", { className: "row" }, el("span", { className: "muted", textContent: "Enregistré dans la mémoire." })));
-    else if (p.state === "no") box.append(el("div", { className: "row" }, el("span", { className: "muted", textContent: "Ignoré." })));
-    else {
-      const ok = el("button", { className: "btn primary small", type: "button", textContent: "Enregistrer" }), no = el("button", { className: "btn small", type: "button", textContent: "Ignorer" });
-      ok.onclick = async () => { ok.disabled = true; try { await Hub.call("memoire", { op: "ecrire", genre: p.genre, titre: p.titre, mots: p.mots, contenu: p.contenu }); p.state = "ok"; persist(); drawThread(false); toast("Enregistré dans la mémoire."); } catch (e) { ok.disabled = false; toast(e.message); } };
-      no.onclick = () => { p.state = "no"; persist(); drawThread(false); };
-      box.append(el("div", { className: "row" }, no, ok));
-    }
-    return box;
-  }
-  async function convImages(conv) {   // captures et images de la conversation, pour joindre à une demande d'aide
-    const out = [];
-    for (const m of conv.messages) if (m.role === "user" && m.atts) for (let j = 0; j < m.atts.length; j++) { const a = m.atts[j]; if (a.k !== "image") continue; const rec = await idb.get(fkey(conv.id, m.id, j)); if (rec) out.push({ n: a.n, t: a.t, m: rec.m, d: rec.h || rec.d }); }
-    return out;
-  }
-  function aideCard(a, m, conv) {
-    const box = el("div", { className: "proposal aide" }, el("b", { innerHTML: ic("send-mail") + "Message au service informatique" }));
-    if (a.state === "ok") { box.append(el("p", { textContent: "Message envoyé au service informatique. Il vous répondra par e-mail." })); return box; }
-    box.append(el("p", { textContent: "Relisez et corrigez : le message part tel quel, avec les captures cochées, quand vous cliquez sur « Envoyer »." }));
-    const t = el("input", { type: "text", value: a.titre, maxLength: 140, ariaLabel: "Objet" }), msg = el("textarea", { value: a.message, maxLength: 8000, ariaLabel: "Message" });
-    t.oninput = () => { a.titre = t.value; }; msg.oninput = () => { a.message = msg.value; };
-    box.append(t, msg);
-    if (a.captures) box.append(el("p", { className: "tag", textContent: "Capture conseillée : " + a.captures }));
-    const shots = el("div", { className: "pshots" }); box.append(shots);
-    convImages(conv).then(imgs => { a._imgs = imgs; imgs.slice(0, 6).forEach((im, i) => { const w = el("label", { className: "pshot" }, el("img", { src: im.t || ("data:" + im.m + ";base64," + im.d), alt: im.n })); const c = el("input", { type: "checkbox", checked: a.sel ? a.sel.includes(i) : true, ariaLabel: "Joindre " + im.n }); c.onchange = () => { a.sel = [...shots.querySelectorAll("input")].map((x, k) => x.checked ? k : -1).filter(k => k >= 0); }; w.prepend(c); shots.append(w); }); });
-    const ok = el("button", { className: "btn primary small", type: "button", innerHTML: ic("send-mail", "sm") + "Envoyer au service informatique" });
-    ok.onclick = async () => {
-      if (a.titre.trim().length < 4 || a.message.trim().length < 20) return toast("Complétez l’objet et le message.");
-      ok.disabled = true; toast("Envoi…");
-      try {
-        const imgs = (a._imgs || []).filter((_, i) => !a.sel || a.sel.includes(i)).slice(0, 4).map(x => ({ m: x.m, d: x.d }));
-        await Hub.call("aide_envoyer", { titre: a.titre, message: a.message, nom: $("me-name").textContent, images: imgs, contexte: `${navigator.userAgent} · écran ${screen.width}×${screen.height} · ${new Date().toLocaleString("fr-FR")} · rôle ${user.role}` });
-        a.state = "ok"; persist(); drawThread(false); toast("Message envoyé au service informatique.");
-      } catch (e) { ok.disabled = false; toast(e.message); }
-    };
-    box.append(el("div", { className: "row" }, ok)); return box;
-  }
-  // --- dépôt en bibliothèque (administrateur) : Drive + GitHub, puis fiche en mémoire ---
-  async function libCall(action, data) {
-    if (!biblioApi) throw new Error("La bibliothèque n’est pas configurée côté serveur (BIBLIO_DOSSIER).");
-    // la bibliothèque est un module du serveur ScoutHub (même adresse, même session)
-    let res; try { res = await fetch(window.SCOUTHUB_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...data, action: "app", app: "bibliotheque", fn: action, token: Hub.token }) }); } catch { throw new Error("Serveur de la bibliothèque injoignable."); }
-    let out; try { out = await res.json(); } catch { throw new Error("Réponse invalide de la bibliothèque."); }
-    if (!out.ok) throw new Error(out.error || "Erreur de la bibliothèque."); return out;
-  }
-  const utf8b64 = s => { const b = new TextEncoder().encode(s); let t = ""; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(t); };
-  const pdfHtml = src => "<html><head><meta charset='utf-8'><style>body{font-family:Georgia,serif;margin:36px;color:#0a0c25;line-height:1.55}h3,h4,h5{color:#000761}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:5px 9px}code,pre{background:#f4f1e8}pre{padding:10px;white-space:pre-wrap}</style></head><body>" + md(src).replace(/<div class="pre-h">[\s\S]*?<\/div>/g, "") + "</body></html>";
-  async function findAttachment(conv, name) {
-    for (const m of conv.messages) if (m.role === "user" && m.atts) for (let j = 0; j < m.atts.length; j++) { const a = m.atts[j]; if (a.n === name || (name && a.n.toLowerCase().includes(name.toLowerCase())) || (name && name.toLowerCase().includes(a.n.toLowerCase()))) { const rec = await idb.get(fkey(conv.id, m.id, j)); if (rec) return { a, rec }; } }
-    return null;
-  }
-  let depotCtx = null;
-  function openDepot(ctx) {
-    depotCtx = ctx; $("dp-dossier").value = ctx.dossier || ""; $("dp-nom").value = ctx.nom || ""; $("dp-fiche").value = ctx.fiche || ""; $("dp-status").textContent = ""; $("dp-ok").disabled = false;
-    $("dp-fmt-row").hidden = !ctx.convertible; $("dp-fmt").value = ctx.convertible ? "pdf" : "orig"; $("dlg-depot").showModal();
-  }
-  $("dp-ok").onclick = async () => {
-    const c = depotCtx, st = $("dp-status"), dossier = $("dp-dossier").value.trim(), nomIn = $("dp-nom").value.trim(); if (!dossier || !nomIn) { st.textContent = "Indiquez la rubrique et le nom du fichier."; return; }
-    $("dp-ok").disabled = true; st.classList.remove("error"); st.textContent = "Préparation du fichier…";
-    try {
-      const pdf = c.convertible && $("dp-fmt").value === "pdf"; let payload = { chemin: dossier, nom: nomIn };
-      if (c.source === "piece") { const f = await findAttachment(c.conv, c.piece); if (!f) throw new Error("La pièce jointe n’est plus disponible : joignez-la de nouveau à la conversation."); payload.mime = f.rec.m || "application/octet-stream"; payload.base64 = f.rec.kind === "text" || f.a.k === "text" ? utf8b64(f.rec.text) : f.rec.d; if (/^text\//.test(payload.mime) === false && f.a.k === "text") payload.mime = "text/plain"; }
-      else if (pdf) payload.html = c.type === "html" ? c.contenu : pdfHtml(c.contenu);
-      else { payload.base64 = utf8b64(c.contenu); payload.mime = c.mime || "text/plain"; }
-      st.textContent = "Envoi vers Drive et GitHub… (les gros fichiers peuvent prendre une minute)";
-      const out = await libCall("deposer", payload);
-      let msg = "Enregistré dans la bibliothèque (" + (out.chemin ? out.chemin + "/" : "") + out.nom + ")" + (out.github ? ", copié dans GitHub" : ", GitHub non configuré") + ".";
-      const fiche = $("dp-fiche").value.trim();
-      if (fiche) { await Hub.call("memoire", { op: "ecrire", genre: "note", titre: c.titre || out.nom, mots: c.mots || "", contenu: "Document de la bibliothèque : « " + out.nom + " » (rubrique : " + (out.chemin || "racine") + " ; identifiant Drive : " + out.id + ").\n\n" + fiche }); msg += " Fiche ajoutée à la mémoire."; }
-      if (c.onDone) c.onDone(); $("dlg-depot").close(); toast(msg); drawThread(false);
-    } catch (e) { st.classList.add("error"); st.textContent = e.message; $("dp-ok").disabled = false; }
-  };
-  const ficheDe = d => [d.resume ? "## Résumé\n" + d.resume : "", d.points ? "## Points clés\n" + d.points : "", d.questions ? "## Questions auxquelles il répond\n" + d.questions : ""].filter(Boolean).join("\n\n");
-  function depotCard(d, m, conv) {
-    const box = el("div", { className: "proposal" }, el("b", { innerHTML: ic("library") + "Ajouter à la bibliothèque : " + esc(d.nom) }), el("p", { textContent: d.resume }));
-    box.append(el("div", { className: "fields" }, el("span", { className: "tag", textContent: "Rubrique proposée : " + (d.dossier || "(à choisir)") + " · " + (d.source === "genere" ? "document rédigé par ChatGDB" : "pièce jointe « " + (d.piece || d.nom) + " »") })));
-    if (d.state === "ok") box.append(el("div", { className: "row" }, el("span", { className: "muted", textContent: "Ajouté à la bibliothèque (Drive et GitHub)." })));
-    else if (d.state === "no") box.append(el("div", { className: "row" }, el("span", { className: "muted", textContent: "Ignoré." })));
-    else {
-      const ok = el("button", { className: "btn primary small", type: "button", innerHTML: ic("library", "sm") + "Relire et ajouter" }), no = el("button", { className: "btn small", type: "button", textContent: "Ignorer" });
-      ok.onclick = () => openDepot({ source: d.source === "genere" ? "genere" : "piece", conv, piece: d.piece || d.nom, dossier: d.dossier, nom: d.nom, contenu: d.contenu, titre: d.titre, mots: d.mots, fiche: ficheDe(d), convertible: d.source === "genere", type: "markdown", onDone: () => { d.state = "ok"; persist(); } });
-      no.onclick = () => { d.state = "no"; persist(); drawThread(false); };
-      box.append(el("div", { className: "row" }, no, ok));
-    }
-    return box;
-  }
-
   // ---------- volet des artefacts ----------
   function openArt(conv, id, ver) {
     const vers = versionsOf(conv, id); if (!vers.length) return;
@@ -684,7 +563,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   function mountLive(url, title) {
     openArtId = null; app.dataset.art = "open"; $("art").hidden = false;
     $("art-ico").innerHTML = '<use href="#i-layers"/>'; $("art-name").textContent = title || "Application"; $("art-kind").textContent = "Application de l’intranet · pilotée par ChatGDB";
-    $("art-ver").hidden = true; $("art-lib").hidden = true; $("tab-prev").parentElement.hidden = true;
+    $("art-ver").hidden = true; $("tab-prev").parentElement.hidden = true;
     $("art").classList.add("full");   // une application s'ouvre en pleine page (le bouton plein écran du volet la remet à côté de la conversation)
     const body = $("art-body"); body.textContent = ""; const f = GA.makeFrame(url, title);
     body.append(f); GA.setFrame(f); return f;
@@ -694,7 +573,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const vers = versionsOf(conv, openArtId), a = vers[openArtVer]; if (!a) return closeArt();
     const k = KINDS[a.type];
     $("art-ico").innerHTML = `<use href="#i-${k.ico}"/>`; $("art-name").textContent = a.title; $("art-kind").textContent = k.label;
-    $("art-lib").hidden = !(isAdmin && biblioApi && !conv.example);
     const sel = $("art-ver"); sel.hidden = vers.length < 2; sel.textContent = "";
     vers.forEach((v, i) => sel.append(el("option", { value: i, textContent: "Version " + (i + 1) + (v.edited ? " (modifiée)" : ""), selected: i === openArtVer })));
     $("tab-prev").setAttribute("aria-selected", String(tab === "prev")); $("tab-code").setAttribute("aria-selected", String(tab === "code")); $("art-edit").setAttribute("aria-pressed", String(tab === "edit"));
@@ -811,7 +689,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("art-full").onclick = () => $("art").classList.toggle("full");
   $("art-copy").onclick = () => { const a = versionsOf(current, openArtId)[openArtVer]; if (a) copy(a.content); };
   $("art-dl").onclick = () => { const a = versionsOf(current, openArtId)[openArtVer]; if (!a) return; const k = KINDS[a.type]; download(safeName(a.title) + "." + (a.type === "code" && /^[\w+-]{1,6}$/.test(a.lang) ? a.lang : k.ext), a.content, k.mime); };
-  $("art-lib").onclick = () => { const a = versionsOf(current, openArtId)[openArtVer]; if (!a) return; const k = KINDS[a.type]; openDepot({ source: "artefact", conv: current, dossier: "", nom: safeName(a.title) + (a.type === "markdown" || a.type === "html" ? ".pdf" : "." + k.ext), contenu: a.content, type: a.type, mime: k.mime, titre: a.title, convertible: a.type === "markdown" || a.type === "html", fiche: "Document rédigé avec ChatGDB : " + a.title + "." }); };
 
   // ---------- pièces jointes : images (réduites, conservées), PDF volumineux, fichiers texte ----------
   const MAX_ATT = 8, MAX_PDF = 20 * 1048576, MAX_TXT = 200000;
@@ -870,7 +747,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   // dictée vocale : moteur partagé (dictee.js). Claude (API) ne transcrit pas la parole : le micro est écouté en continu, chaque phrase est envoyée à Whisper
   // (relais Cloudflare de ScoutHub) et son texte s'écrit à la suite, sans rien valider. Repli : la dictée du navigateur, quand il en a une.
   const micBtn = $("mic"), dictBar = $("dict"), dictMsg = $("dict-msg"), dictNiv = $("dict-niv"), dictTemps = $("dict-temps");
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let dict = null, rec = null, relaisDict = null, dictDebut = 0;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let dict = null, rec = null, relaisDict = null;
   const micState = on => { micBtn.classList.toggle("rec", on); micBtn.title = on ? "Arrêter la dictée" : "Dicter"; micBtn.setAttribute("aria-label", on ? "Arrêter la dictée" : "Dicter votre message"); micBtn.setAttribute("aria-pressed", String(on)); dictBar.hidden = !on; if (!on) dictNiv.style.width = "0"; };
   async function relaisDictee(force) {
     if (relaisDict && !force && Date.now() < relaisDict.expire) return relaisDict;
@@ -917,7 +794,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       try { await relaisDictee(); }                       // le relais doit répondre avant d'ouvrir le micro
       catch (e) { if (SR) { toast("Dictée vocale du serveur indisponible (" + e.message + ") : dictée du navigateur."); return dicteeNavigateur(); } toast(e.message); return; }
       try {
-        dictDebut = Date.now(); micState(true); dictMsg.textContent = "Ouverture du micro…";
+        micState(true); dictMsg.textContent = "Ouverture du micro…";
         dict = await GDBDictee.demarrer({ transcrire, onTexte: afficherDicte, onEtat: etatDictee, maxSecondes: 600, mode: "hybride", onFin: () => { if (dict) { dict = null; micState(false); input.focus(); } },
           onErreur: m => { toast(m); if (/limite|suspendue/i.test(m) && SR && !rec) { dict = null; micState(false); dicteeNavigateur(); } } });
       } catch (e) { dict = null; micState(false); toast(e.message); }
@@ -930,15 +807,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   window.addEventListener("pagehide", () => { if (dict) dict.arreter(); });
 
 
-  // ---------- appel au serveur ----------
-  async function chatCall(payload, signal) {
-    const API = window.SCOUTHUB_API; if (!API) throw new Error("Le serveur de l’intranet n’est pas configuré.");
-    let res; try { res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "chat", token: Hub.token, ...payload }), signal }); }
-    catch (e) { if (e.name === "AbortError") throw e; throw new Error("Serveur injoignable."); }
-    let out; try { out = await res.json(); } catch { throw new Error("Réponse invalide du serveur."); }
-    if (!out.ok) { if (/Session expirée/.test(out.error)) Hub.toLogin(); throw new Error(out.error || "Erreur."); }
-    return out;
-  }
   // Historique envoyé : les vraies images de TOUS les messages précédents (version réduite pour les anciens), les PDF du dernier message qui en a, les fichiers texte.
   async function history() {
     const list = current.messages.slice(-24), out = []; let imgBudget = 8, pdfDone = false, lastUser = -1; list.forEach((m, i) => { if (m.role === "user") lastUser = i; });
@@ -959,36 +827,14 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     }
     return out.reverse();
   }
-  function startPoll() { liveSteps = baseSteps = []; rid = uid(); clearInterval(pollTimer); pollTimer = setInterval(async () => { try { const o = await Hub.call("progression", { rid }); if (o.steps && o.steps.length + baseSteps.length !== liveSteps.length) { liveSteps = baseSteps.concat(o.steps); updateLive(); } } catch { /* l'étape suivante réessaiera */ } }, 1800); }
-  // ---------- MODE RAPIDE (administrateur) : appel direct de Claude depuis le navigateur, réponse au fil de l'eau ----------
-  // La clé dédiée est demandée au serveur à chaque conversation et gardée seulement en mémoire (jamais enregistrée).
-  let liveText = "", rapideOk = false, liveTimer = 0;
+  // ---------- question à Claude : réponse au fil de l'eau, à travers le relais ----------
+  let liveText = "", liveTimer = 0;
   const liveSoon = () => { if (!liveTimer) liveTimer = setTimeout(() => { liveTimer = 0; updateLive(); }, 90); };
   // Panneau latéral des applications d'administration (panneau.js) : contexte choisi dans une liste fixe, jamais du texte libre de l'adresse
   const estAdmin = () => { try { return (Hub.cachedUser() || {}).role === "admin"; } catch { return false; } };
   const CONTEXTES = { accueil: "l'Accueil de l'intranet", outils: "la page Outils de l'intranet (grille des outils, modifiable en mode édition)", documentation: "la Documentation de l'intranet", inscriptions: "les Inscriptions de l'intranet (données sensibles : ne jamais recopier de données personnelles dans tes réponses)", partage: "le Partage aux assistants", administration: "l'Administration de l'intranet (accès de la fédération, données, historique)" };
   const CTX_ID = (() => { const p = new URLSearchParams(location.search); return p.get("panneau") === "1" && CONTEXTES[p.get("contexte")] ? p.get("contexte") : ""; })();
   const CONTEXTE_PANNEAU = CTX_ID ? "PANNEAU LATÉRAL — TU ES UN AGENT : l'administrateur te parle depuis le panneau latéral de " + CONTEXTES[CTX_ID] + ". Cette page est DÉJÀ ouverte à côté de toi : agis directement dessus avec l'outil « application » (sans « ouvrir ») : « lire » ou « chercher » pour repérer les boutons et champs, puis « cliquer », « saisir », « touche », « capture » pour vérifier ; enchaîne les actions seul, sans demander de confirmation entre deux étapes, et termine par un court compte rendu de ce que tu as fait. " + (CTX_ID === "laboratoire" ? "Pour les essais, utilise de préférence l'outil « laboratoire » (comparer des modèles avec ou sans fiches, chercher dans la base, lire à voix haute, lire les résultats et le budget de Neurons) : c'est plus fiable que de cliquer ; contrôle le budget de Neurons avant une grosse comparaison et ne force jamais sans que l'administrateur l'ait demandé. " : "") + "Pour utiliser une AUTRE application, ouvre-la avec « ouvrir » (elle s'affiche dans ce panneau) ; « ouvrir » avec app = « page » te ramène à la page à côté." : "";
-  const labo = () => null;   // le laboratoire a été supprimé (voir docs/laboratoire-modeles.md)
-  const OUTIL_LABO = { name: "laboratoire", description: "Pilote le Laboratoire (page à côté du panneau) sans cliquer : comparer des modèles (Claude et modèles gratuits Cloudflare) sur une question, avec ou sans les fiches de la base de connaissances ; chercher dans la base (mots-clés, sens, hybride) ; lire un texte à voix haute ; lire les résultats déjà obtenus et l'état du budget de Neurons du jour.", input_schema: { type: "object", properties: {
-    action: { type: "string", enum: ["comparer", "chercher", "voix", "indexer", "resultats", "etat", "modeles"] },
-    q: { type: "string", description: "Pour comparer ou chercher : la question." }, modeles: { type: "string", description: "Pour comparer : morceaux de noms séparés par des virgules (ex. « llama-3.3,qwen3,claude-haiku »), ou « claude », « rapides », « tous » (tous les gratuits : coûteux en Neurons)." },
-    systeme: { type: "string" }, fiches: { type: "boolean", description: "Pour comparer : donner les fiches de la base aux modèles (vrai par défaut)." }, max: { type: "integer" }, force: { type: "boolean", description: "N'utiliser que si l'administrateur l'a demandé." }, texte: { type: "string", description: "Pour voix : le texte à lire." } }, required: ["action"] } };
-  async function outilLabo(e) {
-    const L = labo(); if (!L) return "Le laboratoire n'est pas accessible depuis ce panneau.";
-    try {
-      let r;
-      if (e.action === "comparer") r = await L.comparer({ q: String(e.q || ""), modeles: e.modeles || "rapides", systeme: e.systeme || "", fiches: e.fiches !== false, max: e.max || 800, force: !!e.force });
-      else if (e.action === "chercher") r = await L.chercher(String(e.q || ""));
-      else if (e.action === "voix") r = await L.voix(String(e.texte || e.q || ""));
-      else if (e.action === "indexer") r = await L.indexer();
-      else if (e.action === "resultats") r = L.resultats();
-      else if (e.action === "etat") r = L.etat();
-      else if (e.action === "modeles") r = L.modeles();
-      else return "Action inconnue.";
-      return String(JSON.stringify(r === undefined ? L.resultats().essais.slice(-1) : r)).slice(0, 7000);
-    } catch (err) { return "Erreur : " + err.message; }
-  }
   // Fiches proposées par ChatGDB (administrateur seulement) : brouillon sur une branche séparée, validé ensuite dans le Laboratoire
   const OUTIL_FICHE = { name: "proposer_fiche", description: "Propose une NOUVELLE fiche de connaissances (brouillon relu et validé ensuite par l'administrateur dans le Laboratoire, onglet Fiches). À utiliser très rarement, seulement pour un savoir utile, durable et général, absent de la base (vérifie d'abord avec chercher_connaissances).", input_schema: { type: "object", properties: {
     id: { type: "string", description: "Identifiant en minuscules et tirets, préfixé par le thème (ex. froissartage-portique-sacs)." }, titre: { type: "string" }, theme: { type: "string", description: "Thème existant de la base (Froissartage, Matelotage, Feu, Cuisine, Topographie, Outils, Chants, Religion, Cryptographie, Applications, Artefacts) ou, à défaut, un nouveau mot." },
@@ -1066,14 +912,14 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       });
     });
   }
-  async function askRapide() {
+  async function ask() {
     GA.setConv(current.id, stockDocs); GA.remettre && GA.remettre();
     // modifications faites à la main dans l'application depuis la dernière réponse : on les garde avant de continuer
     if (GA.pret && GA.pret() && GA.sale && GA.sale()) await avecDelai(GA.sauverDoc().catch(() => null), 9000);
     const idMsg = uid();
     debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(() => { if (!liveText) updateLive(); }, 1000);
-    busy = true; abort = new AbortController(); liveText = ""; liveSteps = baseSteps = []; updateSend(); drawThread(); notice();
-    const journal = [], steps = [], sources = [], vus = {}, props = [], aides = [], depots = [], urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
+    busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; updateSend(); drawThread(); notice();
+    const journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
     try {
       const apps = GA.names(), conf = await Hub.call("rapide", { modele: prefs.modele, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
       // l'outil « application » est décrit par la page elle-même (actions réellement disponibles dans ce navigateur)
@@ -1081,7 +927,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const outils = conf.outils.map(o => o.name === "application" && GA.schema ? GA.schema(apps) : /^web_(search|fetch)_/.test(o.type || "") ? (({ max_uses, ...reste }) => reste)(o) : o);
       if (estAdmin() && conf.relais && conf.jeton) outils.push(OUTIL_FICHE);
       if (estAdmin() && window.GDBApps && GA.hasFrame && GA.hasFrame() && GA.injecter) outils.push(OUTIL_EXEC);
-      if (labo()) outils.push(OUTIL_LABO);
       if (window.GDBCalcul) outils.push(window.GDBCalcul.OUTIL);
       const hist = await history(), messages = hist.map(m => ({ role: m.role, content: contenuAnthropic(m) }));
       hist.forEach(m => { if (m.role === "user") (String(m.text || "").match(/https:\/\/[^\s)>"']+/g) || []).forEach(u => { urlsVues[u] = 1; }); });
@@ -1167,10 +1012,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             pas({ k: "outil", t: "Demande d'exécution : " + String(e.raison || "").slice(0, 70) });
             journal.push("executer_dans_application " + String(e.raison || "").slice(0, 60).replace(/\s+/g, " "));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await demanderExecution(e) });
-          } else if (b.name === "laboratoire") {
-            pas({ k: "outil", t: "Laboratoire : " + (e.action || "") + (e.q ? " « " + String(e.q).slice(0, 60) + " »" : "") });
-            journal.push("laboratoire " + JSON.stringify(e).slice(0, 100));
-            resultats.push({ type: "tool_result", tool_use_id: b.id, content: await outilLabo(e) });
           } else if (b.name === "proposer_fiche") {
             pas({ k: "outil", t: "Brouillon de fiche : " + String(e.titre || e.id || "").slice(0, 80) });
             journal.push("proposer_fiche " + String(e.id || "").slice(0, 60));
@@ -1184,10 +1025,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             journal.push(b.name + " " + JSON.stringify(e).slice(0, 100));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await outilBase(b.name, e) });
           } else {
-            // outils qui ont besoin du serveur ScoutHub : mémoire, bibliothèque, dépôts GitHub, image distante, propositions
-            pas({ k: "outil", t: ETIQ_OUTILS[b.name] ? ETIQ_OUTILS[b.name](e) : "Outil : " + b.name });
+            // outils exécutés par le serveur (image distante)
+            pas({ k: "outil", t: b.name === "voir_image" ? "Observation d’une image" : "Outil : " + b.name });
             let out; try { out = await Hub.call("outil", { nom: b.name, input: e, urls: Object.keys(urlsVues) }); } catch (err) { out = { resultat: "Erreur : " + err.message }; }
-            props.push(...(out.propositions || [])); aides.push(...(out.aides || [])); depots.push(...(out.depots || []));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: out.resultat == null ? "(aucun résultat)" : out.resultat });
           }
         }
@@ -1201,7 +1041,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       }
       if (!texte.trim()) texte = "*ChatGDB n’a pas rédigé de réponse. Réessayez ou reformulez la demande.*";
       const fichiers = await fichiersDuMessage(idMsg);
-      current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: texte.trim(), sources, searches: [], steps, degrade: "", proposals: props.map(p => ({ ...p, state: "" })), aides: aides.map(a => ({ ...a, state: "" })), depots: depots.map(d => ({ ...d, state: "" })), time: Date.now() });
+      current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: texte.trim(), sources, searches: [], steps, degrade: "", time: Date.now() });
       current.updated = Date.now();
       Hub.call("credits").then(o => { if (o.credits) credits(o.credits); }).catch(() => {});
     } catch (e) {
@@ -1209,8 +1049,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const abandon = e.name === "AbortError";
       if (!abandon) notice(e.message, true);
       const fichiers = await fichiersDuMessage(idMsg).catch(() => []);
-      if (liveText.trim() || fichiers.length) current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (liveText.trim() ? liveText.trim() + "\n\n" : "") + "*(" + (abandon ? "arrêté" : "réponse interrompue : " + String(e.message || "erreur").slice(0, 160)) + ")*", sources, searches: [], steps, proposals: [], aides: [], depots: [], time: Date.now() });
-      else if (!abandon) current.messages.push({ id: uid(), role: "assistant", text: "*ChatGDB n’a pas pu répondre : " + String(e.message || "erreur").slice(0, 200) + "*", sources: [], searches: [], steps, proposals: [], aides: [], depots: [], time: Date.now() });
+      if (liveText.trim() || fichiers.length) current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (liveText.trim() ? liveText.trim() + "\n\n" : "") + "*(" + (abandon ? "arrêté" : "réponse interrompue : " + String(e.message || "erreur").slice(0, 160)) + ")*", sources, searches: [], steps, time: Date.now() });
+      else if (!abandon) current.messages.push({ id: uid(), role: "assistant", text: "*ChatGDB n’a pas pu répondre : " + String(e.message || "erreur").slice(0, 200) + "*", sources: [], searches: [], steps, time: Date.now() });
     } finally {
       clearTimeout(liveTimer); liveTimer = 0; liveText = ""; clearInterval(chrono); debutReponse = 0; busy = false; abort = null; liveSteps = []; persist(); drawList(); drawThread(); updateSend();
       const last = current.messages[current.messages.length - 1];
@@ -1241,51 +1081,6 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   // Une IA qui termine en posant une question ou en annonçant une suite qu'elle n'exécute pas : on la relance (elle a déjà travaillé dans une application)
   const demandeOuPromesse = t => { const fin = String(t || "").trim().slice(-700).toLowerCase(); return /\?\s*$/.test(fin) || /(veux-tu|voulez-vous|souhaites-tu|souhaitez-vous|dis-moi|dites-moi|préfères-tu|préférez-vous|faut-il|dois-je|puis-je|je peux (continuer|poursuivre|lancer|enchaîner|reprendre|tenter)|si tu (me le )?confirmes|si vous (me le )?confirmez|si tu veux|si vous voulez|je (te |vous )?propose|laquelle|lequel|je vais (maintenant |ensuite |donc )?(continuer|poursuivre|enchaîner|lancer|commencer|créer|construire|faire|reprendre|tenter|essayer|ouvrir|cliquer)|je m[’']arrête|je m[’']apprête|prochaine étape|ensuite je)/.test(fin); };
   const RELANCE = "Continue. Tu as toute l’autorisation : ne me demande rien, ne propose pas d’options, prends toi-même les décisions et enchaîne maintenant tous les gestes restants (plusieurs actions d’affilée) jusqu’à ce que la tâche demandée soit entièrement terminée ; corrige seul les erreurs ; ne conclus qu’avec un bilan de ce qui est réellement fait.";
-  // Étiquettes des étapes pour les outils exécutés par le serveur
-  const ETIQ_OUTILS = {
-    chercher_memoire: e => "Mémoire : " + (e.requete || ""), lire_memoire: e => "Lecture d’une note de mémoire",
-    chercher_bibliotheque: e => "Bibliothèque : " + (e.requete || ""), lire_document: () => "Lecture d’un document de la bibliothèque",
-    lister_depot: e => "Exploration du dépôt " + (e.depot || "") + " : /" + (e.chemin || ""), lire_depot: e => "Lecture de " + (e.depot || "") + "/" + (e.chemin || ""),
-    voir_image: () => "Observation d’une image", proposer_memoire: e => "Proposition pour la mémoire : " + (e.titre || ""),
-    proposer_depot_bibliotheque: e => "Préparation d’un dépôt en bibliothèque : " + (e.nom || ""), preparer_demande_aide: () => "Rédaction du message au service informatique"
-  };
-
-  async function ask() {
-    if (rapideOk) return askRapide();
-    debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(updateLive, 1000);
-    busy = true; abort = new AbortController(); startPoll(); updateSend(); drawThread(); notice();
-    try {
-      const msgs = await history(), apps = GA.names(), reprise = [], acc = { proposals: [], aides: [], depots: [], steps: [], sources: [], searches: [] }; let out;
-      for (;;) {
-        out = await chatCall({ rid, style: prefs.style, custom: prefs.custom, web: webOn, modele: prefs.modele, effort: prefs.effort, profondeur: prefs.profondeur, messages: msgs, ...(apps.length ? { apps } : {}), ...(reprise.length ? { reprise } : {}) }, abort.signal);
-        if (out.credits) credits(out.credits);
-        if (!out.attente) break;
-        // l'IA veut manipuler une application : on l'exécute ici, dans le cadre visible, puis on lui rend le résultat
-        ["proposals", "aides", "depots", "steps", "sources", "searches"].forEach(k => acc[k].push(...(out[k] || [])));
-        baseSteps = acc.steps.slice(); liveSteps = baseSteps; updateLive();
-        const results = (out.attente.resultats || []).slice();
-        for (const c of out.attente.appels || []) {
-          if (abort.signal.aborted) throw new DOMException("Interrompu", "AbortError");
-          const i = c.input || {}, st = { k: "outil", t: "Application " + (i.app || "") + " : " + (i.action || "") + (i.cible != null ? " n°" + i.cible : "") + (i.texte ? " « " + String(i.texte).slice(0, 40) + " »" : "") };
-          acc.steps.push(st); baseSteps = acc.steps.slice(); liveSteps = baseSteps; updateLive();
-          const r = await GA.exec(i, { mount: mountLive, unmount: closeArt });
-          results.push({ tool_use_id: c.id, texte: r.texte, image: r.image });
-        }
-        reprise.push({ assistant: out.attente.assistant, resultats: results });
-        reprise.forEach((t, k) => { if (k < reprise.length - 2) t.resultats.forEach(x => { if (x.image) { delete x.image; x.texte += "\n(capture plus ancienne retirée)"; } }); });
-        rid = uid();
-      }
-      out = { ...out, steps: acc.steps.concat(out.steps || []), proposals: acc.proposals.concat(out.proposals || []), aides: acc.aides.concat(out.aides || []), depots: acc.depots.concat(out.depots || []), sources: (out.sources || []).length ? out.sources : acc.sources, searches: acc.searches.concat(out.searches || []) };
-      current.messages.push({ id: uid(), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: String(out.text || ""), sources: out.sources || [], searches: out.searches || [], steps: out.steps || [], degrade: out.degrade ? out.degrade.raison : "", proposals: (out.proposals || []).map(p => ({ ...p, state: "" })), aides: (out.aides || []).map(a => ({ ...a, state: "" })), depots: (out.depots || []).map(d => ({ ...d, state: "" })), time: Date.now() });
-      if (out.credits) credits(out.credits);
-      current.updated = Date.now();
-    } catch (e) { if (e.name !== "AbortError") notice(e.message, true); }
-    finally {
-      clearInterval(pollTimer); clearInterval(chrono); debutReponse = 0; busy = false; abort = null; liveSteps = []; persist(); drawList(); drawThread(); updateSend();
-      const last = current.messages[current.messages.length - 1];
-      if (last && last.role !== "user") { const a = parse(last.text).filter(s => s.t === "art").pop(); if (a) openArt(current, a.id, versionsOf(current, a.id).length - 1); }
-    }
-  }
   function regenerate() { if (busy || !live) return; if (current.messages.at(-1).role !== "user") current.messages.pop(); ask(); }
   function editMsg(i, body) {
     const m = current.messages[i], bub = body.querySelector(".bubble"), acts = body.querySelector(".actions"); if (acts) acts.hidden = true;
@@ -1317,20 +1112,17 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- état du serveur : ouvert pour ce compte ? crédits, dictée, bibliothèque ----------
   Hub.call("credits").then(o => {
-    if (o.chat) live = true; voiceServer = !!o.voix; if (o.credits) credits(o.credits); biblioApi = o.biblio || "";
-    if (o.admin) { isAdmin = true; $("set-nav-mem").hidden = false; $("set-nav-labo").hidden = !!CTX_ID; if (GA.setAdmin) GA.setAdmin(true); }
-    rapideOk = !!o.rapide;      // réponses au fil de l'eau par le relais Cloudflare, pour tout le monde
-    if (!o.chat) closedMsg = o.raison === "cle" ? "ChatGDB attend la clé Claude du serveur (propriété ANTHROPIC_IA des propriétés du script ScoutHub)."
-      : "ChatGDB est réservé aux administrateurs pour le moment. Vous êtes connecté en tant que « " + (Hub.ROLE_LABELS[o.role] || o.role) + " » (" + (o.email || user.email) + ").";
-  }).catch(e => { closedMsg = /Action inconnue/.test(e.message) ? "Le serveur ScoutHub n’est pas à jour : collez le dernier Code.gs dans Apps Script et redéployez en « Nouvelle version »." : "Impossible de joindre le serveur ScoutHub : " + e.message; })
+    if (o.chat) live = true; if (o.credits) credits(o.credits);
+    if (o.admin) { isAdmin = true; if (GA.setAdmin) GA.setAdmin(true); }
+    if (!o.chat) closedMsg = "ChatGDB n’est pas ouvert à votre compte.";
+  }).catch(e => { closedMsg = e.message; })
     .finally(() => { $("soon").hidden = live; if (!live && !current?.example) notice(closedMsg || "ChatGDB n’est pas encore activé."); updateSend(); if (current) renderArtSafe(); });
   function renderArtSafe() { if (openArtId) renderArt(); }
 
-  // ?q=… : question préremplie (par exemple depuis la Bibliothèque) ; ?aide=1 : demande d'aide guidée
-  const qs = new URLSearchParams(location.search), preset = qs.get("q"), aide = qs.get("aide");
+  // ?q=… : question préremplie
+  const qs = new URLSearchParams(location.search), preset = qs.get("q");
   if (preset) input.value = preset.slice(0, 2000);
-  else if (aide) input.value = "J’ai un problème avec une application et j’aimerais écrire au service informatique. Aide-moi à préparer le message.";
-  if (preset || aide) { try { history.replaceState(null, "", location.pathname); } catch {} }
+  if (preset) { try { history.replaceState(null, "", location.pathname); } catch {} }
   credits(); refreshModelUi(); show(null); autosize();
   // Volet latéral d'une page d'administration (panneau.js) : la page hôte attend ce signal pour savoir que ChatGDB s'est bien chargé.
   if (qs.get("panneau") === "1" && window.parent !== window) { try { window.parent.postMessage({ type: "chatgdb-panneau:pret" }, location.origin); } catch { /* ignoré */ } }
