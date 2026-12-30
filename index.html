@@ -19,8 +19,8 @@
       if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/intranet/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
     })();
   </script>
-  <link rel="stylesheet" href="chatgdb.css?v=202612302000">
-  <link rel="stylesheet" href="attente.css?v=202612302000">
+  <link rel="stylesheet" href="chatgdb.css?v=202612302100">
+  <link rel="stylesheet" href="attente.css?v=202612302100">
   <link rel="stylesheet" href="charte.css?v=202612231800">
   <link rel="stylesheet" href="portail.css?v=202612010900">
 </head>
@@ -149,7 +149,7 @@
             </div>
           </div>
         </form>
-        <p class="disclaimer">ChatGDB peut se tromper : vérifiez les informations importantes auprès de votre responsable.</p>
+        <p class="disclaimer"><span id="nom-version">ChatGDB</span> peut se tromper : vérifiez les informations importantes auprès de votre responsable.</p>
       </footer>
     </section>
 
@@ -289,8 +289,9 @@
 <script src="coloration.js?v=202611231800"></script>
 <script src="calcul.js?v=202612231900"></script>
 <script src="appframe.js?v=202612232100"></script>
-<script src="extraction.js?v=202612302000"></script>
+<script src="extraction.js?v=202612302100"></script>
+  <script src="verification.js?v=202612302100"></script>
 <script src="charte.js?v=202612231800"></script>
-<script src="chatgdb.js?v=202612302000"></script>
+<script src="chatgdb.js?v=202612302100"></script>
 </body>
 </html>

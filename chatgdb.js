@@ -1028,6 +1028,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             pas({ k: "web", t: "ChatGDB poursuit la tâche de lui-même…" }); relance.enCours = true;
             messages.push({ role: "user", content: [{ type: "text", text: RELANCE }] }); continue;
           }
+          if (msg.stop_reason === "end_turn") texte = liveText = await verifierVisuel(texte, corps, messages, idMsg, appeler, pas);
           break;
         }
         relance = { enCours: false, vaines: 0 };
@@ -1097,6 +1098,33 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       if (last && last.role !== "user") { const a = parse(last.text).filter(s => s.t === "art").pop(); if (a) openArt(current, a.id, versionsOf(current, a.id).length - 1); }
     }
   }
+  // Réalisation visuelle (page web, dessin) : la personne la voit tout de suite, puis ChatGDB la regarde à son tour et corrige avant de rendre la main (verification.js).
+  // Deux contrôles au plus ; une panne du contrôle ne retire jamais ce qui a été fourni.
+  async function verifierVisuel(texte, corps, messages, idMsg, appeler, pas) {
+    if (!window.GDBVue) return texte;
+    const suivi = messages.slice();
+    for (let n = 0; n < 2; n++) {
+      const a = parse(texte).filter(s => s.t === "art" && (s.type === "html" || s.type === "svg")).pop(); if (!a) return texte;
+      const vif = Object.assign({}, current, { messages: current.messages.concat({ id: idMsg, role: "assistant", text: texte }) });
+      try {
+        openArtId = a.id; openArtVer = versionsOf(vif, a.id).length - 1; tab = "prev"; app.dataset.art = "open"; $("art").hidden = false; renderArt(vif);
+        pas({ k: "outil", t: n ? "ChatGDB regarde la version corrigée…" : "Résultat affiché ; ChatGDB le regarde et le compare à la demande…" });
+        const vu = await avecDelai(GDBVue.voir(a.type, await vraiesImages(vif, a.content)), 15000); if (!vu || (!vu.image && !vu.notes.length)) return texte;
+        suivi.push({ role: "user", content: [...(vu.image ? [{ type: "image", source: { type: "base64", media_type: vu.image.m, data: vu.image.d } }] : []), { type: "text", text: GDBVue.CONSIGNE + (vu.notes.length ? "\nConstaté par la page : " + vu.notes.join(" ; ") + "." : "") }] });
+        corps.messages = suivi; corps.tool_choice = { type: "none" };
+        const res = await appeler(); if (!res.ok) return texte;
+        const rep = await fluxClaude(res, () => {}); if (rep.stop_reason !== "end_turn") return texte;
+        suivi.push({ role: "assistant", content: rep.content });
+        const dit = rep.content.filter(b => b.type === "text").map(b => b.text).join(""), neuf = parse(dit).filter(s => s.t === "art" && s.type === a.type && s.content.trim()).pop();
+        if (!neuf) { const note = /À SAVOIR\s*:\s*([\s\S]{5,400})/i.exec(dit); return note ? texte.trimEnd() + "\n\n" + note[1].trim() : texte; }
+        // la correction remplace ce qui vient d'être montré, à la même place
+        const blocs = [...texte.matchAll(/<artifact\b[^>]*>[\s\S]*?(?:<\/artifact>|$)/g)].filter(m => (/\bid="([^"]*)"/.exec(m[0]) || [])[1] === a.id), b = blocs.pop(); if (!b) return texte;
+        const tete = /^<artifact\b[^>]*>/.exec(b[0])[0]; texte = texte.slice(0, b.index) + tete + neuf.content + "</artifact>" + texte.slice(b.index + b[0].length);
+        pas({ k: "outil", t: "Un écart avec la demande : corrigé." });
+      } catch (e) { if (e.name === "AbortError") throw e; return texte; }
+    }
+    return texte;
+  }
   // Le document de travail d'une application (Excel…) est enregistré dans la conversation : stockage fourni à l'application
   const stockDocs = { lire: k => idb.get(k), ecrire: rec => idb.put(rec) };
   // Fichiers déjà enregistrés dans cette conversation (le plus récent par application), rappelés à l'IA
@@ -1152,7 +1180,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- état du serveur : ouvert pour ce compte ? crédits, dictée, bibliothèque ----------
   Hub.call("credits").then(o => {
-    if (o.chat) live = true; if (o.credits) credits(o.credits); majModeles(o.modeles);
+    if (o.chat) live = true; if (o.credits) credits(o.credits); majModeles(o.modeles); if (o.version && $("nom-version")) $("nom-version").textContent = "ChatGDB " + o.version;
     if (o.admin) { isAdmin = true; if (GA.setAdmin) GA.setAdmin(true); }
     if (!o.chat) closedMsg = "ChatGDB n’est pas ouvert à votre compte.";
   }).catch(e => { closedMsg = e.message; })

@@ -1,0 +1,18 @@
+# Noyau commun de ChatGDB
+Un seul ChatGDB pour toute la fédération : ce qui est vrai partout est écrit **une seule fois**, dans `noyau.json`, à la racine de ce dépôt.
+
+- `commun` : identité, source, style, prudence, sincérité, données, vérification des résultats visuels. Chaque texte est ajouté tel quel au début des consignes données à Claude.
+- `lieux` : une phrase par endroit où ChatGDB apparaît (intranet, boutique, aide).
+- `version` : la version **visible** (« ChatGDB 1 »). On ne la change que pour une vraie nouvelle génération, au rythme de Claude ou de ChatGPT, donc rarement.
+- `sous_version` : suivi interne, jamais affiché.
+
+## Qui le lit
+| Endroit | Fichier | Ce qui reste propre à l'endroit |
+|---|---|---|
+| Intranet et volet des applications | `cloudflare/src/chatgdb-config.js` (dépôt intranet), par la liaison `CHATGDB`, gardé 10 min | outils, documents, applications (`chatgdb-prompt.js`) |
+
+La base de connaissances est elle aussi unique : `connaissances/`.
+
+## À ne pas défaire
+- Ne pas recopier un texte du noyau ailleurs : corriger `noyau.json`.
+- Résultat visuel : `verification.js` montre d'abord le résultat à la personne, puis en fait une image et la donne à ChatGDB, qui la compare à la demande et corrige (deux contrôles au plus). La page contrôlée tourne dans un cadre isolé, sans réseau.
