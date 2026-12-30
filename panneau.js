@@ -30,7 +30,7 @@
   style.textContent = `
   .pc-bouton{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;background:#000761;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:11px 16px 11px 12px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.28);transition:transform .1s,box-shadow .15s}
   .pc-bouton:hover{box-shadow:0 6px 20px rgba(0,0,0,.34)}.pc-bouton:active{transform:translateY(1px)}
-  .pc-bouton img{width:22px;height:22px;border-radius:6px;background:#fff;object-fit:contain}
+  .pc-bouton img{width:22px;height:22px;object-fit:contain}
   .pc-bouton:focus-visible,.pc-volet button:focus-visible,.pc-volet a:focus-visible{outline:3px solid #c6a24e;outline-offset:2px}
   .pc-volet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:2147483001;display:flex;flex-direction:column;background:#fff;border-left:1px solid #c9cfe0;box-shadow:-6px 0 24px rgba(0,0,0,.18);transform:translateX(102%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
   .pc-volet.ouvert{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
@@ -54,7 +54,7 @@
   const bouton = document.createElement("button");
   bouton.type = "button"; bouton.className = "pc-bouton"; bouton.setAttribute("aria-haspopup", "dialog"); bouton.setAttribute("aria-expanded", "false");
   bouton.setAttribute("aria-label", "Ouvrir l’assistant ChatGDB");
-  const icone = document.createElement("img"); icone.src = new URL("assets/ChatGDB-petit.png", base).href; icone.alt = "";
+  const icone = document.createElement("img"); icone.src = new URL("assets/ChatGDB-petit-sombre.png", base).href; icone.alt = "";
   bouton.append(icone, document.createTextNode("ChatGDB"));
 
   const volet = document.createElement("aside");

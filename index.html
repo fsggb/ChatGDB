@@ -6,7 +6,8 @@
   <meta name="description" content="ChatGDB : l’assistant IA de la fédération FSGGB.">
   <meta name="theme-color" content="#000761">
   <title>ChatGDB</title>
-  <link rel="icon" type="image/png" href="assets/ChatGDB-petit.png">
+  <link rel="icon" type="image/png" href="assets/ChatGDB-petit.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="assets/ChatGDB-petit-sombre.png" media="(prefers-color-scheme: dark)">
   <script>
     // Deux façons d'afficher la page : « portail » (page entière : en-tête, menu latéral et onglets de ScoutHub, posés par portail.js)
     // ou « cadre » (volet latéral des pages d'administration, réglages dans Mon compte : aucune décoration du portail).
@@ -19,8 +20,8 @@
       if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/intranet/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
     })();
   </script>
-  <link rel="stylesheet" href="chatgdb.css?v=202612302100">
-  <link rel="stylesheet" href="attente.css?v=202612302300">
+  <link rel="stylesheet" href="chatgdb.css?v=202612302330">
+  <link rel="stylesheet" href="attente.css?v=202612302330">
   <link rel="stylesheet" href="charte.css?v=202612231800">
   <link rel="stylesheet" href="portail.css?v=202612010900">
 </head>

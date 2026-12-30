@@ -18,3 +18,4 @@ La base de connaissances est elle aussi unique : `connaissances/`.
 - Résultat visuel : `verification.js` montre d'abord le résultat à la personne, puis en fait une image et la donne à ChatGDB, qui la compare à la demande et corrige (deux contrôles au plus). La page contrôlée tourne dans un cadre isolé, sans réseau.
 - Versions : `release.yml` publie une version GitHub seulement quand `version` change dans `noyau.json` (section du même numéro dans `CHANGELOG.md`). Une retouche ne change que `sous_version`.
 - Logo (choix du responsable, 30/12/2026) : `assets/ChatGDB.svg|png` à partir de 60 px ; `assets/ChatGDB-petit.svg|png` (mêmes formes, traits dorés renforcés) en dessous. Croix et fleur gardent le dessin d'origine.
+- Fond sombre : `ChatGDB-sombre` et `ChatGDB-petit-sombre` (croix blanche, même fleur). Règle : la croix marine jamais sur un fond marine ou noir.
