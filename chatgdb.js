@@ -45,6 +45,8 @@
     // faire sortir des données de la conversation par l'adresse de l'image. Dans les autres cas : simple lien, ouvert seulement si la personne clique.
     const imgOk = u => { try { const x = new URL(u.replace(/&amp;/g, "&")); return !x.search && !x.hash && /\.(png|jpe?g|gif|webp)$/i.test(x.pathname) && curSources.some(s => host(s.url) === host(u)); } catch { return false; } };
     h = h.replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g, (m, alt, u) => imgOk(u) ? `<img class="mdimg" src="${u}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">` : `<a href="${u}" target="_blank" rel="noopener noreferrer">${alt || "image"}</a>`);
+    // Image extraite d'un document de l'intranet (extraction.js) : posée vide, puis remplie par poserImages
+    h = h.replace(/!\[([^\]]*)\]\((doc:[a-z0-9_-]+)\)/g, '<img class="mdimg docimg" data-doc="$2" alt="$1">');
     h = h.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
     h = h.replace(/<a href="(https:\/\/fsggb\.github\.io\/[^"]*)" target="_blank" rel="noopener noreferrer">/g, '<a class="applink" href="$1" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-external"/></svg>');
     if (curSources.length) h = h.replace(/\[(\d{1,2})\](?!\()/g, (m, n) => +n >= 1 && +n <= curSources.length ? `<a class="cite" data-n="${n}" href="#" title="${esc(curSources[n - 1].title)}">${n}</a>` : m);
@@ -192,6 +194,16 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     };
   })();
   const fkey = (conv, msg, j) => conv + "|" + msg + "|" + j;
+
+  // ---------- images extraites des documents (extraction.js) ----------
+  const X = window.GDBExtraction || null;
+  const garde = conv => ({ id: conv.id, refs: conv.documents ||= {}, joint: async ref => { const [msg, j] = ref.split("/"), rec = await idb.get(fkey(conv.id, msg, j)), a = ((conv.messages.find(m => m.id === msg) || {}).atts || [])[j]; return rec && a ? { nom: a.n, ...(a.k === "image" ? { image: rec.o || "data:" + rec.m + ";base64," + rec.d } : { base64: rec.d }) } : null; }, put: (r, u) => idb.put({ k: conv.id + "|doc|" + r, u }), get: async r => ((await idb.get(conv.id + "|doc|" + r)) || {}).u });
+  const vraiesImages = async (conv, texte) => X && conv && X.contient(texte) ? X.remplacer(texte, garde(conv)) : texte;
+  function poserImages(racine, conv = current) {
+    if (!X || !conv) return;
+    racine.querySelectorAll("img[data-doc]:not([src])").forEach(async i => { const u = await X.image(i.dataset.doc, garde(conv)); if (u) i.src = u; else i.replaceWith(el("em", { className: "muted", textContent: "[image du document indisponible" + (i.alt ? " : " + i.alt : "") + "]" })); });
+  }
+  new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) poserImages(n.matches("img[data-doc]") ? n.parentNode : n); }))).observe(app, { childList: true, subtree: true });
 
   // ---------- thème, panneau ----------
   const setTheme = t => { app.dataset.theme = t; prefs.theme = t; store.set("scouthub.chatgdb.theme", t); $("theme").innerHTML = ic(t === "dark" ? "sun" : "moon"); $("theme").title = t === "dark" ? "Passer au thème clair" : "Passer au thème sombre"; $("m-theme").querySelector("svg").innerHTML = '<use href="#i-' + (t === "dark" ? "sun" : "moon") + '"/>'; $("m-theme-txt").textContent = t === "dark" ? "Thème clair" : "Thème sombre"; };
@@ -533,13 +545,15 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   let debutReponse = 0, chrono = 0;
   function liveNode() {
-    const n = el("div", { className: "msg bot", id: "live-msg" }, el("span", { className: "who" }, el("img", { src: LOGO.uri, alt: "" })));
+    const n = el("div", { className: "msg bot", id: "live-msg" }, attente());
     const body = el("div", { className: "body" }), sb = stepsBlock(liveSteps, true); if (sb) body.append(sb);
     if (liveText) { const bb = botBody({ text: liveText, sources: [], searches: [], steps: [] }, current); bb.querySelectorAll(".actions").forEach(x => x.remove()); body.append(bb, el("span", { className: "meta", textContent: "En cours… " + Math.floor((Date.now() - debutReponse) / 1000) + " s" })); n.append(body); return n; }
-    body.append(el("span", { className: "typing" }, el("i"), el("i"), el("i"), document.createTextNode((webOn ? "ChatGDB réfléchit ou cherche…" : "ChatGDB réfléchit…") + (debutReponse ? " " + Math.floor((Date.now() - debutReponse) / 1000) + " s" : ""))));
+    body.append(el("span", { className: "typing" }, document.createTextNode((webOn ? "ChatGDB réfléchit ou cherche…" : "ChatGDB réfléchit…") + (debutReponse ? " " + Math.floor((Date.now() - debutReponse) / 1000) + " s" : ""))));
     n.append(body); return n;
   }
-  function updateLive() { const old = $("live-msg"); if (old) { const n = liveNode(); old.replaceWith(n); $("thread").scrollTop = $("thread").scrollHeight; } }
+  // L'attente de ChatGDB, la même partout (attente.css) : une seule forme dorée respire derrière la croix. Seul le texte est refait : toucher à la croix ferait repartir le mouvement de zéro.
+  const attente = () => el("span", { className: "gdb-attente" }, el("img", { src: "assets/ChatGDB-croix.png", alt: "" }));
+  function updateLive() { const old = $("live-msg"); if (old) { old.querySelector(".body").replaceWith(liveNode().querySelector(".body")); $("thread").scrollTop = $("thread").scrollHeight; } }
   // clics dans le fil : copie de code, citations, images
   $("thread").addEventListener("click", e => {
     const t = e.target;
@@ -583,7 +597,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const sel = $("art-ver"); sel.hidden = vers.length < 2; sel.textContent = "";
     vers.forEach((v, i) => sel.append(el("option", { value: i, textContent: "Version " + (i + 1) + (v.edited ? " (modifiée)" : ""), selected: i === openArtVer })));
     $("tab-prev").setAttribute("aria-selected", String(tab === "prev")); $("tab-code").setAttribute("aria-selected", String(tab === "code")); $("art-edit").setAttribute("aria-pressed", String(tab === "edit"));
-    $("art-edit").hidden = a.type === "app" || !!conv.example;
+    $("art-edit").hidden = a.type === "app" || !!conv.example; $("art-print").hidden = !["html", "markdown", "svg"].includes(a.type);
     $("art-run").hidden = !(isAdmin && a.type === "code" && GA.hasFrame && GA.hasFrame());
     $("tab-prev").parentElement.hidden = false;
     const body = $("art-body"); body.textContent = "";
@@ -597,8 +611,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     }
     else if (a.type === "html") {
       const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; form-action \'none\'; base-uri \'none\'; frame-src \'none\'; connect-src \'none\'">';
-      body.append(el("iframe", { title: a.title, sandbox: "allow-scripts", srcdoc: csp + a.content, referrerPolicy: "no-referrer" }));
-    } else if (a.type === "svg") body.append(el("div", { className: "svgwrap" }, el("img", { alt: a.title, src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(a.content) })));
+      const f = el("iframe", { title: a.title, sandbox: "allow-scripts", referrerPolicy: "no-referrer" }); body.append(f);
+      vraiesImages(conv, a.content).then(t => { f.srcdoc = csp + t; });
+    } else if (a.type === "svg") { const i = el("img", { alt: a.title }); body.append(el("div", { className: "svgwrap" }, i)); vraiesImages(conv, a.content).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); }
     else if (a.type === "csv") {
       const rows = a.content.split(/\r?\n/).filter(Boolean).map(line => { const out = []; let cur = "", q = false; for (let i = 0; i < line.length; i++) { const ch = line[i]; if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === "," || ch === ";") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; });
       body.append(el("div", { className: "md", innerHTML: "<table><thead><tr>" + (rows[0] || []).map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>" + rows.slice(1).map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>" }));
@@ -608,8 +623,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const CSP_ART = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; font-src data:; form-action \'none\'; base-uri \'none\'">';
   function apercuArt(type, content) {
     if (type === "markdown") { curSources = []; return el("div", { className: "md", innerHTML: md(content) }); }
-    if (type === "html") return el("iframe", { title: "Aperçu", sandbox: "allow-scripts", srcdoc: CSP_ART.replace("default-src 'none';", "default-src 'none'; script-src 'unsafe-inline';") + content, referrerPolicy: "no-referrer" });
-    if (type === "svg") return el("div", { className: "svgwrap" }, el("img", { alt: "", src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(content) }));
+    if (type === "html") { const f = el("iframe", { title: "Aperçu", sandbox: "allow-scripts", referrerPolicy: "no-referrer" }); vraiesImages(current, content).then(t => { f.srcdoc = CSP_ART.replace("default-src 'none';", "default-src 'none'; script-src 'unsafe-inline';") + t; }); return f; }
+    if (type === "svg") { const i = el("img", { alt: "" }); vraiesImages(current, content).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); return el("div", { className: "svgwrap" }, i); }
     if (type === "csv") { const rows = content.split(/\r?\n/).filter(Boolean).map(l => l.split(/[,;](?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"'))); return el("div", { className: "md", innerHTML: "<table><thead><tr>" + (rows[0] || []).map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>" + rows.slice(1).map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>" }); }
     return null;   // code : pas d'aperçu
   }
@@ -630,7 +645,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       if (!visuel) {
         visuel = true; bVisuel.textContent = "Revenir au code"; prev.textContent = "";
         const f = el("iframe", { title: "Page modifiable", sandbox: "allow-same-origin", srcdoc: CSP_ART + ta.value, referrerPolicy: "no-referrer" });
-        f.onload = () => { try { const d = f.contentDocument; d.designMode = "on"; d.addEventListener("input", () => { const clone = d.documentElement.cloneNode(true); clone.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').forEach(x => x.remove()); ta.value = "<!doctype html>\n" + clone.outerHTML; etat.textContent = "Modifications non enregistrées"; }); } catch { etat.textContent = "Modification directe impossible pour cette page."; } };
+        const montrerImages = d => d.querySelectorAll('img[src^="doc:"]').forEach(async i => { const r = i.getAttribute("src"), u = X && await X.image(r, garde(conv)); if (u) { i.dataset.repere = r; i.src = u; } });   // le code garde le repère, l'aperçu montre l'image
+        f.onload = () => { try { const d = f.contentDocument; d.designMode = "on"; montrerImages(d); d.addEventListener("input", () => { const clone = d.documentElement.cloneNode(true); clone.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').forEach(x => x.remove()); clone.querySelectorAll("img[data-repere]").forEach(i => { i.setAttribute("src", i.dataset.repere); i.removeAttribute("data-repere"); }); ta.value = "<!doctype html>\n" + clone.outerHTML; etat.textContent = "Modifications non enregistrées"; }); } catch { etat.textContent = "Modification directe impossible pour cette page."; } };
         prev.append(f);
       } else { visuel = false; bVisuel.textContent = "Modifier dans l’aperçu"; majApercu(); }
     };
@@ -695,7 +711,15 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("art-close").onclick = () => { closeArt(); drawThread(false); };
   $("art-full").onclick = () => $("art").classList.toggle("full");
   $("art-copy").onclick = () => { const a = versionsOf(current, openArtId)[openArtVer]; if (a) copy(a.content); };
-  $("art-dl").onclick = () => { const a = versionsOf(current, openArtId)[openArtVer]; if (!a) return; const k = KINDS[a.type]; download(safeName(a.title) + "." + (a.type === "code" && /^[\w+-]{1,6}$/.test(a.lang) ? a.lang : k.ext), a.content, k.mime); };
+  $("art-dl").onclick = async () => { const a = versionsOf(current, openArtId)[openArtVer]; if (!a) return; const k = KINDS[a.type]; download(safeName(a.title) + "." + (a.type === "code" && /^[\w+-]{1,6}$/.test(a.lang) ? a.lang : k.ext), await vraiesImages(current, a.content), k.mime); };
+  // Imprimer ou enregistrer en PDF : la page est préparée sans aucun script, avec ses vraies images.
+  $("art-print").onclick = async () => {
+    const a = versionsOf(current, openArtId)[openArtVer]; if (!a) return; const conv = current;
+    const feuille = "<style>@page{margin:16mm}body{font:11pt/1.5 system-ui,sans-serif;color:#111}img{max-width:100%;height:auto}h3,h4,h5{color:#000761;break-after:avoid}figure,img,table{break-inside:avoid}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}</style>";
+    let page = a.type === "markdown" ? feuille + "<h1 style='color:#000761'>" + esc(a.title) + "</h1>" + md(a.content).replace(/data-doc="/g, 'src="') : a.type === "svg" ? feuille + a.content : a.content;
+    page = await vraiesImages(conv, page); const f = el("iframe", { title: "Impression", sandbox: "allow-same-origin allow-modals", style: "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0", srcdoc: CSP_ART + "<title>" + esc(a.title) + "</title>" + page });
+    f.onload = () => { const w = f.contentWindow; w.addEventListener("afterprint", () => setTimeout(() => f.remove(), 500)); w.focus(); w.print(); }; document.body.append(f);
+  };
 
   // ---------- pièces jointes : images (réduites, conservées), PDF volumineux, fichiers texte ----------
   const MAX_ATT = 8, MAX_PDF = 20 * 1048576, MAX_TXT = 200000;
@@ -712,10 +736,13 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       try {
         if (/^image\//.test(f.type) && f.type !== "image/svg+xml") {
           const big = await shrink(f, 1568, .85), mid = await shrink(f, 1024, .75), thumb = await shrink(f, 160, .7);
-          pending.push({ k: "image", n: f.name || "image", m: "image/jpeg", d: big.split(",")[1], h: mid.split(",")[1], t: thumb });
+          pending.push({ k: "image", n: f.name || "image", m: "image/jpeg", d: big.split(",")[1], h: mid.split(",")[1], t: thumb, ...(f.size < 8e6 && /png|jpe?g|webp|gif/.test(f.type) ? { o: await readAs(f, "readAsDataURL") } : {}) });
         } else if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
           if (f.size > MAX_PDF) { toast("« " + f.name + " » dépasse 20 Mo : découpez-le en plusieurs PDF."); continue; }
           pending.push({ k: "pdf", n: f.name, m: "application/pdf", d: (await readAs(f, "readAsDataURL")).split(",")[1] });
+        } else if (/\.(docx|pptx|odt|odp)$/i.test(f.name)) {   // Word, PowerPoint, LibreOffice : ouverts par ChatGDB avec extraire_document
+          if (f.size > MAX_PDF) { toast("« " + f.name + " » dépasse 20 Mo."); continue; }
+          pending.push({ k: "office", n: f.name, m: "application/zip", d: (await readAs(f, "readAsDataURL")).split(",")[1] });
         } else if (/^text\/|json|xml|svg|csv/.test(f.type) || /\.(txt|md|csv|json|html|xml|svg)$/i.test(f.name)) {
           if (f.size > MAX_TXT) { toast("« " + f.name + " » est trop volumineux (200 Ko)."); continue; }
           pending.push({ k: "text", n: f.name, text: await readAs(f, "readAsText") });
@@ -825,7 +852,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         if (!rec) { notes.push(a.n + " (non conservé sur cet appareil)"); continue; }
         if (a.k === "image") { if (imgBudget > 0) { imgBudget--; images.push({ m: rec.m, d: i === lastUser ? rec.d : (rec.h || rec.d) }); } else notes.push(a.n); }
         else if (a.k === "pdf") { if (!pdfDone && list.length - i <= 8) docs.push({ n: a.n, m: rec.m, d: rec.d }); else notes.push(a.n + " (PDF lu plus haut dans la conversation)"); }
-        else if (a.k === "text") o.text += `\n\n[Fichier joint : ${a.n}]\n${rec.text}`;
+        if (X && a.k !== "text") o.text += `\n\n[Fichier joint : ${a.n} — ref « joint:${m.id}/${j} » pour extraire_document${a.k === "office" ? " (à ouvrir avec cet outil pour le lire)" : ""}]`;
+        if (a.k === "text") o.text += `\n\n[Fichier joint : ${a.n}]\n${rec.text}`;
       }
       if (docs.length) pdfDone = true;
       if (images.length) o.images = images; if (docs.length) o.docs = docs;
@@ -935,6 +963,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       if (estAdmin() && conf.relais && conf.jeton) outils.push(OUTIL_FICHE);
       if (estAdmin() && window.GDBApps && GA.hasFrame && GA.hasFrame() && GA.injecter) outils.push(OUTIL_EXEC);
       if (window.GDBCalcul) outils.push(window.GDBCalcul.OUTIL);
+      if (X && conf.outils.some(o => o.name === "lire_document")) outils.push(X.OUTIL);
       const hist = await history(), messages = hist.map(m => ({ role: m.role, content: contenuAnthropic(m) }));
       hist.forEach(m => { if (m.role === "user") (String(m.text || "").match(/https:\/\/[^\s)>"']+/g) || []).forEach(u => { urlsVues[u] = 1; }); });
       let texte = "", sansProgres = 0, memeAction = { sig: "", n: 0 }, relance = { enCours: false, vaines: 0 };
@@ -1008,7 +1037,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           const e = b.input || {};
           if (b.name === "application") {
             pas({ k: "outil", t: "Application " + (e.app || "") + " : " + (e.action || "") + (e.cible != null ? " n°" + e.cible : "") });
-            const r = await GA.exec(e, { mount: mountLive, unmount: closeArt });
+            const r = await GA.exec(X ? await X.pourApplication(e, garde(current)) : e, { mount: mountLive, unmount: closeArt });
             journal.push("Application" + (e.app ? " " + e.app : "") + " · " + (e.action || "") + " " + JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => k !== "action" && k !== "app" && k !== "feuilles"))).slice(0, 110) + " → " + String(r.texte || "").split("\n").filter(Boolean)[0].slice(0, 90));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: r.image ? [{ type: "text", text: r.texte }, { type: "image", source: { type: "base64", media_type: r.image.m, data: r.image.d } }] : r.texte });
           } else if (b.name === "executer_code") {
@@ -1027,8 +1056,12 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
               const o = await r.json().catch(() => ({})); msgFiche = r.ok && o.ok ? o.message : "Refusé : " + ((o.error && o.error.message) || "erreur " + r.status);
             } catch (err) { msgFiche = "Erreur : " + err.message; }
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: msgFiche });
-          } else if (b.name === "chercher_connaissances" || b.name === "lire_fiche" || b.name === "carte_connaissances") {
-            pas({ k: "outil", t: b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : b.name === "carte_connaissances" ? "Carte des connaissances" + (e.theme ? " : " + e.theme : "") : "Base de connaissances : " + (e.requete || "") });
+          } else if (X && b.name === "extraire_document") {
+            pas({ k: "outil", t: "Extraction du document" + (e.pages ? ", pages " + e.pages : "") });
+            journal.push("extraire_document " + JSON.stringify(e).slice(0, 140));
+            resultats.push({ type: "tool_result", tool_use_id: b.id, content: await X.executer(e, garde(current)) });
+          } else if (["chercher_connaissances", "lire_fiche", "carte_connaissances", "chercher_documents", "lire_document"].includes(b.name)) {
+            pas({ k: "outil", t: b.name === "chercher_documents" ? "Documents de l’intranet : " + (e.requete || e.rubrique || "liste") : b.name === "lire_document" ? "Lecture d’un document de l’intranet" : b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : b.name === "carte_connaissances" ? "Carte des connaissances" + (e.theme ? " : " + e.theme : "") : "Base de connaissances : " + (e.requete || "") });
             journal.push(b.name + " " + JSON.stringify(e).slice(0, 100));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await outilBase(b.name, e) });
           } else {
@@ -1105,7 +1138,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (!current || current.example) { current = { id: uid(), title: (text || pending[0].n).slice(0, 60), updated: Date.now(), messages: [] }; convs.unshift(current); $("title").textContent = current.title; $("badge").hidden = true; $("pin").hidden = false; $("export").hidden = false; }
     const sent = pending; pending = []; drawAtts();
     const msg = { id: uid(), role: "user", text: text || "Voici une pièce jointe.", atts: sent.map(a => ({ n: a.n, k: a.k, t: a.t || "" })), time: Date.now() };
-    await Promise.all(sent.map((a, j) => idb.put({ k: fkey(current.id, msg.id, j), n: a.n, kind: a.k, m: a.m, d: a.d, h: a.h, text: a.text })));
+    await Promise.all(sent.map((a, j) => idb.put({ k: fkey(current.id, msg.id, j), n: a.n, kind: a.k, m: a.m, d: a.d, h: a.h, o: a.o, text: a.text })));
     current.messages.push(msg); current.updated = Date.now(); input.value = ""; autosize(); ask();
   });
   send.addEventListener("click", e => { if (busy) { e.preventDefault(); if (abort) abort.abort(); } });

@@ -19,7 +19,8 @@
       if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/intranet/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
     })();
   </script>
-  <link rel="stylesheet" href="chatgdb.css?v=202612010900">
+  <link rel="stylesheet" href="chatgdb.css?v=202612302000">
+  <link rel="stylesheet" href="attente.css?v=202612302000">
   <link rel="stylesheet" href="charte.css?v=202612231800">
   <link rel="stylesheet" href="portail.css?v=202612010900">
 </head>
@@ -56,6 +57,7 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 16v6M8 3h8l-1 6 3 4H6l3-4z"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
@@ -136,7 +138,7 @@
           <div class="comp-bar">
             <div class="comp-left">
               <button class="chip icon" id="attach" type="button" title="Joindre une image ou un document" aria-label="Joindre un fichier"><svg class="ic"><use href="#i-clip"/></svg></button>
-              <input id="file" type="file" hidden multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.xml,.svg">
+              <input id="file" type="file" hidden multiple accept="image/*,.pdf,.docx,.pptx,.odt,.odp,.txt,.md,.csv,.json,.html,.xml,.svg">
               <button class="chip toggle" id="web" type="button" aria-pressed="true" title="Autoriser la recherche sur le web"><svg class="ic"><use href="#i-globe"/></svg><span>Recherche web</span></button>
             </div>
             <div class="comp-right">
@@ -175,6 +177,7 @@
       <button class="icon-btn" id="art-edit" type="button" title="Modifier le contenu" aria-label="Modifier" aria-pressed="false"><svg class="ic"><use href="#i-pencil"/></svg></button>
       <button class="icon-btn danger" id="art-run" type="button" title="Exécuter ce code dans l’application ouverte (aperçu, réservé à l’administrateur)" aria-label="Exécuter dans l’application" hidden><svg class="ic"><use href="#i-play"/></svg></button>
       <button class="icon-btn" id="art-copy" type="button" title="Copier" aria-label="Copier"><svg class="ic"><use href="#i-copy"/></svg></button>
+      <button class="icon-btn" id="art-print" type="button" title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF" hidden><svg class="ic"><use href="#i-print"/></svg></button>
       <button class="icon-btn" id="art-dl" type="button" title="Télécharger" aria-label="Télécharger"><svg class="ic"><use href="#i-download"/></svg></button>
       <button class="icon-btn" id="art-full" type="button" title="Plein écran" aria-label="Plein écran"><svg class="ic"><use href="#i-expand"/></svg></button>
       <button class="icon-btn" id="art-close" type="button" title="Fermer" aria-label="Fermer l’artefact"><svg class="ic"><use href="#i-close"/></svg></button>
@@ -286,7 +289,8 @@
 <script src="coloration.js?v=202611231800"></script>
 <script src="calcul.js?v=202612231900"></script>
 <script src="appframe.js?v=202612232100"></script>
+<script src="extraction.js?v=202612302000"></script>
 <script src="charte.js?v=202612231800"></script>
-<script src="chatgdb.js?v=202612301400"></script>
+<script src="chatgdb.js?v=202612302000"></script>
 </body>
 </html>
