@@ -168,7 +168,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- état, préférences, conversations ----------
   const PREFS_KEY = "scouthub.chatgdb.prefs";
-  const prefs = Object.assign({ custom: "", web: true, style: "concise", modele: "claude-haiku-5-5", effort: "low", profondeur: "standard" }, store.get(PREFS_KEY, {}));
+  const prefs = Object.assign({ custom: "", web: true, style: "concise", modele: "haiku", effort: "low", profondeur: "standard" }, store.get(PREFS_KEY, {}));
+  prefs.modele = /sonnet/.test(prefs.modele) ? "sonnet" : "haiku";          // on retient la famille, jamais un numéro de version : le serveur fournit la dernière
   const KEY = "scouthub.chatgdb.v3:" + user.email;
   let convs = store.get(KEY, []).filter(c => c && Array.isArray(c.messages));
   convs.forEach(c => c.messages.forEach((m, i) => { if (!m.id) m.id = "m" + (c.id || "x") + "-" + i; }));
@@ -248,11 +249,17 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   document.querySelectorAll("dialog [data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
   // ---------- coût estimé d'une question selon les réglages (même calcul que le serveur) ----------
-  const PRICE = { "claude-haiku-5-5": [0.10, 0.50], "claude-sonnet-5-5": [2, 10] };
-  const MODELS = [["claude-haiku-5-5", "Haiku 5.5", "Rapide et très économe"], ["claude-sonnet-5-5", "Sonnet 5.5", "Plus fin, environ 20 fois plus de crédits"]];
+  // Le serveur donne la dernière version de chaque famille (nom, prix) à l'ouverture : voir majModeles
+  const PRICE = { haiku: [0.10, 0.50], sonnet: [2, 10] };
+  const MODELS = [["haiku", "Haiku", "Rapide et très économe"], ["sonnet", "Sonnet", "Plus fin, environ 20 fois plus de crédits"]];
+  function majModeles(liste) {
+    (liste || []).forEach(x => { const f = x.famille || (/^claude-([a-z]+)-/.exec(x.id || "") || [])[1], m = MODELS.find(y => y[0] === f); if (!m) return; if (x.nom) m[1] = String(x.nom); if (Array.isArray(x.prix)) PRICE[f] = x.prix; });
+    [...$("set-model").options].forEach(o => { const m = MODELS.find(y => y[0] === o.value); if (m) o.textContent = m[1] + " : " + m[2].charAt(0).toLowerCase() + m[2].slice(1); });
+    refreshModelUi();
+  }
   const EFFORTS = [["low", "Faible"], ["medium", "Moyenne"], ["high", "Élevée"]];
   function estCredits(p = prefs, web = webOn) {
-    const pr = PRICE[p.modele] || PRICE["claude-haiku-5-5"], approf = p.profondeur === "approfondie", out = { low: 700, medium: 1500, high: 3000 }[p.effort] * (approf ? 2 : 1);
+    const pr = PRICE[p.modele] || PRICE.haiku, approf = p.profondeur === "approfondie", out = { low: 700, medium: 1500, high: 3000 }[p.effort] * (approf ? 2 : 1);
     const rech = web ? (approf ? 8 : 2) : 0, pages = web ? (approf ? 4 : 1) : 0, inp = 1500 + 400 + rech * 3000 + pages * 9000;
     return Math.max(1, Math.ceil(((inp * pr[0] + out * pr[1]) / 1e6 + rech * 0.01) / 0.001 - 1e-9));
   }
@@ -921,7 +928,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; updateSend(); drawThread(); notice();
     const journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
     try {
-      const apps = GA.names(), conf = await Hub.call("rapide", { modele: prefs.modele, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
+      const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
       // l'outil « application » est décrit par la page elle-même (actions réellement disponibles dans ce navigateur)
       // Aucun plafond d'étapes : l'outil « application » est décrit par la page, et les outils web (recherche, lecture de pages) n'ont plus de nombre maximal d'utilisations
       const outils = conf.outils.map(o => o.name === "application" && GA.schema ? GA.schema(apps) : /^web_(search|fetch)_/.test(o.type || "") ? (({ max_uses, ...reste }) => reste)(o) : o);
@@ -1112,7 +1119,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- état du serveur : ouvert pour ce compte ? crédits, dictée, bibliothèque ----------
   Hub.call("credits").then(o => {
-    if (o.chat) live = true; if (o.credits) credits(o.credits);
+    if (o.chat) live = true; if (o.credits) credits(o.credits); majModeles(o.modeles);
     if (o.admin) { isAdmin = true; if (GA.setAdmin) GA.setAdmin(true); }
     if (!o.chat) closedMsg = "ChatGDB n’est pas ouvert à votre compte.";
   }).catch(e => { closedMsg = e.message; })
