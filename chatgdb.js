@@ -34,7 +34,8 @@
   const safeName = s => (String(s).replace(/[^\wÀ-ſ .-]+/g, "").trim() || "fichier").slice(0, 60);
 
   // ---------- logo ChatGDB (celui de la boutique) ----------
-  const LOGO = { uri: "assets/ChatGDB.png" };
+  // Deux tailles du même logo : normal à partir de 60 px, traits renforcés en dessous (docs/noyau.md).
+  const LOGO = { uri: "assets/ChatGDB.png?v=2", petit: "assets/ChatGDB-petit.png" };
 
   // ---------- Markdown sûr : tout est échappé d'abord, seuls quelques motifs sont rendus ----------
   let curSources = [];
@@ -513,7 +514,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (current.example) th.append(el("div", { className: "example-note", textContent: "Exemple de conversation : elle montre ce que ChatGDB saura produire (documents, pages interactives, tableaux, images). Les réponses de cet exemple ne viennent pas de l’IA." }));
     current.messages.forEach((m, i) => {
       const msg = el("div", { className: "msg " + (m.role === "user" ? "user" : "bot") });
-      msg.append(m.role === "user" ? el("span", { className: "who", textContent: first.charAt(0).toUpperCase() }) : el("span", { className: "who" }, el("img", { src: LOGO.uri, alt: "" })));
+      msg.append(m.role === "user" ? el("span", { className: "who", textContent: first.charAt(0).toUpperCase() }) : el("span", { className: "who" }, el("img", { src: LOGO.petit, alt: "" })));
       const last = i === current.messages.length - 1, acts = el("div", { className: "actions" });
       const btn = (i2, label, title, fn) => { const b = el("button", { type: "button", title, ariaLabel: title, innerHTML: ic(i2) + (label ? esc(label) : "") }); b.onclick = fn; acts.append(b); return b; };
       if (m.role === "user") {
@@ -552,7 +553,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     n.append(body); return n;
   }
   // L'attente de ChatGDB, la même partout (attente.css) : une seule forme dorée respire derrière la croix. Seul le texte est refait : toucher à la croix ferait repartir le mouvement de zéro.
-  const attente = () => el("span", { className: "gdb-attente" }, el("img", { src: "assets/ChatGDB-croix.png", alt: "" }));
+  const attente = () => el("span", { className: "gdb-attente" }, el("img", { src: "assets/ChatGDB-petit.png", alt: "" }));
   function updateLive() { const old = $("live-msg"); if (old) { old.querySelector(".body").replaceWith(liveNode().querySelector(".body")); $("thread").scrollTop = $("thread").scrollHeight; } }
   // clics dans le fil : copie de code, citations, images
   $("thread").addEventListener("click", e => {

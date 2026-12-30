@@ -54,7 +54,7 @@
   const bouton = document.createElement("button");
   bouton.type = "button"; bouton.className = "pc-bouton"; bouton.setAttribute("aria-haspopup", "dialog"); bouton.setAttribute("aria-expanded", "false");
   bouton.setAttribute("aria-label", "Ouvrir l’assistant ChatGDB");
-  const icone = document.createElement("img"); icone.src = new URL("assets/ChatGDB.png", base).href; icone.alt = "";
+  const icone = document.createElement("img"); icone.src = new URL("assets/ChatGDB-petit.png", base).href; icone.alt = "";
   bouton.append(icone, document.createTextNode("ChatGDB"));
 
   const volet = document.createElement("aside");
