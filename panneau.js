@@ -40,15 +40,14 @@
   .pc-volet iframe{flex:1;width:100%;border:0;background:#fff}
   .pc-etat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#fff;color:#0a0c25;font:15px/1.45 system-ui,sans-serif}
   .pc-etat[hidden]{display:none}
-  .pc-etat .pc-rond{width:28px;height:28px;border-radius:50%;border:3px solid #e7e4dc;border-top-color:#000761;animation:pc-tourne .9s linear infinite}
+  .pc-etat gdb-attente{max-width:240px}
   .pc-etat .pc-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .pc-etat button,.pc-etat a{border:1px solid #000761;background:#000761;color:#fff;border-radius:10px;padding:9px 16px;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none}
   .pc-etat a{background:#fff;color:#000761}
-  @keyframes pc-tourne{to{transform:rotate(360deg)}}
   @media (min-width:${LARGE}px){body.pc-ouvert{padding-right:440px!important}body.pc-ouvert .pc-bouton{display:none}}
   @media ${TEL}{.pc-volet{width:100vw;border-left:0}}
   @media (prefers-color-scheme:dark){.pc-volet{background:#0f1524;border-left-color:#2a3550}.pc-volet iframe,.pc-etat{background:#0f1524;color:#ecedf7}.pc-etat a{background:transparent;color:#e4c04a;border-color:#e4c04a}.pc-etat button{background:#c6a24e;border-color:#c6a24e;color:#1a1500}}
-  @media (prefers-reduced-motion:reduce){.pc-volet,.pc-volet.ouvert,.pc-bouton{transition:none}.pc-etat .pc-rond{animation-duration:2.4s}}`;
+  @media (prefers-reduced-motion:reduce){.pc-volet,.pc-volet.ouvert,.pc-bouton{transition:none}}`;
   document.head.append(style);
 
   const bouton = document.createElement("button");
@@ -80,7 +79,8 @@
   let cadre = null, minuteur = 0, pret = false;
   const montrer = (html) => { etat.hidden = false; etat.textContent = ""; etat.append(...html); };
   function chargement() {
-    const rond = document.createElement("div"); rond.className = "pc-rond"; rond.setAttribute("aria-hidden", "true");
+    if (!window.GdbAttente && !document.querySelector("script[data-gdb-attente]")) { const s = document.createElement("script"); s.src = new URL("attente.js", base).href; s.dataset.gdbAttente = ""; document.head.append(s); }
+    const rond = document.createElement("gdb-attente");   // même attente que dans ChatGDB (attente.js)
     const t = document.createElement("div"); t.textContent = "Ouverture de ChatGDB…";
     montrer([rond, t]);
   }

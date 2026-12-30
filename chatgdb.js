@@ -546,15 +546,16 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   let debutReponse = 0, chrono = 0;
   function liveNode() {
-    const n = el("div", { className: "msg bot", id: "live-msg" }, attente());
+    const n = el("div", { className: "msg bot", id: "live-msg" }, attente(), el("span", { className: "who" }, el("img", { src: LOGO.petit, alt: "" }))); ecrit(n);
     const body = el("div", { className: "body" }), sb = stepsBlock(liveSteps, true); if (sb) body.append(sb);
     if (liveText) { const bb = botBody({ text: liveText, sources: [], searches: [], steps: [] }, current); bb.querySelectorAll(".actions").forEach(x => x.remove()); body.append(bb, el("span", { className: "meta", textContent: "En cours… " + Math.floor((Date.now() - debutReponse) / 1000) + " s" })); n.append(body); return n; }
     body.append(el("span", { className: "typing" }, document.createTextNode((webOn ? "ChatGDB réfléchit ou cherche…" : "ChatGDB réfléchit…") + (debutReponse ? " " + Math.floor((Date.now() - debutReponse) / 1000) + " s" : ""))));
     n.append(body); return n;
   }
-  // L'attente de ChatGDB, la même partout (attente.css) : une seule forme dorée respire derrière la croix. Seul le texte est refait : toucher à la croix ferait repartir le mouvement de zéro.
-  const attente = () => el("span", { className: "gdb-attente" }, el("img", { src: "assets/ChatGDB-petit.png", alt: "" }));
-  function updateLive() { const old = $("live-msg"); if (old) { old.querySelector(".body").replaceWith(liveNode().querySelector(".body")); $("thread").scrollTop = $("thread").scrollHeight; } }
+  // L'attente de ChatGDB, la même partout (attente.js). Seul le texte est refait pendant l'attente. Dès que la réponse s'écrit vraiment, l'animation laisse la place au petit logo.
+  const attente = () => el("gdb-attente");
+  const ecrit = n => { n.classList.toggle("ecrit", liveText.length > 120); return n; };
+  function updateLive() { const old = $("live-msg"); if (old) { ecrit(old); old.querySelector(".body").replaceWith(liveNode().querySelector(".body")); $("thread").scrollTop = $("thread").scrollHeight; } }
   // clics dans le fil : copie de code, citations, images
   $("thread").addEventListener("click", e => {
     const t = e.target;

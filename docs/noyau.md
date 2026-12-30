@@ -19,3 +19,6 @@ La base de connaissances est elle aussi unique : `connaissances/`.
 - Versions : `release.yml` publie une version GitHub seulement quand `version` change dans `noyau.json` (section du même numéro dans `CHANGELOG.md`). Une retouche ne change que `sous_version`.
 - Logo (choix du responsable, 30/12/2026) : `assets/ChatGDB.svg|png` à partir de 60 px ; `assets/ChatGDB-petit.svg|png` (mêmes formes, traits dorés renforcés) en dessous. Croix et fleur gardent le dessin d'origine.
 - Fond sombre : `ChatGDB-sombre` et `ChatGDB-petit-sombre` (croix blanche, même fleur). Règle : la croix marine jamais sur un fond marine ou noir.
+- Attente (validée par le responsable le 30/12/2026) : `attente.js`, élément `<gdb-attente>`. **Un seul dessin** pour ChatGDB, le volet, l'aide de l'intranet et la boutique ; ne pas remettre d'étincelles, de points ni d'étoile.
+  Règles : aucune croix sur la Lune ; bord estompé (thème clair : il se resserre quand la scène est noire ; thème sombre : l'inverse) ; logo normal ou renforcé selon la taille.
+  La boutique garde une copie : `node developpement/outils/copier-attente.mjs` dans son dépôt, puis publication.

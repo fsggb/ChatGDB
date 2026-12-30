@@ -1,0 +1,6 @@
+Images de l'animation d'attente (réduites et recadrées)
+- galaxie : illustration de la Voie lactée, NASA/JPL-Caltech/R. Hurt (PIA10748)
+- disque, uv : Soleil, NASA/SDO
+- couronne : éclipse totale du 21/08/2017, NASA (AFRC2017-0233-007)
+- lune : NASA (face visible)
+La NASA ne cautionne ni la fédération ni ChatGDB.

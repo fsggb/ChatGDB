@@ -419,3 +419,6 @@ html.reglages-seuls .mainbar{display:none}
 /* Logo sur fond sombre : même dessin, croix claire (docs/noyau.md) */
 .app[data-theme=dark] :is(.welcome,.guest-card) .logo{content:url(assets/ChatGDB-sombre.png);background:var(--panel)}
 .app[data-theme=dark] .msg.bot .who{background:var(--panel)}.app[data-theme=dark] .msg.bot .who img{content:url(assets/ChatGDB-petit-sombre.png)}
+
+/* Attente (attente.js) : l'animation au-dessus des étapes ; quand la réponse s'écrit, elle se replie et le petit logo prend sa place */
+#live-msg:not(.ecrit){flex-direction:column;align-items:flex-start;gap:6px}#live-msg:not(.ecrit) .who,#live-msg.ecrit gdb-attente{display:none}#live-msg:not(.ecrit) .body{flex:0 1 auto}
