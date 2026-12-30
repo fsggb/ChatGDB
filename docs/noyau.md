@@ -16,3 +16,4 @@ La base de connaissances est elle aussi unique : `connaissances/`.
 ## À ne pas défaire
 - Ne pas recopier un texte du noyau ailleurs : corriger `noyau.json`.
 - Résultat visuel : `verification.js` montre d'abord le résultat à la personne, puis en fait une image et la donne à ChatGDB, qui la compare à la demande et corrige (deux contrôles au plus). La page contrôlée tourne dans un cadre isolé, sans réseau.
+- Versions : `release.yml` publie une version GitHub seulement quand `version` change dans `noyau.json` (section du même numéro dans `CHANGELOG.md`). Une retouche ne change que `sous_version`.
