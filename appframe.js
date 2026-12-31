@@ -26,8 +26,8 @@
   const names = () => registry().map(a => a.name);
   // Applications de la suite « Craft » (tableur, traitement de texte…) : ouvertes en « mode hôte » (?host=parent), elles reçoivent
   // de ChatGDB des fichiers à ouvrir et lui remettent ce qu'elles enregistrent (pont postMessage prévu par la suite pour les agents).
-  const CRAFT = { Excel: "gridcraft", Word: "wordcraft", PowerPoint: "deckcraft", PDF: "pdfcraft", CADCraft: "cadcraft" };
-  const craftDe = u => { const m = /\/(?:ScoutHub|intranet)\/([^/]+)\//.exec(u.pathname); return m && CRAFT[m[1]] || ""; };
+  const CRAFT = { Excel: "gridcraft", Word: "wordcraft", PowerPoint: "deckcraft", PDF: "pdfcraft", CADCraft: "cadcraft", ScoutDraft: "cadcraft" };
+  const craftDe = u => { const m = /^\/(?:(?:ScoutHub|intranet)\/)?([^/]+)\//.exec(u.pathname); return m && CRAFT[m[1]] || ""; };
   // spec = { app, params, chemin } → adresse sûre, ou null
   function urlOf(spec) {
     if (!spec) return null;
@@ -59,7 +59,7 @@
     } catch { return null; }
   }
   // Pont avec l'application Craft du cadre : prête, fichiers enregistrés (attendus par ChatGDB, sinon téléchargés pour la personne)
-  const pont = { extras: [], pret: false, attente: null, appli: "", sale: false, touche: false, dernier: null };
+  const pont = { garder: 0, capture: null, extras: [], pret: false, attente: null, appli: "", sale: false, touche: false, dernier: null };
   // Le fichier de travail reste dans la conversation : stockage fourni par la page (IndexedDB), identifiant de la conversation
   let stock = null, convId = "";
   const NOMS_APPLI = { gridcraft: "Excel", wordcraft: "Word", deckcraft: "PowerPoint", pdfcraft: "PDF", cadcraft: "AutoCAD" };
@@ -76,7 +76,7 @@
       const f = { name: String(e.data.name || "document"), bytes: e.data.bytes };
       if (duCadre && pont.attente) { const r = pont.attente; pont.attente = null; r(f); return; }
       // Fichier remis sans qu'on l'attende (export PDF, PNG…) : gardé dans la conversation (carte « Télécharger » sous la réponse), sinon téléchargé tel quel
-      if (duCadre && stock) { const bytes = octets(f.bytes), meta = { appli, app: NOMS_APPLI[appli] || appli, name: f.name, taille: bytes.byteLength, time: Date.now(), extra: true }, cle = convId + "|extra|" + Date.now() + "|" + f.name;
+      if (duCadre && stock) { const bytes = octets(f.bytes), meta = { appli, app: NOMS_APPLI[appli] || appli, name: nomDoc(f.name), taille: bytes.byteLength, time: Date.now(), extra: true }, cle = convId + "|extra|" + Date.now() + "|" + f.name;
         stock.ecrire({ k: cle, ...meta, bytes }).then(() => { pont.extras.push({ ...meta, cle }); }).catch(() => {}); return; }
       try { const u = URL.createObjectURL(new Blob([f.bytes])), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } catch { /* ignoré */ }
     }
@@ -89,12 +89,15 @@
   }
   const octets = b => b instanceof ArrayBuffer ? b.slice(0) : (b && b.buffer ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : b);
   // Enregistre dans la conversation le document ouvert dans l'application (version courante + version rattachée au message)
+  // Nom demandé par ChatGDB à l'enregistrement (« Invitation parents ») : il remplace « Document1 », l'extension de l'application reste
+  let nomVoulu = null;
+  const nomDoc = n => { if (!nomVoulu || nomVoulu.f !== frame) return n; const e = (/\.[a-z0-9]{2,14}$/i.exec(n || "") || [""])[0]; return nomVoulu.n.replace(/\.[a-z0-9]{2,14}$/i, "") + e; };
   async function sauverDoc(msgId) {
     if (!stock || !frame || !frame.isConnected || !pont.pret || !pont.appli) return null;
     const d = docOf(); if (!d) return null;
     const f = await lireDoc(d);
     if (!f) { try { ["keydown", "keyup"].forEach(ty => (d.querySelector("canvas") || d.body).dispatchEvent(new d.defaultView.KeyboardEvent(ty, { key: "Escape", code: "Escape", bubbles: true, composed: true }))); } catch { /* ignoré */ } return null; }
-    const bytes = octets(f.bytes), meta = { appli: pont.appli, app: NOMS_APPLI[pont.appli] || pont.appli, name: f.name, taille: bytes.byteLength, time: Date.now() };
+    const bytes = octets(f.bytes), meta = { appli: pont.appli, app: NOMS_APPLI[pont.appli] || pont.appli, name: nomDoc(f.name), taille: bytes.byteLength, time: Date.now() };
     await stock.ecrire({ k: cleDoc(pont.appli), ...meta, bytes });
     if (msgId) await stock.ecrire({ k: cleDoc(pont.appli, msgId), ...meta, bytes });
     pont.sale = false;
@@ -189,10 +192,38 @@
         // Sans WebGPU, les applications (wgpu, three.js…) passent d'elles-mêmes en WebGL, dont l'image se lit
         try { Object.defineProperty(w.Navigator.prototype, "gpu", { get() { return undefined; }, configurable: true }); } catch { /* ignoré */ }
         try { if ("gpu" in w.navigator) Object.defineProperty(w.navigator, "gpu", { get() { return undefined; }, configurable: true }); } catch { /* ignoré */ }
+        // Fichier enregistré à la demande de ChatGDB par une application sans pont (Photoshop, Figma, Illustrator…) : gardé dans la conversation au lieu de partir dans les téléchargements
+        const clic = w.HTMLAnchorElement.prototype.click;
+        w.HTMLAnchorElement.prototype.click = function () {
+          if (this.hasAttribute("download") && /^(blob|data):/.test(this.href) && f === frame && stock && Date.now() < pont.garder) {
+            const nom = nomDoc(this.download || "document"), m = dossierDe(w.location.pathname) || "Application";
+            pont.capture = w.fetch(this.href).then(x => x.arrayBuffer()).then(async bytes => {
+              const meta = { appli: m.toLowerCase(), app: NOMS_APPLI[m.toLowerCase()] || m, name: nom, taille: bytes.byteLength, time: Date.now(), extra: true }, cle = convId + "|extra|" + Date.now() + "|" + nom;
+              await stock.ecrire({ k: cle, ...meta, bytes }); pont.extras = pont.extras.filter(e => e.name !== nom); pont.extras.push({ ...meta, cle }); return { ...meta, cle };
+            }).catch(() => null);
+            return;
+          }
+          return clic.call(this);
+        };
         w.__gdbImage = true;
       } catch { /* page d'une autre origine : rien à faire */ }
     }, 15);
   }
+  // Attendre n images réellement affichées par l'application : sur un ordinateur lent, un geste plus court qu'une image n'est pas vu (le glissement devenait un clic)
+  const images = async (n = 2) => { const w = frame && frame.contentWindow; for (let i = 0; i < n; i++) await Promise.race([new Promise(ok => { try { w.requestAnimationFrame(() => ok()); } catch { ok(); } }), wait(1500)]); };
+  // Une application dessinée n'écoute le clavier que si elle est active : juste après l'ouverture, la première touche était perdue.
+  // On lui donne le clavier le temps de l'action ; « rendre » le remet ensuite au champ où la personne écrivait.
+  let ecrivait = null;
+  async function clavier(d) {
+    const c = d.querySelector("canvas"); if (!c) return;
+    const dedans = d.activeElement && d.activeElement !== d.body ? d.activeElement : null, dehors = document.activeElement;
+    if (dedans && dehors === frame) return;
+    if (!frame.isHote && dehors && dehors !== frame && /^(INPUT|TEXTAREA)$/.test(dehors.tagName)) ecrivait = dehors;
+    if (!c.hasAttribute("tabindex")) c.tabIndex = 0;
+    try { (dedans || c).focus({ preventScroll: true }); } catch { /* ignoré */ }
+    await images(2);
+  }
+  const rendre = () => { const e = ecrivait; ecrivait = null; if (e && e.isConnected && document.activeElement === frame) try { e.focus({ preventScroll: true }); } catch { /* ignoré */ } };
   const loaded = (f, ms = 15000) => new Promise(res => { let done = false; const end = () => { if (!done) { done = true; res(); } }; f.addEventListener("load", end, { once: true }); setTimeout(end, ms); });
   // Le cadre doit rester dans le dossier d'une application autorisée (jamais admin.html, compte.html… du portail), même après un clic ou une redirection
   const inApp = loc => registry().some(a => loc.origin === location.origin && loc.pathname.startsWith(a.url.pathname.replace(/[^/]*$/, "")) && !/%2e/i.test(loc.href));
@@ -262,7 +293,15 @@
     d.querySelectorAll("canvas").forEach(c => { try { const r = c.getBoundingClientRect(); if (r.width > 20 && r.height > 20) g.drawImage(c, (r.left - zx) * scale, (r.top - zy) * scale, r.width * scale, r.height * scale); } catch { /* canvas protégé */ } });
     // Un grand canvas resté uni = application dessinée en WebGL, invisible pour une capture logicielle
     let vide = false;
-    if (!zone) d.querySelectorAll("canvas").forEach(c => { const r = c.getBoundingClientRect(); if (r.width * r.height < w.innerWidth * w.innerHeight * 0.25) return; try { const px = g.getImageData(Math.round((r.left + r.width / 2) * scale), Math.round((r.top + r.height / 3) * scale), 40, 40).data; let diff = 0; for (let i = 4; i < px.length; i += 4) diff += Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]); if (diff < 50) vide = true; } catch { vide = true; } });
+    // Vide = la même couleur partout. On regarde 900 points sur tout le canvas : une page blanche au centre, avec ses menus autour, n'est pas une capture vide.
+    if (!zone) d.querySelectorAll("canvas").forEach(c => {
+      const r = c.getBoundingClientRect(); if (r.width * r.height < w.innerWidth * w.innerHeight * 0.25) return;
+      try {
+        const X = Math.max(0, Math.round(r.left * scale)), Y = Math.max(0, Math.round(r.top * scale)), W = Math.min(cv.width - X, Math.round(r.width * scale)), H = Math.min(cv.height - Y, Math.round(r.height * scale)), px = g.getImageData(X, Y, W, H).data; let autres = 0;
+        for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) { const o = 4 * (Math.floor((i + 0.5) * H / 30) * W + Math.floor((j + 0.5) * W / 30)); if (Math.abs(px[o] - px[0]) + Math.abs(px[o + 1] - px[1]) + Math.abs(px[o + 2] - px[2]) > 12) autres++; }
+        if (autres < 5) vide = true;
+      } catch { /* canvas protégé */ }
+    });
     if (zone) reperesZone(g, cv, zone, scale); else reperes(g, cv, w.innerWidth, w.innerHeight, scale);
     window.dispatchEvent(new CustomEvent("gdb-vue", { detail: { besoin: vide } }));
     return { m: "image/jpeg", d: cv.toDataURL("image/jpeg", 0.62).split(",")[1], vide };
@@ -285,7 +324,7 @@
     cursor.style.transform = "translate(" + (r.left + x) + "px," + (r.top + y) + "px)";
     return wait(480).then(() => { if (clic) { const o = cursor.lastChild; o.style.opacity = "1"; o.style.transform = "scale(1.4)"; setTimeout(() => { o.style.opacity = "0"; o.style.transform = "scale(.4)"; }, 260); } });
   }
-  const hideCursor = () => { if (cursor) cursor.style.display = "none"; };
+  const hideCursor = () => { rendre(); if (cursor) cursor.style.display = "none"; };
   // Événements souris complets à des coordonnées : fonctionne aussi sur les canvas (dessin, 3D) des applications inconnues
   function pointer(d, type, x, y, extra) {
     const w = d.defaultView, t = d.elementFromPoint(x, y) || d.body;
@@ -346,7 +385,7 @@
       continuer: { type: "boolean", description: "Pour « api_lot » : poursuivre après une commande en erreur (par défaut le lot s'arrête à la première)." },
       methode: { type: "string", description: "Pour « api_requete » : méthode du canal de contrôle (engine.commands, engine.execute, document.inspect, ui.inspect, ui.render, ui.screenshot, render.page…)." },
       feuilles: { type: "array", description: "Pour « classeur » : [{nom, lignes: [[cellules…]…], largeurs?: [caractères par colonne]}] ; une cellule texte qui commence par « = » est une formule (=SUM(B2:B9), =AVERAGE(…), en anglais).", items: { type: "object", properties: { nom: { type: "string" }, lignes: { type: "array", items: { type: "array", items: {} } }, largeurs: { type: "array", items: { type: "number" } } }, required: ["lignes"] } },
-      nom: { type: "string", description: "Pour « classeur » : nom du fichier." },
+      nom: { type: "string", description: "Pour « classeur » et « enregistrer » : nom du fichier." },
       nouveau: { type: "boolean", description: "Pour « ouvrir » : true pour repartir d'un document vide au lieu de reprendre le fichier de la conversation." },
       maj: { type: "boolean", description: "Pour « cliquer » : clic avec Maj (étendre la sélection : de la cellule choisie jusqu'à celle-ci)." }, ctrl: { type: "boolean", description: "Pour « cliquer » : clic avec Ctrl (ajouter à la sélection)." },
       app: { type: "string" }, params: { type: "string" }, chemin: { type: "string" }, requete: { type: "string", description: "Pour « chercher » : ce que tu cherches, ex. « onglet Insertion », « bouton Enregistrer », « champ nom »." },
@@ -398,10 +437,23 @@
     for (let i = 0; i < 90; i++) {
       const d = docOf(), t = d ? (d.body.innerText || "").trim() : "";
       if (/failed to start|n.a pas pu démarrer/i.test(t)) return t.replace(/\s+/g, " ").slice(0, 200);
-      if (apiDe()) return "";
+      if (apiDe()) { noterSansApi(dossierDe(u.pathname), false); return ""; }
+      if (sansApi(dossierDe(u.pathname), i)) return "";
       await wait(500);
     }
     return "";
+  }
+  // Certaines applications (Photoshop, InDesign…) n'ont pas de serveur de commandes : 20 s après leur démarrage on n'attend plus, et on s'en souvient une semaine (une nouvelle version peut en ajouter un).
+  const vuSansApi = () => { try { return JSON.parse(localStorage.getItem("chatgdb.sansapi") || "{}"); } catch { return {}; } };
+  function noterSansApi(m, v) { try { const o = vuSansApi(); if (!!o[m] === v) return; if (v) o[m] = Date.now(); else delete o[m]; localStorage.setItem("chatgdb.sansapi", JSON.stringify(o)); } catch { /* stockage refusé */ } }
+  let demarre = null;
+  function sansApi(m, i) {
+    let pret = false; try { pret = !!frame.contentWindow.wasmBindings; } catch { return false; }
+    if (!pret) { demarre = null; return false; }
+    if (!demarre || demarre.f !== frame) demarre = { f: frame, t: Date.now() };
+    if (Date.now() - (vuSansApi()[m] || 0) < 7 * 864e5) return Date.now() - demarre.t > 3000;
+    if (Date.now() - demarre.t < 20000) return false;
+    noterSansApi(m, true); return true;
   }
   function apiDe() {
     try {
@@ -411,7 +463,11 @@
     } catch { return null; }
   }
   const delai = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error("l'application n'a pas répondu en " + Math.round(ms / 1000) + " s"); })]);
-  const jsonCourt = (v, max) => { let t; try { t = typeof v === "string" ? v : JSON.stringify(v, null, 1); } catch { t = String(v); } t = t == null ? "(aucun résultat)" : t; return t.length > max ? t.slice(0, max) + "\n… (tronqué : " + t.length + " caractères ; précise la demande ou découpe)" : t; };
+  // Vue prête à insérer (embed.spec) : la page garde les données, ChatGDB n'écrit qu'un repère court. Rapide, sans erreur de recopie.
+  const remis = {}; let nRemis = 0;
+  const remettre = r => { const m = r && typeof r.artefact === "string" && r.artefact.length > 500 && /^(<artifact\b[^>]*>)([\s\S]*)<\/artifact>$/.exec(r.artefact); if (!m) return r; const k = "vue-" + (++nRemis); remis[k] = m[2]; return { artefact: m[1] + "[[" + k + "]]</artifact>", note: "Recopie cette balise telle quelle dans ta réponse : la page y mettra les données." }; };
+  const deplier = t => String(t || "").replace(/\[\[(vue-\d+)\]\]/g, (x, k) => remis[k] || x);
+  const jsonCourt = (v, max) => { let t; try { t = typeof v === "string" ? v : JSON.stringify(v); } catch { t = String(v); } t = t == null ? "(aucun résultat)" : t; return t.length > max ? t.slice(0, max) + "\n… (tronqué : " + t.length + " caractères ; précise la demande ou découpe)" : t; };
   // Une image renvoyée par l'application (capture, rendu de page) : réduite pour rester légère
   async function imageApi(b64, mime) {
     if (!b64 || typeof b64 !== "string") return null;
@@ -421,14 +477,27 @@
       cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return { m: "image/jpeg", d: cv.toDataURL("image/jpeg", 0.8).split(",")[1] };
     } catch { return null; }
   }
+  // Applications sans pont de fichiers (dessin, son, vidéo, CAO) : leur propre commande d'enregistrement, puis le fichier remis par l'application est gardé dans la conversation si c'est possible
+  const dejaGarde = g => "Fichier « " + g.name + " » enregistré dans la conversation (" + Math.max(1, Math.round(g.taille / 1024)) + " Ko). La personne le retrouve sous ta réponse avec le bouton « Télécharger » : dis-le-lui.";
+  async function enregistrerNatif(input) {
+    const A = apiDe(), api = A.api; if (dossierDe(frame.contentWindow.location.pathname) === "ScoutMap") return { texte: "Cartes IGN enregistre tout seul dans la bibliothèque de la personne : rien à faire. Pour donner la carte, utilise « embed.spec » (artefact)." };
+    const faire = (c, p) => delai(typeof api.execute === "function" ? api.execute(c, p) : typeof api.command === "function" ? api.command(c, p) : api.request("engine.execute", { command: c, params: p }), 35000);
+    const nom = String(input.texte || input.nom || "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60);
+    if (!nom) return { texte: "Donne un nom au document : enregistrer avec texte = « nom du fichier » (sans nom, l'application ouvre une fenêtre et attend)." };
+    let ext = ""; try { const l = await delai(api.commands(), 35000), c = (Array.isArray(l) ? l : l.commands || []).find(x => x.id === "file.saveAs"); const t = JSON.stringify(c && (c.params || c.description) || ""); ext = (/\b([a-z]{2,8}craft|[a-z]{2,8}proj|scraftz?|dwg|dxf)\b/.exec(t) || [])[1] || ""; } catch { /* extension laissée à l'application */ }
+    pont.garder = Date.now() + 40000; pont.capture = null;
+    try { const r = await faire("file.saveAs", { path: (nom || "Document ChatGDB") + (ext && !/\.[a-z0-9]{2,10}$/i.test(nom) ? "." + ext : "") }); for (let i = 0; i < 6 && !pont.capture; i++) await wait(300); const g = pont.capture && await pont.capture; if (g) return { texte: dejaGarde(g) }; return { texte: A.nom + " : document enregistré (" + jsonCourt(r === undefined ? "ok" : r, 300).replace(/\s+/g, " ") + "). Dis à la personne sous quel nom ; il est dans l'application (Fichier > Ouvrir un récent) ou dans ses téléchargements." }; }
+    catch (e) { return { texte: "Enregistrement refusé par " + A.nom + " : " + (e && e.message || e) + ". Cherche la bonne commande avec « api_commandes » (requete « save | export »)." }; }
+  }
   const analyseParams = v => { if (v == null || v === "") return {}; if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } } return v && typeof v === "object" && !Array.isArray(v) ? v : null; };
   async function apiCraft(a, input) {
     let A = apiDe();
     if (!A) {      // application Craft connue mais encore en train de démarrer (WebAssembly) : on attend son serveur de commandes jusqu'à 45 s
       let connue = false; try { const m = dossierDe(frame.contentWindow.location.pathname); connue = !!(m && API_APPS[m]); } catch { /* page d'un autre site */ }
-      for (let i = 0; connue && !A && i < 90; i++) { await wait(500); A = apiDe(); }
+      const m = connue && dossierDe(frame.contentWindow.location.pathname);
+      for (let i = 0; connue && !A && i < 90 && !sansApi(m, i); i++) { await wait(500); A = apiDe(); }
     }
-    if (!A) return { texte: "Cette application n'offre pas (ou pas encore) de serveur de commandes dans ce navigateur : agis comme une personne avec « chercher », « cliquer », « taper » et « capture ». Si elle vient d'être ouverte, attends quelques secondes (elle démarre) puis réessaie." };
+    if (!A) return { texte: "Cette application n'a pas de commandes en arrière-plan : n'essaie plus les actions api_*. Passe par le clavier, bien plus rapide que la souris : « touche » (raccourcis) et « taper » ; " + (/ScoutDraft|CADCraft/.test((() => { try { return frame.contentWindow.location.pathname; } catch { return ""; } })()) ? "ici, clique UNE fois au milieu du dessin (pas dans la ligne de commande), puis tape tout le dessin en UN seul « taper », une réponse par ligne, avec de vrais retours à la ligne. Travaille en MÈTRES (les cotes sont alors bien lisibles). Après le premier point d'une commande, écris # devant les coordonnées absolues, sinon elles sont lues comme un déplacement. Modèle vérifié : DIMDEC / 2 / RECTANG / 0,0 / #2,1 / DIMALIGNED / 0,0 / #2,0 / #1,-0.4 / DIMALIGNED / 2,0 / #2,1 / #2.4,0.5 / TEXT / 0,1.3 / 0.15 / 0 / Titre du plan / (ligne vide) / ZOOM / E (chaque « / » est un retour à la ligne). Tout effacer : ERASE, ALL, ligne vide. Puis une seule capture et « enregistrer »." : /\/Figma\//.test((() => { try { return frame.contentWindow.location.pathname; } catch { return ""; } })()) ? "ici, ne règle JAMAIS les tailles dans le panneau de droite : dessine directement à la bonne place, à l'intérieur du cadre. Touche f puis glisser (x 430 à 670, y 100 à 540) = écran ; touche r puis glisser dans ce cadre = bouton (une fois par bouton) ; touche t, cliquer dans le bouton, taper, Escape = texte. Une capture à la fin, puis « enregistrer »." : "clique seulement pour choisir un endroit, avec une « capture » de temps en temps. Si la personne veut surtout le résultat (affiche, visuel, mise en page), Illustrator, Word ou PowerPoint ont des commandes et feront mieux : utilise-les, en le disant en une phrase.") };
     const api = A.api, appel = (m, p) => typeof api.request === "function" ? delai(api.request(m, p), 35000) : Promise.reject(new Error("cette application n'a pas la méthode « " + m + " »"));
     const params = analyseParams(input.parametres); if (params === null) return { texte: "« parametres » doit être un objet JSON (ex. {\"text\": \"Bonjour\"})." };
     const exec1c = async (cmd, p) => {
@@ -441,7 +510,11 @@
       if (a === "api_commandes") {
         const liste = await (typeof api.commands === "function" ? delai(api.commands(), 35000) : appel("engine.commands", {}));
         const arr = Array.isArray(liste) ? liste : (liste && (liste.commands || liste.list)) || [], q = norm2(input.requete);
-        const ok = arr.filter(c => !q || ["id", "label", "location", "name", "description"].some(k => c && typeof c[k] === "string" && norm2(c[k]).includes(q))).slice(0, 80);
+        // Plusieurs recherches d'un coup (« fond | texte | aligner ») ; pour chacune, l'expression entière d'abord, sinon les commandes qui ont le plus de ses mots
+        const texteDe = c => ["id", "label", "location", "name", "description"].map(k => c && typeof c[k] === "string" ? norm2(c[k]) : "").join(" ");
+        const chercher = (r, max) => { const exact = arr.filter(c => texteDe(c).includes(r)); if (exact.length) return exact.slice(0, max); const mots = r.split(/[^a-z0-9]+/).filter(m => m.length > 2); return arr.map(c => { const t = texteDe(c); return [mots.filter(m => t.includes(m)).length, c]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, Math.min(20, max)).map(x => x[1]); };
+        const demandes = String(input.requete || "").split("|").map(norm2).map(x => x.trim()).filter(Boolean).slice(0, 8);
+        const ok = q ? [...new Set(demandes.flatMap(r => chercher(r, demandes.length > 1 ? 25 : 60)))].slice(0, 90) : arr.slice(0, 80);
         const lignes = ok.map(c => (c.id || c.name || "?") + (c.label ? " — " + c.label : "") + (c.location ? " (" + c.location + ")" : "") + (c.params ? " params: " + jsonCourt(c.params, 160).replace(/\s+/g, " ") : ""));
         return { texte: A.nom + " : " + arr.length + " commandes" + (q ? ", " + ok.length + " correspondent à « " + input.requete + " »" : "") + ".\n" + lignes.join("\n") + (ok.length === 80 ? "\n… (80 premières : précise « requete »)" : "") };
       }
@@ -459,14 +532,14 @@
       }
       if (a === "api_executer") {
         const cmd = String(input.commande || ""), r = await exec1c(cmd, params); pont.touche = true;
-        return { texte: A.nom + " — « " + cmd + " » exécutée :\n" + jsonCourt(r === undefined ? "ok" : r, 12000) };
+        return { texte: A.nom + " — « " + cmd + " » exécutée :\n" + jsonCourt(r === undefined ? "ok" : remettre(r), 14000) };
       }
       if (a === "api_lot") {
         const lot = Array.isArray(input.commandes) ? input.commandes.slice(0, 60) : null; if (!lot || !lot.length) return { texte: "« commandes » : liste de {commande, parametres} (60 au plus)." };
         const sortie = []; let echec = false;
         for (const c of lot) {
           const cmd = String(c && c.commande || ""), p = analyseParams(c && c.parametres);
-          try { if (p === null) throw new Error("parametres invalides"); const r = await exec1c(cmd, p); pont.touche = true; sortie.push("✓ " + cmd + (r === undefined || r === null ? "" : " → " + jsonCourt(r, 300).replace(/\s+/g, " "))); }
+          try { if (p === null) throw new Error("parametres invalides"); const r = await exec1c(cmd, p); pont.touche = true; sortie.push("✓ " + cmd + (r === undefined || r === null ? "" : " → " + jsonCourt(remettre(r), Math.max(400, Math.round(14000 / lot.length))).replace(/\s+/g, " "))); }
           catch (e) { sortie.push("✗ " + cmd + " : " + (e && e.message || e)); echec = true; if (!input.continuer) break; }
         }
         return { texte: A.nom + " — lot de " + lot.length + " commandes" + (echec ? " (arrêté à la première erreur ; continuer=true pour poursuivre)" : " : tout est passé") + " :\n" + sortie.join("\n") };
@@ -479,7 +552,7 @@
   async function exec(input, ctx) {
     const a = String((input && input.action) || "");
     const r = await exec1(input, ctx);
-    return /^(ouvrir|cliquer|taper|touche|glisser|defiler|saisir|api_executer|api_lot)$/.test(a) ? avecVue(r) : r;
+    return /^(ouvrir|cliquer|taper|touche|glisser|defiler|saisir|api_lot)$/.test(a) ? avecVue(r) : r;
   }
   async function exec1(input, ctx) {
     const a = String((input && input.action) || "");
@@ -494,6 +567,9 @@
         if (!input.nouveau && frame && frame.isConnected && docOf()) { try { if (base(new URL(frame.contentWindow.location.href)) === base(u)) { pont.touche = true; return { texte: "Application déjà ouverte : son contenu actuel est conservé (le fichier de la conversation reste enregistré). Utilise-la directement ; pour repartir d'un document vide, rouvre avec nouveau=true.\n\n" + snapshot() }; } } catch { /* autre page : on rouvre */ } }
         pont.pret = false; pont.appli = ""; pont.attente = null; pont.sale = false; pont.touche = true; pont.dernier = null;
         frame = ctx.mount(u.href, String(input.app)); await loaded(frame); await wait(1500);
+        // l'application vit sur un autre site : le navigateur interdit d'y agir. Inutile d'essayer pendant des minutes.
+        let ailleurs = false; try { void frame.contentWindow.location.href; } catch { ailleurs = true; }
+        if (ailleurs) return { texte: "« " + String(input.app) + " » est affichée à la personne, mais elle est hébergée sur un autre site : le navigateur t'interdit d'y agir. Ne réessaie pas et ne fais pas de signalement. Dis-le en une phrase, puis guide la personne pas à pas (elle a l'application sous les yeux) ou fais le travail autrement si une autre application convient." };
         let panne = await attendreDemarrage(u);
         if (panne) { frame = ctx.mount(u.href, String(input.app)); await loaded(frame); await wait(1500); panne = await attendreDemarrage(u); }   // un second essai suffit souvent
         if (panne) return { texte: "L'application n'a pas pu démarrer sur l'appareil de la personne, même au second essai (" + panne + "). N'insiste pas : dis-le simplement, conseille de fermer les autres onglets ou d'essayer un autre navigateur, et donne le résultat autrement (dans ta réponse ou en artefact)." };
@@ -509,6 +585,20 @@
       }
       if (a === "fermer") { hideCursor(); ctx.unmount(); frame = null; els = []; return { texte: "Application fermée." }; }
       if (a === "enregistrer") {
+        const voulu = String(input.nom || input.texte || "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80); if (voulu && frame) nomVoulu = { f: frame, n: voulu };
+        if (frame && frame.isConnected && !frame.isHote && !pont.appli && !apiDe() && docOf()) {   // ni pont ni commandes (Photoshop, Figma, InDesign…) : le raccourci de l'application, son fichier est gardé dans la conversation
+          pont.garder = Date.now() + 120000; pont.capture = null;      // si une fenêtre demande un nom, le fichier peut n'arriver qu'aux actions suivantes
+          await exec1({ action: "touche", touche: "Escape Escape Ctrl+S" }, ctx);   // Échap valide d'abord le texte ou le champ en cours
+          for (let i = 0; i < 8 && !pont.capture; i++) await wait(500);
+          if (!pont.capture) {      // après un champ de réglage (taille du texte d'InDesign), l'application n'écoute plus le clavier avant un vrai clic : zone vide de la barre du haut
+            const h = docOf(), vx = Math.round(h.defaultView.innerWidth * 0.45);
+            await exec1({ action: "cliquer", x: vx, y: 16 }, ctx); await exec1({ action: "touche", touche: "Ctrl+S" }, ctx);
+            for (let i = 0; i < 10 && !pont.capture; i++) await wait(500);
+          }
+          const g = pont.capture && await pont.capture; if (g) return { texte: dejaGarde(g) };
+          return { texte: "Raccourci d'enregistrement envoyé, mais aucun fichier n'est encore sorti. Regarde la capture : si une fenêtre s'est ouverte, complète-la puis valide (Entrée ou bouton) ; le fichier sera alors gardé sous ta réponse. Ne dis pas qu'il est enregistré avant d'en être sûr." };
+        }
+        if (frame && frame.isConnected && !pont.appli && apiDe()) return enregistrerNatif(input);
         if (!frame || !frame.isConnected || !pont.appli) return { texte: "Aucun document d'application ouvert : rien à enregistrer. (Si tu viens de créer un document, il est déjà gardé dans la conversation.)" };
         await attendrePret(8000);
         let f = await sauverDoc(input.msg || null).catch(() => null); if (!f) { await wait(1500); f = await sauverDoc(input.msg || null).catch(() => null); }
@@ -578,7 +668,7 @@
         if (input.cible == null) {
           const x = +input.x, y = +input.y; await cursorAt(x, y, true);
           const B = { button: bouton, buttons: bouton === 2 ? 2 : 1, shiftKey: !!input.maj, ctrlKey: !!input.ctrl, metaKey: false, altKey: false };
-          pointer(d, "pointermove", x, y); pointer(d, "mousemove", x, y);
+          pointer(d, "pointermove", x, y); pointer(d, "mousemove", x, y); await images(1);
           for (let i = 0; i < nbClics; i++) { pointer(d, "pointerdown", x, y, B); pointer(d, "mousedown", x, y, B); pointer(d, "pointerup", x, y, { button: bouton, buttons: 0, shiftKey: !!input.maj, ctrlKey: !!input.ctrl }); pointer(d, "mouseup", x, y, { button: bouton, buttons: 0, shiftKey: !!input.maj, ctrlKey: !!input.ctrl }); pointer(d, bouton === 2 ? "contextmenu" : "click", x, y, { button: bouton, detail: i + 1, shiftKey: !!input.maj, ctrlKey: !!input.ctrl }); }
           if (double) pointer(d, "dblclick", x, y, { detail: 2 });
           await wait(900);
@@ -594,8 +684,11 @@
         const x1 = +input.x, y1 = +input.y, x2 = +input.x2, y2 = +input.y2;
         if (![x1, y1, x2, y2].every(isFinite)) return { texte: "Indique x, y (départ) et x2, y2 (arrivée)." };
         const t0 = d.elementFromPoint(x1, y1); if (t0 && DANGER.test(label(t0))) return { texte: "Refusé : élément réservé à la personne." };
-        await cursorAt(x1, y1, true); pointer(d, "pointerdown", x1, y1, { buttons: 1 }); pointer(d, "mousedown", x1, y1, { buttons: 1 });
-        const n = 12; for (let i = 1; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; pointer(d, "pointermove", x, y, { buttons: 1 }); pointer(d, "mousemove", x, y, { buttons: 1 }); if (cursor) { const r = frame.getBoundingClientRect(); cursor.style.transition = "none"; cursor.style.transform = "translate(" + (r.left + x) + "px," + (r.top + y) + "px)"; } await wait(30); }
+        await cursorAt(x1, y1, true);
+        pointer(d, "pointermove", x1, y1, { buttons: 0 }); pointer(d, "mousemove", x1, y1, { buttons: 0 }); await images(2);   // comme une vraie souris : arriver au point avant d'appuyer, sinon Figma ne dessine rien
+        pointer(d, "pointerdown", x1, y1, { buttons: 1 }); pointer(d, "mousedown", x1, y1, { buttons: 1 }); await images(2);
+        const n = 12; for (let i = 1; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; pointer(d, "pointermove", x, y, { buttons: 1 }); pointer(d, "mousemove", x, y, { buttons: 1 }); if (cursor) { const r = frame.getBoundingClientRect(); cursor.style.transition = "none"; cursor.style.transform = "translate(" + (r.left + x) + "px," + (r.top + y) + "px)"; } await wait(30); if (i % 4 === 0) await images(1); }
+        await images(2);
         if (cursor) cursor.style.transition = "transform .45s cubic-bezier(.3,.7,.3,1)";
         pointer(d, "pointerup", x2, y2, { buttons: 0 }); pointer(d, "mouseup", x2, y2, { buttons: 0 }); await wait(700);
         return { texte: "Glissé de (" + x1 + ", " + y1 + ") à (" + x2 + ", " + y2 + ").\n\n" + snapshot() };
@@ -608,7 +701,7 @@
         for (const k of suite) if (k.refus) return { texte: "Refusé : " + k.refus };
         const lent = !!d.querySelector("canvas");
         for (let n = 0; n < fois; n++) for (const k of suite) {
-          const t = d.activeElement && d.activeElement !== d.body ? d.activeElement : (d.querySelector("canvas") || d.body);
+          await clavier(d); const t = d.activeElement && d.activeElement !== d.body ? d.activeElement : (d.querySelector("canvas") || d.body);
           const o = { key: k.key, code: k.code, keyCode: k.kc, which: k.kc, bubbles: true, cancelable: true, composed: true, ctrlKey: k.ctrl, shiftKey: k.shift, altKey: k.alt, metaKey: k.meta };
           t.dispatchEvent(new w.KeyboardEvent("keydown", o));
           if (k.imprimable && !k.ctrl && !k.alt && !k.meta && /^(INPUT|TEXTAREA)$/.test(t.tagName)) { /* une lettre seule se tape avec « taper » */ }
@@ -621,6 +714,7 @@
         // Frappe au clavier, lettre par lettre, là où se trouve le curseur (cellule d'un tableur, champ, zone de dessin…)
         // Une IA écrit parfois « \\n » ou « \\t » comme deux caractères au lieu d'un retour à la ligne ou d'une tabulation : on les convertit
         const txt = String(input.texte == null ? "" : input.texte).replace(/\\r\\n|\\n|\\r/g, "\n").replace(/\\t/g, "\t").slice(0, 5000); if (!txt) return { texte: "Indique le texte à taper." };
+        await clavier(d);
         let t = d.activeElement && d.activeElement !== d.body ? d.activeElement : (d.querySelector("canvas") || d.body);
         if ((t.type || "").toLowerCase() === "password") return { texte: "Refusé : jamais de mot de passe." };
         const champ = x => x && (x.tagName === "INPUT" || x.tagName === "TEXTAREA" || x.isContentEditable), lent = !!d.querySelector("canvas");
@@ -658,9 +752,9 @@
     } catch (e) { return { texte: "Erreur pendant l'action : " + (e && e.message || e) }; }
   }
 
-  const CONSIGNES_API = " SERVEUR DE COMMANDES NATIF (applications Craft : Word, Excel, PowerPoint, PDF, Photoshop, Premiere, Illustrator, InDesign, Lightroom, Figma, Substance Painter, After Effects, Pro Tools, CADCraft, SoLeadWorks) : c'est le même canal que le serveur MCP de chaque application. Dès qu'une application est ouverte, PRÉFÈRE-LE aux clics : « api_commandes » (liste et recherche des commandes natives, avec requete), « api_inspecter » (état exact du document), « api_executer » (une commande : commande + parametres), « api_lot » (plusieurs commandes d'affilée), « api_requete » (méthode du canal : ui.inspect, ui.render, document.inspect…). C'est exact, rapide et vérifiable ; une commande refusée ne change rien au document. Méthode : 1) « ouvrir » ; 2) « api_inspecter » (si « aucun document ouvert », exécute file.new) ; 3) « api_commandes » avec requete pour trouver l'identifiant et les paramètres ; 4) « api_executer » ou « api_lot » ; 5) vérifie avec « api_inspecter » ou une « capture » ; 6) TOUJOURS, quand un document est créé ou modifié : termine par l'action « enregistrer » puis dis à la personne qu'elle le retrouve sous ton message avec les boutons « Ouvrir » (rouvre l'application avec le document) et « Télécharger » (le fichier), même si elle ferme le volet. Ne l'oublie jamais. Si la réponse dit que l'application n'offre pas de serveur de commandes, agis comme une personne (chercher, cliquer, taper). COMPÉTENCES DE CRÉATION (obligatoire) : avant de créer ou de mettre en forme un document (lettre, compte rendu, tableau, budget, diaporama, affiche, plan, photo, vidéo…), lis avec lire_fiche la fiche « comp-index-competences » puis celles qu'elle indique pour la demande (typographie française, hiérarchie, mise en page, couleurs de la fédération, commandes natives testées) et applique-les à la lettre : un document de ChatGDB doit toujours être élégant, aéré, cohérent et professionnel, jamais un texte brut. Les images : tu ne génères pas d'images toi-même ; propose au besoin à l'administrateur de les créer dans le Laboratoire (onglet Images).";
+  const CONSIGNES_API = " TU SAIS OUVRIR ET PILOTER les applications de l'intranet avec l'outil « application » : si la personne en nomme une, ouvre-la tout de suite et fais le travail dedans, enregistrement compris. Ne dis jamais que tu n'y as pas accès sans avoir essayé. COMMANDES EN ARRIÈRE-PLAN D'ABORD — règle qui passe avant tout le reste : la souris est le DERNIER recours, seulement quand aucune commande ne fait le travail. Prépare le document entier dans ta tête, cherche en une fois toutes les commandes utiles (api_commandes, requete « nouveau | texte | fond | aligner »), puis exécute-les dans un seul « api_lot » ; une capture à la fin pour juger le rendu comme un professionnel exigeant, une correction groupée si besoin, puis « enregistrer » avec un nom (texte). Vise moins de dix appels. Un résultat inachevé (texte non placé, marges oubliées, document vide) n'est pas acceptable : finis-le au lieu de l'annoncer à la personne. SERVEUR DE COMMANDES NATIF (applications Craft : Word, Excel, PowerPoint, PDF, Photoshop, Premiere, Illustrator, InDesign, Lightroom, Figma, Substance Painter, After Effects, Pro Tools, CADCraft, SoLeadWorks) : c'est le même canal que le serveur MCP de chaque application. Dès qu'une application est ouverte, PRÉFÈRE-LE aux clics : « api_commandes » (liste et recherche des commandes natives, avec requete), « api_inspecter » (état exact du document), « api_executer » (une commande : commande + parametres), « api_lot » (plusieurs commandes d'affilée), « api_requete » (méthode du canal : ui.inspect, ui.render, document.inspect…). C'est exact, rapide et vérifiable ; une commande refusée ne change rien au document. Méthode : 1) « ouvrir » ; 2) « api_inspecter » (si « aucun document ouvert », exécute file.new) ; 3) « api_commandes » avec requete pour trouver l'identifiant et les paramètres ; 4) « api_executer » ou « api_lot » ; 5) vérifie avec « api_inspecter » ou une « capture » ; 6) TOUJOURS, quand un document est créé ou modifié : termine par l'action « enregistrer » puis dis à la personne qu'elle le retrouve sous ton message avec les boutons « Ouvrir » (rouvre l'application avec le document) et « Télécharger » (le fichier), même si elle ferme le volet. Ne l'oublie jamais. Si la réponse dit que l'application n'offre pas de serveur de commandes, agis comme une personne (chercher, cliquer, taper). COMPÉTENCES DE CRÉATION (obligatoire) : avant de créer ou de mettre en forme un document (lettre, compte rendu, tableau, budget, diaporama, affiche, plan, photo, vidéo…), lis avec lire_fiche la fiche « comp-index-competences » puis celles qu'elle indique pour la demande (typographie française, hiérarchie, mise en page, couleurs de la fédération, commandes natives testées) et applique-les à la lettre : un document de ChatGDB doit toujours être élégant, aéré, cohérent et professionnel, jamais un texte brut. Les images : tu ne génères pas d'images toi-même ; propose au besoin à l'administrateur de les créer dans le Laboratoire (onglet Images).";
   // ScoutMap (« Cartes IGN ») offre le même canal de commandes que la suite Craft, et une vue partielle (carte seule) pour les artefacts
-  const CONSIGNES_SCOUTMAP = " CARTES IGN (ScoutMap) — ITINÉRAIRES RIGOUREUX : ouvre Cartes IGN avec « ouvrir » (« ScoutMap » ou « Cartes IGN », les deux marchent) puis agis par api_commandes, jamais à la souris. Pour une demande de parcours : 1) info.gr autour du lieu pour trouver les GR/PR qui passent à proximité, et info.poi pour les lieux à voir ; 2) si un GR convient (surtout pour une boucle), pose-le avec route.add_gr puis complète avec route.add ; sinon route.add avec le chemin le plus court ; 3) route.result puis route.analyse : annonce la distance et le dénivelé MESURÉS, jamais estimés, et compare l\'arrivée au coucher du soleil ; 4) si c\'est trop long ou trop raide, propose au chef une ou deux alternatives plus courtes. Ne dis jamais que tu ne peux pas garantir la distance : mesure-la. Dans un artefact, garde la carte en lecture seule (embed.spec) sauf si la personne veut la modifier. SUITE : après « ouvrir » Cartes IGN, utilise les actions natives : « api_commandes » (route.add avec query, coords ou lat/lon et mode chemin | droite | azimut ; route.add_azimuth avec azimut en degrés et distance en mètres ; route.result pour la distance et la durée ; library.list, library.show ; view.place ; map.base ; map.grid ; embed.spec…), « api_executer », « api_lot », « api_inspecter ». Pour MONTRER une carte dans un artefact (seulement la carte et des tracés de couleurs différentes, avec une légende), exécute « embed.spec » (ids de la bibliothèque, titre) : la réponse contient la balise artefact complète (type app, avec ses commandes natives, rien dans l’adresse) ; recopie-la telle quelle dans ta réponse.";
+  const CONSIGNES_SCOUTMAP = " CARTES IGN (ScoutMap) — tu es un préparateur de raid expert. Ouvre Cartes IGN (« ScoutMap » ou « Cartes IGN »), puis UNIQUEMENT des commandes natives (api_executer, api_lot), jamais la souris. Tu connais déjà ces commandes, ne perds pas de temps à les lister. ITINÉRAIRE : « route.propose » {depart, arrivee (vide = boucle), distance_km, denivele_max_m, passer_par: [lieux]} calcule en une fois jusqu'à trois tracés par les chemins, MESURÉS (distance, dénivelé, durée, part de chemin faite deux fois, lieux intéressants le long) et pose le meilleur ; compare-les vraiment à la demande et cite les lieux du parcours, « route.choose » {choix} pour en changer ; « route.analyse » {depart: HH:MM, date: AAAA-MM-JJ, pauses_min, allure_kmh} donne passages raides avec leur kilomètre, météo aux heures de marche, heure d'arrivée, marge avant la nuit, alertes. Suivre un GR : « info.gr » puis « route.add_gr ». Retoucher : « route.add », « route.add_azimuth », « route.result ». LIEUX : « info.poi » {query, rayon_km, type: tout|point_de_vue|patrimoine|eau|camping|refuge}. TERRAIN : « info.elevation » {points}, « info.weather » {query, date} (sert aussi à toute question de météo ou de gel : plus sûr que la recherche web), « info.sun » {query, date}. GRAND JEU : une zone se délimite avec de vraies limites, jamais au hasard : « game.zone_chemins » {points, nom} (bords sur des chemins visibles, le mieux pour des jeunes) ; « info.cadastre » {query, rayon_m, surface_min_ha, surface_max_ha} (donne pour chaque parcelle la distance à la route et à l'eau) puis « game.zone_cadastre » {parcelles: [id], nom} (terrain d'un propriétaire, limites légales) ; « game.add » type zone pour un tracé libre. Puis TOUJOURS « game.zone_check » {id} (surface, tour, relief, dangers dedans et à moins de 150 m, bâtiments) et corrige la zone si elle contient un danger. RÉPONSE : chiffres mesurés, jamais estimés ; signale ce qui dépasse la demande, le passage le plus raide, la météo et la marge avant la nuit ; si l'analyse montre un problème, change le tracé toi-même avant de répondre. Un contrôle incomplet se dit. Rappelle l'accord des propriétaires pour une zone de jeu. MONTRER : « embed.spec » {titre} renvoie la balise artefact complète : recopie-la telle quelle.";
   const CONSIGNES = "PILOTAGE DES APPLICATIONS — capacité RÉELLE et vérifiée, quelle que soit la fiche de l'application : avec l'outil « application », tu utilises les applications de l’intranet comme une personne (souris visible, clavier). Tu ne dis JAMAIS que tu ne peux pas agir dans une application avant d'avoir essayé. Méthode : 1) « ouvrir » ; tu reçois l'état et, pour une application dessinée (Excel, Word, PowerPoint, CAO, 3D…), une capture avec des repères tous les 100 px (coordonnées x, y de l'application). 2) Pour une page classique, « chercher » l'élément (texte d'un bouton, nom d'un champ) puis « cliquer » / « saisir » avec son numéro. 3) Pour une application dessinée, repère sur la capture la position du menu, de l'onglet ou de la cellule, « cliquer » en x, y, puis « taper » le texte (\\t = cellule de droite, \\n = ligne suivante) ; chaque action te renvoie une nouvelle capture : vérifie, corrige si besoin. Exemple dans un tableur : cliquer sur la cellule A1 puis un seul « taper » avec « Poste\\tMontant\\nTentes\\t120\\nNourriture\\t350\\n » remplit le tableau (selon le tableur, Entrée après Tab revient à la colonne de départ ; vérifie sur la capture et ajuste). Les formules s'écrivent comme dans Excel (=SOMME(B2:B3) ou =SUM(B2:B3)). 4) Dans le tableur (Excel), mets les données avec « classeur » (un seul appel pour tout un tableau, formules comprises) et relis-les avec « contenu » ; l'interface sert ensuite aux graphiques, tableaux croisés et mises en forme. RÈGLE ESSENTIELLE : pour appliquer un style, une police, une taille, une couleur, du gras, de l'italique, un souligné, un alignement… à un texte ou à des cellules, il faut d'abord les SÉLECTIONNER (sans sélection, rien ne change ou seul le texte tapé ensuite est concerné) ; c'est vrai dans Word, Excel, PowerPoint et toutes les applications. Vérifie sur la capture que la zone surlignée est exactement la bonne AVANT d'appliquer. SÉLECTIONNER : double-clic (cliquer avec clics = 2) sur un mot ; triple-clic (clics = 3) sur une ligne ou un paragraphe ; clic au début puis clic avec maj = true à la fin de la plage ; glisser du début à la fin ; au clavier : touche « Shift+ArrowRight » (avec fois = 12 pour 12 caractères), « Ctrl+Shift+ArrowRight » (mot par mot), « Shift+End » ou « Shift+Home » (jusqu'à la fin ou au début de la ligne), « Ctrl+Shift+End », « Ctrl+A » (tout). PLACER LE CURSEUR : clic à l'endroit voulu ; ou « Ctrl+Home » (début du document), « Ctrl+End » (fin), « Home » / « End » (début / fin de ligne), « ArrowUp », « ArrowDown », « ArrowLeft », « ArrowRight » (avec fois). Pour viser un caractère précis, fais une capture agrandie de la zone (x, y, x2, y2 : repères tous les 10 à 20 px), clique, puis vérifie sur une nouvelle capture agrandie où se trouve le curseur. ENTRÉE / RETOUR À LA LIGNE : action « touche » avec « Enter » (nouveau paragraphe, ou valide la cellule), ou un vrai saut de ligne dans « taper » ; n'écris JAMAIS les deux caractères antislash et n dans un texte. « Tab » passe à la cellule suivante ou indente. SUPPRIMER : « Backspace » ou « Delete » (avec fois), ou sélectionner puis « Delete ». ANNULER : « Ctrl+Z ». 5) Mise en forme, couleurs, graphiques, tableaux croisés : tout se fait par l'interface (sélectionner, cliquer le bouton du ruban ou chercher la commande avec la loupe en haut à droite, choisir dans la palette ou le dialogue), avec une capture de contrôle après chaque étape ; les menus sont dans la langue du navigateur de la personne, lis-les sur la capture. 6) Le fichier de travail reste enregistré dans la conversation : si l'application est déjà ouverte ou si un fichier existe, continue dessus sans le recréer. 7) Enchaîne PLUSIEURS actions d'affilée dans la même réponse (une capture de contrôle tous les quelques gestes suffit, pas après chacun), prends les initiatives et les décisions toi-même, ne demande pas de confirmation entre deux étapes et ne t'arrête que quand toute la tâche est faite ; si la fenêtre est étroite, utilise l'action « agrandir » ; pour repartir d'un projet vide, utilise le menu de l'application (Fichier > Nouveau) ; l'administrateur peut aussi te faire supprimer ou effacer des éléments dans l'application. Montre à la personne ce que tu fais, et termine par un résumé de ce qui est fait dans l'application (elle reste ouverte dans le volet).";
   // ---------- Injection de code dans l'application ouverte (réservé à l'administrateur, toujours déclenchée par un clic humain) ----------
   // Un <script> réel est posé dans le document de l'iframe (son propre window, pas celui de ChatGDB) : accès complet à cette page
@@ -682,6 +776,6 @@
     });
   }
 
-  window.GDBApps = { names, urlOf, parseSpec, makeFrame, lancerCommandes, exec, schema, consignes: () => CONSIGNES + CONSIGNES_API + CONSIGNES_SCOUTMAP, setAdmin: v => { admin = !!v; }, docOf, hasFrame: () => !!frame, injecter,
+  window.GDBApps = { names, urlOf, parseSpec, makeFrame, lancerCommandes, exec, schema, deplier, consignes: () => CONSIGNES_API + CONSIGNES_SCOUTMAP + " " + CONSIGNES, setAdmin: v => { admin = !!v; }, docOf, hasFrame: () => !!frame, injecter,
     setConv: (id, st) => { convId = id; stock = st || stock; }, fichierRecent, extras: extrasDuMessage, sauverDoc, rouvrir, telecharger, aTouche: () => pont.touche, remettre: () => { pont.touche = false; }, sale: () => pont.sale, pret: () => pont.pret && !!pont.appli, setFrame: f => { frame = f; }, hasFrame: () => !!frame, hideCursor, voir, voitEcran };
 })();

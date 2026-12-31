@@ -20,7 +20,7 @@
       if (!cadre) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/intranet/hub.css"; document.head.append(l); }   // style de l'en-tête, du rail et des onglets du portail (avant chatgdb.css : ChatGDB garde la main)
     })();
   </script>
-  <link rel="stylesheet" href="chatgdb.css?v=202612311700">
+  <link rel="stylesheet" href="chatgdb.css?v=202612312350">
   <link rel="stylesheet" href="charte.css?v=202612311700">
   <link rel="stylesheet" href="portail.css?v=202612010900">
 </head>
@@ -169,18 +169,24 @@
   </div>
 
   <aside class="art" id="art" aria-label="Artefact" hidden>
+    <!-- Une seule ligne fine, jamais de retour à la ligne : le contenu garde toute la place. Le reste est dans « … ». -->
     <div class="art-head">
       <span class="art-ico"><svg class="ic" id="art-ico"><use href="#i-file"/></svg></span>
       <div class="art-title"><b id="art-name"></b><small id="art-kind"></small></div>
-      <select id="art-ver" class="chip select" aria-label="Version" hidden></select>
-      <div class="seg" role="tablist"><button id="tab-prev" role="tab" type="button" aria-selected="true" title="Aperçu"><svg class="ic"><use href="#i-eye"/></svg> Aperçu</button><button id="tab-code" role="tab" type="button" aria-selected="false" title="Code"><svg class="ic"><use href="#i-code"/></svg> Code</button></div>
+      <select id="art-ver" class="select" aria-label="Version" hidden></select>
+      <button class="btn" id="art-reprendre" type="button" title="Repartir de cette version, sans rien effacer" hidden>Reprendre</button>
+      <div class="seg" role="tablist"><button id="tab-prev" role="tab" type="button" aria-selected="true" title="Aperçu" aria-label="Aperçu"><svg class="ic"><use href="#i-eye"/></svg></button><button id="tab-code" role="tab" type="button" aria-selected="false" title="Code" aria-label="Code"><svg class="ic"><use href="#i-code"/></svg></button></div>
       <button class="icon-btn" id="art-edit" type="button" title="Modifier le contenu" aria-label="Modifier" aria-pressed="false"><svg class="ic"><use href="#i-pencil"/></svg></button>
-      <button class="icon-btn danger" id="art-run" type="button" title="Exécuter ce code dans l’application ouverte (aperçu, réservé à l’administrateur)" aria-label="Exécuter dans l’application" hidden><svg class="ic"><use href="#i-play"/></svg></button>
-      <button class="icon-btn" id="art-copy" type="button" title="Copier" aria-label="Copier"><svg class="ic"><use href="#i-copy"/></svg></button>
-      <button class="icon-btn" id="art-print" type="button" title="Imprimer ou enregistrer en PDF" aria-label="Imprimer ou enregistrer en PDF" hidden><svg class="ic"><use href="#i-print"/></svg></button>
       <button class="icon-btn" id="art-dl" type="button" title="Télécharger" aria-label="Télécharger"><svg class="ic"><use href="#i-download"/></svg></button>
+      <button class="icon-btn" id="art-plus" type="button" title="Plus d’actions" aria-label="Plus d’actions" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></svg></button>
       <button class="icon-btn" id="art-full" type="button" title="Plein écran" aria-label="Plein écran"><svg class="ic"><use href="#i-expand"/></svg></button>
       <button class="icon-btn" id="art-close" type="button" title="Fermer" aria-label="Fermer l’artefact"><svg class="ic"><use href="#i-close"/></svg></button>
+      <div class="art-menu" id="art-menu" hidden>
+        <button id="art-copy" type="button"><svg class="ic"><use href="#i-copy"/></svg> Copier</button>
+        <button id="art-print" type="button" hidden><svg class="ic"><use href="#i-print"/></svg> Imprimer ou enregistrer en PDF</button>
+        <a id="art-ext" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-external"/></svg> Ouvrir dans un onglet</a>
+        <button id="art-run" type="button" title="Aperçu, réservé à l’administrateur" hidden><svg class="ic"><use href="#i-play"/></svg> Exécuter dans l’application ouverte</button>
+      </div>
     </div>
     <div class="art-body" id="art-body"></div>
   </aside>
@@ -288,13 +294,13 @@
 <script src="dictee.js?v=202611191800"></script>
 <script src="coloration.js?v=202611231800"></script>
 <script src="calcul.js?v=202612231900"></script>
-<script src="appframe.js?v=202612312000"></script>
+<script src="appframe.js?v=202612312350"></script>
 <script src="extraction.js?v=202612302100"></script>
 <script src="etapes.js?v=202612311700"></script>
 <script src="images-web.js?v=202612311200"></script>
 <script src="verification.js?v=202612311200"></script>
 <script src="charte.js?v=202612231800"></script>
 <script src="attente.js?v=202612310100"></script>
-  <script src="chatgdb.js?v=202612312000"></script>
+  <script src="chatgdb.js?v=202612312350"></script>
 </body>
 </html>

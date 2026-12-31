@@ -4,7 +4,7 @@ titre: ScoutMap (tuile Cartographie), cartes IGN pour raids et grands jeux
 theme: Applications
 type: application
 sources:
-  - titre: ScoutMap - historique des versions (2.27.0, 23/12/2026)
+  - titre: ScoutMap - historique des versions (4.5.0, 31/12/2026)
     url: https://github.com/fsggb/ScoutMap/blob/main/CHANGELOG.md
   - titre: ScoutMap - guide d'utilisation
     url: https://github.com/fsggb/ScoutMap/blob/main/docs/guide.md
@@ -23,7 +23,7 @@ ScoutMap (nom complet : IGR ScoutMap) prépare les sorties sur les cartes IGN :
 - **azimuts** : azimut, contre-azimut, distance, pour la course d'orientation ;
 - **grand jeu** : carte illustrée, équipes, bases, légende ;
 - **sur le terrain** : cartes hors connexion, position, boussole, partage entre chefs.
-La fiche décrit la version 2.27.0 du 23 décembre 2026.
+La fiche décrit la version 4.5.0 du 31 décembre 2026.
 
 ## Ouvrir ScoutMap
 - Adresse : https://fsggb.github.io/ScoutMap/
@@ -49,6 +49,16 @@ La carte occupe tout l'écran. Quatre onglets en bas : **Carte**, **Mes tracés*
 5. Lire le profil d'altitude, la marche « relief compris » et la nature du parcours (route, chemin, sentier).
 « Options du parcours » : plus rapide ou plus court, distance maximale. Réglages › Itinéraire : allure, ordre de passage libre, éviter de repasser par le même chemin.
 Carte dézoomée, le point se pose sur l'église du village ; clic droit › « Remettre à l'endroit où j'ai cliqué ».
+
+## Faire préparer la sortie par ChatGDB
+Demander par exemple : « Prépare une boucle de 12 km au départ de Vézelay, moins de 350 m de montée, samedi, départ 9 h ». ChatGDB ouvre ScoutMap et :
+- propose jusqu'à trois itinéraires par les chemins, **mesurés** (distance, dénivelé, lieux intéressants) ;
+- contrôle les passages raides, la météo aux heures de marche et la marge avant la nuit ;
+- trace une **zone de grand jeu** le long de vrais chemins ou sur les limites du cadastre, puis vérifie les dangers (routes, eau, falaises, bâtiments).
+L'accord du propriétaire reste nécessaire, et le chef vérifie toujours sur place.
+
+## Envoyer une carte en page HTML
+Fichier › Enregistrer (`Ctrl` + `S`) crée une page web .html : ce fichier s'ouvre partout avec la carte IGN (connexion nécessaire). L'autorisation inscrite dans le fichier dure un an et couvre seulement la zone du travail. Une page exportée avant la version 4.5.0 est à exporter de nouveau.
 
 ## Azimuts et épreuve à la boussole
 - Bouton **Azimut** : le point suivant est relié en ligne droite, avec azimut, contre-azimut et distance. On peut mélanger chemins et azimuts dans un même parcours.

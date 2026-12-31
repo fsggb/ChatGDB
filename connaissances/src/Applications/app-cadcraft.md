@@ -59,6 +59,14 @@ Exemple : `line 0,0 @10,0 @0,5 c` (triangle fermé), `circle 5,2 1`, `offset 0.2
 5. Créer une présentation (espace papier) avec une fenêtre à l'échelle, puis Fichier › « Exporter en PDF… » (ou `EXPORTPDF`) : le PDF se télécharge.
 6. Enregistrer (`Ctrl+S`) en DXF, souvent.
 
+### Dessiner au clavier, sans erreur (vérifié le 31/12/2026)
+Cliquer une fois dans le dessin, puis taper chaque ligne suivie de Entrée. Travailler en mètres : les cotes sont lisibles tout de suite.
+- Après le premier point, mettre `#` devant les coordonnées : `#2,1` est une position, `2,1` est un déplacement.
+- Rectangle de 2 m sur 1 m : `RECTANG`, `0,0`, `#2,1`.
+- Cote du bas : `DIMALIGNED`, `0,0`, `#2,0`, `#1,-0.4`. Cote de droite : `DIMALIGNED`, `2,0`, `#2,1`, `#2.4,0.5`.
+- Deux chiffres après la virgule : `DIMDEC`, `2`. Titre : `TEXT`, position, hauteur `0.15`, angle `0`, texte, puis Entrée seule.
+- Tout voir : `ZOOM`, `E`. Tout effacer : `ERASE`, `ALL`, puis Entrée seule.
+
 ## Fichiers
 - **DXF** : lecture R12 à 2018 (ASCII et binaire), écriture R2000, avec styles de cotes, tableaux, contraintes.
 - **DWG** : **pas dans le navigateur**, ni à l'ouverture ni à l'enregistrement. La version de l'intranet travaille en DXF.
