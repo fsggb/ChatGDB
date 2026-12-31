@@ -16,7 +16,7 @@ resume: Mes fichiers est l'espace personnel de chaque membre sur l'intranet. On 
 - Dans chaque application : bouton **Mes fichiers** en haut à gauche. Il montre les fichiers de cette application.
 
 ## Ce qui y arrive
-- Ce que l'on enregistre dans une application ouverte depuis l'intranet (Ctrl+S). After Effects : bouton « Enregistrer » en haut.
+- Ce que l'on enregistre dans une application ouverte depuis l'intranet (Ctrl+S). After Effects et Lightroom : bouton « Enregistrer » en haut. Lightroom garde la photo retouchée à côté de l'original.
 - Chaque document créé par ChatGDB, au nom de la personne.
 - Un export (image, vidéo, son) part dans les téléchargements de l'appareil.
 

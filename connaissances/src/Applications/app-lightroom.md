@@ -18,7 +18,7 @@ Chambre noire numérique libre (MIT/Apache, équipe ArtCraft / storytold), au fo
 
 ## Ouvrir LightCraft
 - Dans l'intranet : https://fsggb.github.io/intranet/Lightroom/ (tuile « Lightroom », rubrique Création). Ce n'est pas Adobe Lightroom.
-- Sans compte, sans cloud. Dans le navigateur, la bibliothèque est gardée dans le stockage du navigateur et les exports sont téléchargés.
+- Sans compte, sans cloud. Dans le navigateur, la bibliothèque est gardée dans le stockage du navigateur. Avec un compte de l'intranet, la photo retouchée se garde dans « Mes fichiers » par le bouton **Enregistrer** en haut ; sinon elle est téléchargée.
 - Interface en français. Des photos de démonstration sont présentes au départ. Version servie au 23/12/2026 : 0.23.0.
 
 ## Fonctions principales
@@ -36,7 +36,7 @@ Chambre noire numérique libre (MIT/Apache, équipe ArtCraft / storytold), au fo
 2. Les parcourir et noter (0 à 5 étoiles), marquer les choix (P) et les rejets (X).
 3. Filtrer sur les choix ; corriger une photo (Lumière, Couleur), puis copier/synchroniser ses réglages sur les photos de la même série.
 4. Recadrer, appliquer éventuellement un préréglage.
-5. Exporter en JPEG (taille, qualité, nommage, filigrane texte possible) : les fichiers sont téléchargés.
+5. Choisir la ou les photos, puis cliquer sur **Enregistrer** en haut : elles vont dans « Mes fichiers » (JPEG, taille réelle). Pour choisir la taille, la qualité ou un filigrane : Fichier > Exporter… ; le champ « Dossier » doit être rempli, y écrire n'importe quel nom.
 
 ## Formats
 - Ouvre : RAW (DNG, Canon CR2/CR3, Sony ARW, Nikon NEF, Fujifilm RAF, Panasonic RW2, Pentax PEF, Olympus ORF…), JPEG, PNG, TIFF, WebP, composites PSD, JPEG XL, GIF (première image), BMP.
@@ -54,6 +54,7 @@ Chambre noire numérique libre (MIT/Apache, équipe ArtCraft / storytold), au fo
 La bibliothèque ne suit pas d'un appareil à l'autre. Fichier > **Sauvegarder la bibliothèque…** crée un fichier ; sur l'autre ordinateur, Fichier > **Restaurer la bibliothèque depuis une sauvegarde…**.
 
 ## Problèmes fréquents et solutions
+- **Le bouton Exporter ne fait rien.** Le champ « Dossier », en bas de la fenêtre, est vide : y écrire un nom, ou utiliser le bouton Enregistrer en haut.
 - **Je ne retrouve pas mes photos.** Elles sont liées à ce navigateur, sur cet appareil et à cette adresse de l'intranet : rouvrir au même endroit, sinon restaurer une sauvegarde.
 - **L'application refuse de s'ouvrir deux fois.** Un seul onglet à la fois : fermer l'autre.
 - **Des photos inconnues apparaissent.** Ce sont les photos de démonstration ; on peut les supprimer.
