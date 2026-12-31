@@ -24,11 +24,12 @@
     ["Cygne", [[4, 5.5, 3], [14, 9, 2], [25, 13.5, 1], [36, 18, 2], [19.5, 2.5, 1], [10, 17, 2]], "0-1-2-3 4-1-5"],
     ["Lion", [[9, 18, 3], [8.5, 12, 1], [12.5, 8, 2], [11.5, 3.5, 1], [5.5, 3, 1], [28, 8.5, 2], [36.5, 14, 3], [27.5, 15, 1]], "0-1-2-3-4 2-5-6-7-0"]
   ];
-  const etoile = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r * .42 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(2) + " " + (y + q * Math.sin(a)).toFixed(2); } return d + "z"; };
+  // Étincelle fine à quatre branches, creusée vers le centre (la verticale un peu plus longue)
+  const etoile = (x, y, r) => { const l = r * .78, c = r * .09, f = v => v.toFixed(2); return `M${f(x)} ${f(y - r)}Q${f(x + c)} ${f(y - c)} ${f(x + l)} ${f(y)}Q${f(x + c)} ${f(y + c)} ${f(x)} ${f(y + r)}Q${f(x - c)} ${f(y + c)} ${f(x - l)} ${f(y)}Q${f(x - c)} ${f(y - c)} ${f(x)} ${f(y - r)}z`; };
   const constellation = cle => {
     const [nom, E, traits] = CIEL[[...String(cle || "")].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEL.length];
     return '<svg class="ciel" viewBox="0 0 40 23" role="img" aria-label="' + nom + '"><title>' + nom + '</title><path class="traits" d="' + traits.split(" ").map(l => "M" + l.split("-").map(k => E[k][0] + " " + E[k][1]).join("L")).join("") + '"/>'
-      + E.map(([x, y, m], i) => `<path class="e" d="${etoile(x, y, 1.5 + m * .42)}" style="animation-delay:${(i * 2.4 / E.length).toFixed(2)}s"/>`).join("") + "</svg>";
+      + E.map(([x, y, m], i) => `<path class="e" d="${etoile(x, y, 2.1 + m * .55)}" style="animation-delay:${(i * 2.4 / E.length).toFixed(2)}s"/>`).join("") + "</svg>";
   };
   const temps = ms => { const s = Math.round(ms / 1000); return s < 1 ? "" : s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60 ? s % 60 + " s" : ""); };
   function resume(g) {

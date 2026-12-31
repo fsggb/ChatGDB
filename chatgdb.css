@@ -219,9 +219,9 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 .pas ol{list-style:none;margin:2px 0 4px 7px;padding:2px 0 2px 14px;border-left:1px solid var(--line)}.pas li{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:4px 0;line-height:1.4}.pas li .quoi{overflow-wrap:anywhere}.pas li.encours .quoi{color:var(--text)}
 .pas li .liens,.pas li pre{grid-column:2/-1;margin:4px 0 0}.pas .liens a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-size:12.5px;padding:1px 0}.pas li pre{max-height:150px;overflow:auto;padding:8px 10px;border-radius:8px;background:var(--code);color:var(--text);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .encours-ligne{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13.5px;color:var(--mute)}.encours-ligne>span:first-child{display:inline-flex}.encours-ligne .quoi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ciel{width:44px;height:25px;overflow:visible;--et:#a8812e;--lueur:rgba(198,162,78,.9);filter:drop-shadow(0 0 1.2px var(--lueur))}.app[data-theme=dark] .ciel{--et:#ffe9ad;--lueur:rgba(255,214,120,.95)}
-.ciel .traits{fill:none;stroke:var(--et);stroke-width:.5;opacity:.28}.ciel .e{fill:var(--et);opacity:.38;transform-box:fill-box;transform-origin:center;animation:etoile 2.4s ease-in-out infinite}
-@keyframes etoile{0%,50%,100%{opacity:.38;transform:none}18%{opacity:1;transform:scale(1.6)}}
+.ciel{width:46px;height:27px;overflow:visible;--et:#b98a1e;--vif:#e0a712;--lueur:rgba(240,180,40,.85)}.app[data-theme=dark] .ciel{--et:#e9cf8a;--vif:#fffaf0;--lueur:rgba(255,220,130,1)}
+.ciel .traits{fill:none;stroke:var(--et);stroke-width:.35;opacity:.22}.ciel .e{fill:var(--et);opacity:.5;transform-box:fill-box;transform-origin:center;animation:etincelle 2.4s ease-in-out infinite}
+@keyframes etincelle{0%,46%,100%{opacity:.5;transform:none}18%{opacity:1;fill:var(--vif);transform:scale(1.75);filter:drop-shadow(0 0 1px var(--lueur)) drop-shadow(0 0 2.4px var(--lueur))}}
 
 /* cartes de propositions : aide, dépôt en bibliothèque */
 .proposal.aide textarea,.proposal.aide input[type=text]{width:100%;margin:6px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:var(--text)}.proposal.aide textarea{min-height:170px;resize:vertical}
