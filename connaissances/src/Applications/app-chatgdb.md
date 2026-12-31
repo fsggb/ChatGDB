@@ -30,6 +30,8 @@ ChatGDB répond aux questions de fond et prépare des documents. Un outil en pan
 
 ## Interface
 Calquée sur Claude, avec une conversation façon messagerie : **vos messages à droite**, ceux de ChatGDB **à gauche**, chacun dans sa bulle, avec l'heure et, sous chaque réponse, sa **durée** (« Réponse en 6,4 s »). Les réponses s'affichent **au fil de l'eau**, mot à mot, avec un compteur de secondes pendant que ChatGDB travaille.
+
+Pendant qu'il travaille, ChatGDB montre **ses étapes au fur et à mesure**, entre les passages de texte : recherches web, fiches lues, calculs, images regardées, contrôle du résultat. Un clic sur la ligne la déplie (liens trouvés, code du calcul, images) ; un clic sur une vignette l'agrandit. Les sept étoiles de la Grande Ourse s'allument tour à tour tant qu'une étape est en cours.
 - **Barre latérale** : Nouvelle conversation, Rechercher, Artefacts, Toutes les conversations, conversations récentes (épinglage, export). Les conversations sont gardées sur l'appareil.
 - **Zone de saisie** : texte, bouton trombone (pièces jointes), micro (dictée), bouton « Recherche web », choix du modèle, du niveau de réflexion et de la recherche.
 - **Volet d'artefact** à droite : documents, pages web interactives, schémas SVG, tableaux, code, avec versions, copie, téléchargement, plein écran, et un onglet **Modifier** (voir plus bas).

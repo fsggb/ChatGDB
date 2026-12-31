@@ -92,8 +92,8 @@
     code: { ico: "code", label: "Code", ext: "txt", mime: "text/plain" },
     app: { ico: "layers", label: "Application de l’intranet", ext: "json", mime: "application/json" }
   };
-  function parse(text) {
-    const segs = []; let last = 0, n = 0; const re = /<artifact\b([^>]*)>([\s\S]*?)(?:<\/artifact>|$)/g; let m;
+  function parse(text, n = 0) {
+    const segs = []; let last = 0; const re = /<artifact\b([^>]*)>([\s\S]*?)(?:<\/artifact>|$)/g; let m;
     while ((m = re.exec(text || ""))) {
       if (m.index > last) segs.push({ t: "text", v: text.slice(last, m.index) });
       const at = {}; m[1].replace(/(\w+)="([^"]*)"/g, (_, k, v) => at[k] = v);
@@ -177,7 +177,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   let convs = store.get(KEY, []).filter(c => c && Array.isArray(c.messages));
   convs.forEach(c => c.messages.forEach((m, i) => { if (!m.id) m.id = "m" + (c.id || "x") + "-" + i; }));
   let current = null, openArtId = null, openArtVer = 0, tab = "prev", busy = false, live = !!CFG.live, abort = null, pending = [], webOn = prefs.web;
-  let isAdmin = false, view = "chat", liveSteps = [], closedMsg = "";
+  let isAdmin = false, view = "chat", liveSteps = [], liveId = "", activite = "ChatGDB réfléchit…", closedMsg = "";
+  const E = window.GDBEtapes;
   const persist = () => store.set(KEY, convs.slice(0, 100));
   const uid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -453,19 +454,18 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     m.atts.forEach(a => box.append(a.t ? el("img", { className: "thumb", src: a.t, alt: a.n }) : el("span", { className: "filechip", innerHTML: ic("file") + esc(a.n) })));
     return box;
   }
-  function stepsBlock(steps, liveMode) {
-    if (!steps || !steps.length) return null;
-    const d = el("details", { className: "steps" + (liveMode ? " live" : "") }); if (liveMode) d.open = true;
-    d.append(el("summary", { innerHTML: ic("steps") + (liveMode ? "ChatGDB travaille… " + steps.length + " étape" + (steps.length > 1 ? "s" : "") : "Étapes de la réponse (" + steps.length + ")") + ic("chevd", "chev sm") }));
-    const ol = el("ol"); steps.forEach(s => ol.append(el("li", { className: s.k, textContent: s.t }))); d.append(ol); return d;
-  }
   function botBody(m, conv) {
     const body = el("div", { className: "body" });
     if (m.degrade) body.append(el("div", { className: "degrade", textContent: m.degrade }));
-    const sb = stepsBlock(m.steps && m.steps.length > 2 ? m.steps : null, false); if (sb) body.append(sb);
     curSources = m.sources || [];
-    const wrap = el("div", { className: "md" });
-    parse(m.text).forEach(s => {
+    const morceaux = E.fil(m.text, m.steps); let sansId = 0, wrap;
+    // texte, phrases d'annonce et étapes dans l'ordre où ils sont arrivés (etapes.js)
+    morceaux.forEach((q, rang) => {
+    if (q.groupe) { body.append(E.groupe(q.groupe, { el, ic, cle: m.id + ":" + q.i, courant: !!m.vif && rang === morceaux.length - 1, lire: k => idb.get(k) })); return; }
+    wrap = el("div", { className: "md" }); body.append(wrap);
+    if (q.dit) { wrap.classList.add("dit"); wrap.innerHTML = md(q.dit); return; }
+    parse(q.texte, sansId).forEach(s => {
+      if (s.t === "art" && /^a\d+$/.test(s.id)) sansId++;
       if (s.t === "text") { if (s.v.trim()) wrap.insertAdjacentHTML("beforeend", md(s.v)); return; }
       const k = KINDS[s.type], vers = versionsOf(conv, s.id), idx = Math.max(0, vers.findIndex(x => x.msg === m));
       const card = el("button", { className: "afc" + (openArtId === s.id ? " on" : ""), type: "button" },
@@ -483,7 +483,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         }
       }
     });
-    body.append(wrap);
+    });
     if (m.sources && m.sources.length) { const src = el("div", { className: "sources" }); m.sources.forEach((s, i) => src.append(el("a", { className: "src", id: "src-" + i, href: s.url, target: "_blank", rel: "noopener noreferrer", innerHTML: `<i>${i + 1}</i><span><b>${esc(s.title)}</b><small>${esc(host(s.url))}</small></span>` }))); body.append(src); }
     curSources = [];
     (m.fichiers || []).forEach(f => body.append(fichierCard(f, conv)));
@@ -548,21 +548,20 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   let debutReponse = 0, chrono = 0;
   function liveNode() {
     const n = el("div", { className: "msg bot", id: "live-msg" }, attente(), el("span", { className: "who" }, el("img", { src: LOGO.petit, alt: "" }))); ecrit(n);
-    const body = el("div", { className: "body" }), sb = stepsBlock(liveSteps, true); if (sb) body.append(sb);
-    if (liveText) { const bb = botBody({ text: liveText, sources: [], searches: [], steps: [] }, current); bb.querySelectorAll(".actions").forEach(x => x.remove()); body.append(bb, el("span", { className: "meta", textContent: "En cours… " + Math.floor((Date.now() - debutReponse) / 1000) + " s" })); n.append(body); return n; }
-    body.append(el("span", { className: "typing" }, document.createTextNode((webOn ? "ChatGDB réfléchit ou cherche…" : "ChatGDB réfléchit…") + (debutReponse ? " " + Math.floor((Date.now() - debutReponse) / 1000) + " s" : ""))));
-    n.append(body); return n;
+    const m = { id: liveId, text: liveText, sources: [], steps: liveSteps, vif: true }, body = botBody(m, current);
+    body.append(E.ligne(el, activite, tempsPasse())); n.append(body); return n;
   }
-  // L'attente de ChatGDB, la même partout (attente.js). Seul le texte est refait pendant l'attente. Dès que la réponse s'écrit vraiment, l'animation laisse la place au petit logo.
+  const tempsPasse = () => debutReponse ? E.temps(Date.now() - debutReponse) : "";
+  // L'attente de ChatGDB, la même partout (attente.js). Dès la première étape ou les premières lignes, elle laisse la place au petit logo et au fil des étapes (etapes.js).
   const attente = () => el("gdb-attente");
-  const ecrit = n => { n.classList.toggle("ecrit", liveText.length > 120); return n; };
-  function updateLive() { const old = $("live-msg"); if (old) { ecrit(old); old.querySelector(".body").replaceWith(liveNode().querySelector(".body")); $("thread").scrollTop = $("thread").scrollHeight; } }
+  const ecrit = n => { n.classList.toggle("ecrit", liveText.length > 120 || liveSteps.length > 0); return n; };
+  function updateLive() { const old = $("live-msg"); if (old) { const th = $("thread"), enBas = th.scrollHeight - th.scrollTop - th.clientHeight < 120; ecrit(old); E.fusionner(old.querySelector(".body"), liveNode().querySelector(".body")); if (enBas) th.scrollTop = th.scrollHeight; } }
   // clics dans le fil : copie de code, citations, images
   $("thread").addEventListener("click", e => {
     const t = e.target;
     const cp = t.closest("[data-copy]"); if (cp) { copy(cp.closest(".pre").querySelector("code").textContent); return; }
     const ci = t.closest(".cite"); if (ci) { e.preventDefault(); const s = ci.closest(".body").querySelector("#src-" + (+ci.dataset.n - 1)); if (s) { s.scrollIntoView({ block: "center", behavior: "smooth" }); s.classList.add("flash"); setTimeout(() => s.classList.remove("flash"), 1400); } return; }
-    if (t.matches("img.mdimg, img.thumb, .pshot img")) { $("lb-img").src = t.src; $("dlg-image").showModal(); }
+    if (t.matches("img.mdimg, img.thumb, .pshot img, img.vig")) { $("lb-img").src = t.src; $("dlg-image").showModal(); }
   });
   $("thread").addEventListener("error", e => { if (e.target.matches && e.target.matches("img.mdimg")) e.target.remove(); }, true);
   $("dlg-image").addEventListener("click", e => { if (e.target.id === "dlg-image") e.target.close(); });
@@ -908,7 +907,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     c.push({ type: "text", text: m.text || "…" }); return c;
   }
   // Lit le flux SSE d'une réponse et reconstitue le message complet (blocs texte, outils, recherches web)
-  async function fluxClaude(res, surTexte) {
+  async function fluxClaude(res, surTexte, surBloc = () => {}) {
     const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", msg = null, coupure = ""; const blocs = [], json = {};
     for (;;) {
       let lu; try { lu = await rd.read(); } catch (e) { coupure = e.name === "AbortError" ? "" : (e.message || "connexion coupée"); if (e.name === "AbortError") throw e; break; }
@@ -919,7 +918,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         const ligne = ev.split("\n").find(l => l.startsWith("data:")); if (!ligne) continue;
         let d; try { d = JSON.parse(ligne.slice(5)); } catch { continue; }
         if (d.type === "message_start") msg = d.message;
-        else if (d.type === "content_block_start") { blocs[d.index] = d.content_block; if (d.content_block.type === "tool_use" || d.content_block.type === "server_tool_use") json[d.index] = ""; }
+        else if (d.type === "content_block_start") { blocs[d.index] = d.content_block; if (d.content_block.type === "tool_use" || d.content_block.type === "server_tool_use") json[d.index] = ""; surBloc(blocs, d.index, "debut"); }
         else if (d.type === "content_block_delta") {
           const b = blocs[d.index], x = d.delta;
           if (x.type === "text_delta") {
@@ -933,7 +932,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           else if (x.type === "signature_delta") b.signature = x.signature;
           else if (x.type === "citations_delta") (b.citations ||= []).push(x.citation);
         }
-        else if (d.type === "content_block_stop") { if (d.index in json) { try { blocs[d.index].input = json[d.index] ? JSON.parse(json[d.index]) : {}; } catch { blocs[d.index].input = {}; } } }
+        else if (d.type === "content_block_stop") { if (d.index in json) { try { blocs[d.index].input = json[d.index] ? JSON.parse(json[d.index]) : {}; } catch { blocs[d.index].input = {}; } } surBloc(blocs, d.index, "fin"); }
         else if (d.type === "message_delta") { if (msg) { msg.stop_reason = d.delta.stop_reason; msg.usage = Object.assign(msg.usage || {}, d.usage || {}); } }
         else if (d.type === "error") { coupure = (d.error && d.error.message) || "erreur de l’IA"; break; }
       }
@@ -974,9 +973,41 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     // modifications faites à la main dans l'application depuis la dernière réponse : on les garde avant de continuer
     if (GA.pret && GA.pret() && GA.sale && GA.sale()) await avecDelai(GA.sauverDoc().catch(() => null), 9000);
     const idMsg = uid();
-    debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(() => { if (!liveText) updateLive(); }, 1000);
-    busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; updateSend(); drawThread(); notice();
-    const dites = [], journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
+    debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(updateLive, 1000);
+    busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; liveId = idMsg; activite = "ChatGDB réfléchit…"; updateSend(); drawThread(); notice();
+    const dites = [], journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, idConv = current.id;
+    // Une étape : placée là où en est la réponse ; sa durée est connue quand la suivante commence (ou quand Claude reprend la parole)
+    let ouverte = null, detail = 0, nVues = 0; const fini = () => { if (ouverte) { ouverte.d = Date.now() - ouverte.t0; delete ouverte.t0; ouverte = null; } };
+    const pas = s => { fini(); s.at = liveText.length; steps.push(s); if (s.k !== "pensee") { s.t0 = Date.now(); ouverte = s; activite = s.c === "info" ? s.t : "ChatGDB travaille…"; } liveSteps = steps.slice(); updateLive(); return s; };
+    pas.fini = fini;
+    pas.detail = (s, t) => { t = String(t || "").trim().slice(0, 600); if (t && detail < 12000) { s.x = t; detail += t.length; } };
+    // image regardée par ChatGDB : vignette gardée avec la conversation, sur cet appareil seulement
+    pas.image = async (s, m, d) => { if (nVues >= 24) return; const k = fkey(idConv, idMsg, "v" + nVues++), u = await E.vignette("data:" + m + ";base64," + d); if (!u) return; E.vues.set(k, u); idb.put({ k, u }); (s.v ||= []).push(k); updateLive(); };
+    pas.decaler = (de, n) => steps.forEach(s => { if (s.at >= de) s.at += n; });
+    // position des étapes dans le texte tel qu'il est gardé (sans les blancs du début)
+    const etapesFinales = brut => { fini(); const v = brut.length - brut.trimStart().length; steps.forEach(s => { s.at = Math.max(0, s.at - v); }); return steps; };
+    // Pendant que Claude écrit : annonces et recherches web prennent leur place dans le fil, sans attendre la fin du message
+    const surBloc = (blocs, i, quand) => {
+      const b = blocs[i], outil = /^(server_)?tool_use$/.test(b.type);
+      if (quand === "debut" && outil) {
+        let j = i - 1; while (j >= 0 && blocs[j] && /thinking/.test(blocs[j].type)) j--;
+        if (j >= 0 && blocs[j] && blocs[j].type === "text" && etapeDite(blocs, j)) { const d = blocs[j].text.trim(), k = liveText.lastIndexOf(d); if (k >= 0) { liveText = liveText.slice(0, k).trimEnd(); if (liveText) liveText += "\n\n"; dites.push(d); pas({ k: "pensee", t: d }); } }
+        activite = "ChatGDB prépare l’étape suivante…"; liveSoon();
+      } else if (quand === "debut" && /thinking/.test(b.type)) { fini(); activite = "ChatGDB réfléchit…"; liveSoon(); }
+      else if (quand === "fin" && b.type === "server_tool_use") {
+        const e = b.input || {};
+        if (b.name === "web_search") pas({ k: "web", c: "web", t: "Recherche web : " + (e.query || "") });
+        if (b.name === "web_fetch") pas({ k: "web", c: "page", t: "Lecture de " + (e.url || "") });
+      } else if (quand === "fin" && b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+        const s = [...steps].reverse().find(x => x.c === "web" && !x.l); if (s) s.l = b.content.filter(x => /^https?:/.test(x.url || "")).slice(0, 5).map(x => ({ u: x.url, t: String(x.title || x.url).slice(0, 80) }));
+        fini(); activite = "ChatGDB réfléchit…"; liveSoon();
+      }
+    };
+    const surTexte = t => {
+      if (ouverte) fini();
+      liveText += !liveText || /\n\n$/.test(liveText) ? t.replace(/^\n+/, "") : t;
+      const a = /<artifact\b([^>]*)>(?![\s\S]*<\/artifact>)/.exec(liveText.slice(liveText.lastIndexOf("<artifact"))); activite = a ? "ChatGDB crée « " + ((/title="([^"]*)"/.exec(a[1]) || [])[1] || "le document") + " »…" : "ChatGDB écrit…"; liveSoon();
+    };
     try {
       const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
       // l'outil « application » est décrit par la page elle-même (actions réellement disponibles dans ce navigateur)
@@ -1003,26 +1034,22 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         const appeler = () => fetch(conf.relais, { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify(corps) });
         let res, ajust = 0;
         for (let essai = 0; ; essai++) {          // surcharge ou coupure passagère : jusqu'à 3 essais, sans rien perdre
-          try { res = await appeler(); } catch (e) { if (e.name === "AbortError") throw e; if (essai < 2) { pas({ k: "web", t: "Connexion coupée : nouvel essai…" }); await new Promise(r => setTimeout(r, 1500 * (essai + 1))); continue; } throw new Error("Connexion au serveur impossible : vérifiez votre réseau, puis réessayez."); }
+          try { res = await appeler(); } catch (e) { if (e.name === "AbortError") throw e; if (essai < 2) { pas({ k: "web", c: "info", t: "Connexion coupée : nouvel essai…" }); await new Promise(r => setTimeout(r, 1500 * (essai + 1))); continue; } throw new Error("Connexion au serveur impossible : vérifiez votre réseau, puis réessayez."); }
           if (res.status === 400) {
             let m = ""; try { m = (await res.clone().json()).error.message || ""; } catch { /* ignoré */ }
             if (/max_tokens/i.test(m)) {            // « max_tokens: N > M, … maximum » : on prend le maximum du modèle
               const nombres = (m.match(/\d[\d_]*/g) || []).map(x => +x.replace(/_/g, "")).filter(x => x > 1000 && x < corps.max_tokens);
               if (nombres.length && ajust++ < 4) { MAXTOK[conf.modele] = Math.max(...nombres); try { localStorage.setItem("scouthub.chatgdb.maxtok", JSON.stringify(MAXTOK)); } catch { /* ignoré */ } corps.max_tokens = MAXTOK[conf.modele]; essai--; continue; }
             }
-            if (/prompt is too long|too many tokens|context/i.test(m) && ajust++ < 8) { pas({ k: "web", t: "Conversation très longue : les anciens résultats sont raccourcis…" }); alleger(messages, ajust > 3 ? 2 : 4); essai--; continue; }
+            if (/prompt is too long|too many tokens|context/i.test(m) && ajust++ < 8) { pas({ k: "web", c: "info", t: "Conversation très longue : les anciens résultats sont raccourcis…" }); alleger(messages, ajust > 3 ? 2 : 4); essai--; continue; }
           }
-          if ((res.status >= 500 || res.status === 529) && essai < 2) { pas({ k: "web", t: "Claude est surchargé : nouvel essai…" }); await new Promise(r => setTimeout(r, 2000 * (essai + 1))); continue; }
+          if ((res.status >= 500 || res.status === 529) && essai < 2) { pas({ k: "web", c: "info", t: "Claude est surchargé : nouvel essai…" }); await new Promise(r => setTimeout(r, 2000 * (essai + 1))); continue; }
           break;
         }
         if (!res.ok) { let m = ""; try { m = (await res.json()).error.message; } catch {} throw new Error(res.status === 429 ? (m || "Crédits épuisés pour le moment.") : "Claude a refusé la demande (" + res.status + ")" + (m ? " : " + m : "")); }
-        const msg = await fluxClaude(res, t => { liveText += t; liveSoon(); });
-        // « Je cherche… », « Je vérifie… » entre deux outils : c'est une étape, pas la réponse. Elle passe dans la liste des étapes.
-        msg.content.forEach((b, i) => {
-          if (b.type === "text" && etapeDite(msg.content, i)) { const d = b.text.trim(), k = liveText.lastIndexOf(d); if (k >= avantTexte) { liveText = liveText.slice(0, k).trimEnd() + (liveText.slice(0, k).trim() ? "\n\n" : "") + liveText.slice(k + d.length).trimStart(); dites.push(d); pas({ k: "pensee", t: d }); } }
+        const msg = await fluxClaude(res, surTexte, surBloc);
+        msg.content.forEach(b => {
           if (b.type === "text") (b.citations || []).forEach(c => { if (c.url && !(c.url in vus)) { vus[c.url] = 1; sources.push({ url: c.url, title: String(c.title || c.url).slice(0, 140) }); } });
-          if (b.type === "server_tool_use" && b.name === "web_search") pas({ k: "web", t: "Recherche web : " + ((b.input && b.input.query) || "") });
-          if (b.type === "server_tool_use" && b.name === "web_fetch") pas({ k: "web", t: "Lecture de " + ((b.input && b.input.url) || "") });
           if (b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach(x => { if (x.url) urlsVues[x.url] = 1; });
         });
         texte = liveText;
@@ -1032,7 +1059,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           // réponse coupée (longueur ou connexion) : on demande la suite, autant de fois qu'il le faut tant que le texte avance
           sansProgres = liveText.length > avantTexte ? 0 : sansProgres + 1;
           if (sansProgres >= 4) { texte += "\n\n*(la réponse n’avance plus : redemandez « continue » pour la suite)*"; liveText = texte; break; }
-          pas({ k: "web", t: msg.stop_reason === "max_tokens" ? "Réponse longue : ChatGDB continue…" : "Connexion coupée : ChatGDB reprend…" });
+          pas({ k: "web", c: "info", t: msg.stop_reason === "max_tokens" ? "Réponse longue : ChatGDB continue…" : "Connexion coupée : ChatGDB reprend…" });
           const ids = new Set(msg.content.filter(b => /_tool_result$/.test(b.type)).map(b => b.tool_use_id));
           const sain = msg.content.filter(b => b.type !== "tool_use" && !(b.type === "server_tool_use" && !ids.has(b.id)));
           while (sain.length && /thinking/.test(sain[sain.length - 1].type)) sain.pop();
@@ -1049,7 +1076,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           relance.enCours = false;
           if (appDejaUtilisee() && relance.vaines < 2 && demandeOuPromesse(dernierTexte)) {
             const i = dernierTexte.trim() ? liveText.lastIndexOf(dernierTexte.trim()) : -1; if (i >= 0) { liveText = liveText.slice(0, i).trimEnd() + (i > 0 ? "\n\n" : ""); texte = liveText; }
-            pas({ k: "web", t: "ChatGDB poursuit la tâche de lui-même…" }); relance.enCours = true;
+            pas({ k: "web", c: "info", t: "ChatGDB poursuit la tâche de lui-même…" }); relance.enCours = true;
             messages.push({ role: "user", content: [{ type: "text", text: RELANCE }] }); continue;
           }
           if (msg.stop_reason === "end_turn") texte = liveText = await verifierVisuel(texte, corps, messages, idMsg, appeler, pas);
@@ -1058,23 +1085,24 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         relance = { enCours: false, vaines: 0 };
         const resultats = [];
         for (const b of msg.content.filter(x => x.type === "tool_use")) {
+          let s;
           if (abort.signal.aborted) throw new DOMException("Interrompu", "AbortError");
           const e = b.input || {};
           if (b.name === "application") {
-            pas({ k: "outil", t: "Application " + (e.app || "") + " : " + (e.action || "") + (e.cible != null ? " n°" + e.cible : "") });
+            s = pas({ k: "outil", c: "appli", t: "Application " + (e.app || "") + " : " + (e.action || "") + (e.cible != null ? " n°" + e.cible : "") });
             const r = await GA.exec(X ? await X.pourApplication(e, garde(current)) : e, { mount: mountLive, unmount: closeArt });
             journal.push("Application" + (e.app ? " " + e.app : "") + " · " + (e.action || "") + " " + JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => k !== "action" && k !== "app" && k !== "feuilles"))).slice(0, 110) + " → " + String(r.texte || "").split("\n").filter(Boolean)[0].slice(0, 90));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: r.image ? [{ type: "text", text: r.texte }, { type: "image", source: { type: "base64", media_type: r.image.m, data: r.image.d } }] : r.texte });
           } else if (b.name === "executer_code") {
-            pas({ k: "outil", t: "Calcul exact (" + (e.langage || "javascript") + ")" });
+            s = pas({ k: "outil", c: "calcul", t: "Calcul exact (" + (e.langage || "javascript") + ")" });
             journal.push("executer_code " + String(e.code || "").slice(0, 60).replace(/\s+/g, " "));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await window.GDBCalcul.executer(e) });
           } else if (b.name === "executer_dans_application") {
-            pas({ k: "outil", t: "Demande d'exécution : " + String(e.raison || "").slice(0, 70) });
+            s = pas({ k: "outil", c: "appli", t: "Demande d'exécution : " + String(e.raison || "").slice(0, 70) });
             journal.push("executer_dans_application " + String(e.raison || "").slice(0, 60).replace(/\s+/g, " "));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await demanderExecution(e) });
           } else if (b.name === "proposer_fiche") {
-            pas({ k: "outil", t: "Brouillon de fiche : " + String(e.titre || e.id || "").slice(0, 80) });
+            s = pas({ k: "outil", c: "base", t: "Brouillon de fiche : " + String(e.titre || e.id || "").slice(0, 80) });
             journal.push("proposer_fiche " + String(e.id || "").slice(0, 60));
             let msgFiche; try {
               const r = await fetch(conf.relais.replace(/\/chat\/?$/, "") + "/fiches/brouillon", { method: "POST", headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify(e) });
@@ -1082,19 +1110,26 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             } catch (err) { msgFiche = "Erreur : " + err.message; }
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: msgFiche });
           } else if (X && b.name === "extraire_document") {
-            pas({ k: "outil", t: "Extraction du document" + (e.pages ? ", pages " + e.pages : "") });
+            s = pas({ k: "outil", c: "doc", t: "Extraction du document" + (e.pages ? ", pages " + e.pages : "") });
             journal.push("extraire_document " + JSON.stringify(e).slice(0, 140));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await X.executer(e, garde(current)) });
           } else if (["chercher_connaissances", "lire_fiche", "carte_connaissances", "chercher_documents", "lire_document"].includes(b.name)) {
-            pas({ k: "outil", t: b.name === "chercher_documents" ? "Documents de l’intranet : " + (e.requete || e.rubrique || "liste") : b.name === "lire_document" ? "Lecture d’un document de l’intranet" : b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : b.name === "carte_connaissances" ? "Carte des connaissances" + (e.theme ? " : " + e.theme : "") : "Base de connaissances : " + (e.requete || "") });
+            s = pas({ k: "outil", c: /document/.test(b.name) ? "doc" : b.name === "lire_fiche" ? "fiche" : "base", t: b.name === "chercher_documents" ? "Documents de l’intranet : " + (e.requete || e.rubrique || "liste") : b.name === "lire_document" ? "Lecture d’un document de l’intranet" : b.name === "lire_fiche" ? "Lecture de la fiche " + (e.id || "") : b.name === "carte_connaissances" ? "Carte des connaissances" + (e.theme ? " : " + e.theme : "") : "Base de connaissances : " + (e.requete || "") });
             journal.push(b.name + " " + JSON.stringify(e).slice(0, 100));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await outilBase(b.name, e) });
           } else {
             // outils exécutés par le serveur (image distante)
-            pas({ k: "outil", t: b.name === "voir_image" ? "Observation d’une image" : "Outil : " + b.name });
+            s = pas({ k: "outil", c: b.name === "voir_image" ? "image" : "autre", t: b.name === "voir_image" ? "Observation d’une image" : "Outil : " + b.name });
             let out; try { out = await Hub.call("outil", { nom: b.name, input: e, urls: Object.keys(urlsVues) }); } catch (err) { out = { resultat: "Erreur : " + err.message }; }
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: out.resultat == null ? "(aucun résultat)" : out.resultat });
           }
+          // Détail montré quand on déplie l'étape. Le contenu des documents de l'intranet n'y est jamais recopié.
+          const rendu = resultats[resultats.length - 1].content, enTexte = typeof rendu === "string" ? rendu : (rendu.find(x => x.type === "text") || {}).text || "";
+          if (b.name === "executer_code") pas.detail(s, String(e.code || "").trim().slice(0, 300) + "\n→ " + enTexte.trim().slice(0, 280));
+          else if (b.name === "application") pas.detail(s, enTexte.split("\n").filter(Boolean)[0]);
+          else if (b.name === "lire_fiche") { const titre = /^#\s+(.+)$/m.exec(enTexte); if (titre) s.t = "Lecture de la fiche « " + titre[1].trim().slice(0, 90) + " »"; }
+          if (Array.isArray(rendu)) rendu.filter(x => x.type === "image" && x.source && x.source.data).slice(0, 3).forEach(x => pas.image(s, x.source.media_type, x.source.data));
+          pas.fini(); activite = "ChatGDB réfléchit…"; updateLive();
         }
         // les anciennes captures d'écran sont retirées pour garder des requêtes légères
         // la même action répétée sans effet : un conseil à Claude (jamais un arrêt)
@@ -1104,10 +1139,10 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         messages.push({ role: "user", content: resultats });
         if (liveText && !/\n$/.test(liveText)) liveText += "\n\n";
       }
-      if (!texte.trim() && dites.length) texte = dites[dites.length - 1];
+      if (!texte.trim() && dites.length) { texte = dites[dites.length - 1]; steps.splice(steps.map(s => s.k).lastIndexOf("pensee"), 1); }
       if (!texte.trim()) texte = "*ChatGDB n’a pas rédigé de réponse. Réessayez ou reformulez la demande.*";
       const fichiers = await fichiersDuMessage(idMsg);
-      current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: texte.trim(), sources, searches: [], steps, degrade: "", time: Date.now() });
+      current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: texte.trim(), sources, searches: [], steps: etapesFinales(texte), degrade: "", time: Date.now() });
       current.updated = Date.now();
       Hub.call("credits").then(o => { if (o.credits) credits(o.credits); }).catch(() => {});
     } catch (e) {
@@ -1115,8 +1150,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const abandon = e.name === "AbortError";
       if (!abandon) notice(e.message, true);
       const fichiers = await fichiersDuMessage(idMsg).catch(() => []);
-      if (liveText.trim() || fichiers.length) current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (liveText.trim() ? liveText.trim() + "\n\n" : "") + "*(" + (abandon ? "arrêté" : "réponse interrompue : " + String(e.message || "erreur").slice(0, 160)) + ")*", sources, searches: [], steps, time: Date.now() });
-      else if (!abandon) current.messages.push({ id: uid(), role: "assistant", text: "*ChatGDB n’a pas pu répondre : " + String(e.message || "erreur").slice(0, 200) + "*", sources: [], searches: [], steps, time: Date.now() });
+      if (liveText.trim() || fichiers.length) current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (liveText.trim() ? liveText.trim() + "\n\n" : "") + "*(" + (abandon ? "arrêté" : "réponse interrompue : " + String(e.message || "erreur").slice(0, 160)) + ")*", sources, searches: [], steps: etapesFinales(liveText), time: Date.now() });
+      else if (!abandon) current.messages.push({ id: uid(), role: "assistant", text: "*ChatGDB n’a pas pu répondre : " + String(e.message || "erreur").slice(0, 200) + "*", sources: [], searches: [], steps: etapesFinales(""), time: Date.now() });
     } finally {
       clearTimeout(liveTimer); liveTimer = 0; liveText = ""; clearInterval(chrono); debutReponse = 0; busy = false; abort = null; liveSteps = []; persist(); drawList(); drawThread(); updateSend();
       const last = current.messages[current.messages.length - 1];
@@ -1133,8 +1168,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const vif = Object.assign({}, current, { messages: current.messages.concat({ id: idMsg, role: "assistant", text: texte }) });
       try {
         openArtId = a.id; openArtVer = versionsOf(vif, a.id).length - 1; tab = "prev"; app.dataset.art = "open"; $("art").hidden = false; renderArt(vif);
-        pas({ k: "outil", t: n ? "ChatGDB regarde la version corrigée…" : "Résultat affiché ; ChatGDB le regarde et le compare à la demande…" });
+        const s = pas({ k: "outil", c: "controle", t: n ? "Contrôle de la version corrigée" : "Contrôle du résultat affiché" }); activite = "ChatGDB regarde le résultat…";
         const vu = await avecDelai(GDBVue.voir(a.type, await vraiesImages(vif, a.content)), 20000); if (!vu || (!vu.image && !vu.notes.length)) return texte;
+        if (vu.image) pas.image(s, vu.image.m, vu.image.d);
         suivi.push({ role: "user", content: [...(vu.image ? [{ type: "image", source: { type: "base64", media_type: vu.image.m, data: vu.image.d } }] : []), { type: "text", text: GDBVue.CONSIGNE + (vu.notes.length ? "\nConstaté par la page : " + vu.notes.join(" ; ") + "." : "") }] });
         corps.messages = suivi; corps.tool_choice = { type: "none" };
         const res = await appeler(); if (!res.ok) return texte;
@@ -1144,8 +1180,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         if (!neuf) { const note = /À SAVOIR\s*:\s*([\s\S]{5,400})/i.exec(dit); if (!note) return texte; const n1 = note[1].trim(); return texte.trimEnd() + "\n\n**À savoir :** " + n1.charAt(0).toUpperCase() + n1.slice(1); }
         // la correction remplace ce qui vient d'être montré, à la même place
         const blocs = [...texte.matchAll(/<artifact\b[^>]*>[\s\S]*?(?:<\/artifact>|$)/g)].filter(m => (/\bid="([^"]*)"/.exec(m[0]) || [])[1] === a.id), b = blocs.pop(); if (!b) return texte;
-        const tete = /^<artifact\b[^>]*>/.exec(b[0])[0]; texte = texte.slice(0, b.index) + tete + neuf.content + "</artifact>" + texte.slice(b.index + b[0].length);
-        pas({ k: "outil", t: "Un écart avec la demande : corrigé." });
+        const tete = /^<artifact\b[^>]*>/.exec(b[0])[0], mis = tete + neuf.content + "</artifact>"; texte = texte.slice(0, b.index) + mis + texte.slice(b.index + b[0].length);
+        pas.decaler(b.index + b[0].length, mis.length - b[0].length); liveText = texte;
+        pas({ k: "outil", c: "info", t: "Un écart avec la demande : corrigé" });
       } catch (e) { if (e.name === "AbortError") throw e; return texte; }
     }
     return texte;
