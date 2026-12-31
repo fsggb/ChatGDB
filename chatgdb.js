@@ -13,7 +13,9 @@
 
   // ---------- utilisateur ----------
   const user = Hub.cachedUser() || (Hub.token ? await Hub.requireUser() : null);
-  if (!user) { $("guest").hidden = false; return; }
+  // Même réglage que les autres applications de la fédération (« fsggb.theme » : light, dark ou auto)
+  const themeCommun = () => { let c = ""; try { c = localStorage.getItem("fsggb.theme") || ""; } catch (e) { /* stockage bloqué */ } return c === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : c; };
+  if (!user) { $("guest").dataset.theme = themeCommun() || "light"; $("guest").hidden = false; return; }
   Hub.call("me").then(o => { Hub.user = o.user; Hub.cacheUser(o.user); if (window.GDBPortail) GDBPortail.actualiser(o.user); if (/[?&]reglages=1/.test(location.search)) { document.documentElement.classList.add("reglages-seuls"); setTimeout(() => openSettings("general"), 350); } }).catch(() => {});   // session finie : Hub.call ramène à la connexion ; simple coupure : on reste
   const app = $("app"); app.hidden = false;
   const first = (user.name || user.email.split("@")[0]).split(/[ ._-]+/)[0];
@@ -213,8 +215,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   // ---------- thème, panneau ----------
   const setTheme = t => { app.dataset.theme = t; prefs.theme = t; store.set("scouthub.chatgdb.theme", t); $("theme").innerHTML = ic(t === "dark" ? "sun" : "moon"); $("theme").title = t === "dark" ? "Passer au thème clair" : "Passer au thème sombre"; $("m-theme").querySelector("svg").innerHTML = '<use href="#i-' + (t === "dark" ? "sun" : "moon") + '"/>'; $("m-theme-txt").textContent = t === "dark" ? "Thème clair" : "Thème sombre"; };
   const retenirTheme = () => { try { localStorage.setItem("fsggb.theme", app.dataset.theme); } catch (e) { /* stockage bloqué */ } };
-  // Même réglage que les autres applications de la fédération (« fsggb.theme » : light, dark ou auto)
-  const themeVoulu = () => { let c = ""; try { c = localStorage.getItem("fsggb.theme") || ""; } catch (e) { /* stockage bloqué */ } return c === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : c || store.get("scouthub.chatgdb.theme", "light"); };
+  const themeVoulu = () => themeCommun() || store.get("scouthub.chatgdb.theme", "light");
   setTheme(themeVoulu()); addEventListener("storage", e => { if (e.key === "fsggb.theme") setTheme(themeVoulu()); });
   $("theme").onclick = () => { setTheme(app.dataset.theme === "dark" ? "light" : "dark"); retenirTheme(); store.set(PREFS_KEY, prefs); };
   // Téléphone et petite fenêtre (même seuil que le menu latéral du portail) : les conversations sont dans un tiroir qui glisse.

@@ -150,6 +150,7 @@ dialog h2{margin:0 0 8px;font-weight:600;color:var(--navy)}.app[data-theme=dark]
 .guest-card{max-width:460px;text-align:center;background:#fff;border:1px solid #e7e4dc;border-top:4px solid var(--gold);border-radius:16px;padding:34px;box-shadow:0 8px 28px rgba(0,7,97,.12);color:#0a0c25}
 .guest-card h1{margin:12px 0 8px;color:var(--navy);font-weight:500}.guest-card p{color:#4e505d}.guest-card .btn{margin:8px 0;border-color:var(--navy)}.guest-card .link{display:block;margin-top:10px;color:var(--navy);font-size:14px}
 .guest-card .logo{border-radius:14px;object-fit:contain}
+.guest[data-theme=dark]{background:#1b1e24}.guest[data-theme=dark] .guest-card{background:#262a33;border-color:#3a3f4b;border-top-color:var(--gold);box-shadow:0 8px 28px rgba(0,0,0,.5);color:#e6e8ec}.guest[data-theme=dark] h1,.guest[data-theme=dark] .link{color:#8ab8ff}.guest[data-theme=dark] p{color:#9aa1ad}.guest[data-theme=dark] .btn{background:#2f5fae;border-color:#2f5fae;color:#fff}.guest[data-theme=dark] .logo{content:url(assets/ChatGDB-sombre.png)}
 
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
