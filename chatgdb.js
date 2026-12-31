@@ -461,7 +461,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const morceaux = E.fil(m.text, m.steps); let sansId = 0, wrap;
     // texte, phrases d'annonce et étapes dans l'ordre où ils sont arrivés (etapes.js)
     morceaux.forEach((q, rang) => {
-    if (q.groupe) { body.append(E.groupe(q.groupe, { el, ic, cle: m.id + ":" + q.i, courant: !!m.vif && rang === morceaux.length - 1, lire: k => idb.get(k) })); return; }
+    if (q.groupe) { body.append(E.groupe(q.groupe, { el, ic, cle: m.id + ":" + q.i, courant: !!m.vif && rang === morceaux.length - 1 && !!q.groupe[q.groupe.length - 1].t0, lire: k => idb.get(k) })); return; }
     wrap = el("div", { className: "md" }); body.append(wrap);
     if (q.dit) { wrap.classList.add("dit"); wrap.innerHTML = md(q.dit); return; }
     parse(q.texte, sansId).forEach(s => {
@@ -549,7 +549,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   function liveNode() {
     const n = el("div", { className: "msg bot", id: "live-msg" }, attente(), el("span", { className: "who" }, el("img", { src: LOGO.petit, alt: "" }))); ecrit(n);
     const m = { id: liveId, text: liveText, sources: [], steps: liveSteps, vif: true }, body = botBody(m, current);
-    body.append(E.ligne(el, activite, tempsPasse())); n.append(body); return n;
+    body.append(E.ligne(el, activite, tempsPasse(), liveId)); n.append(body); return n;
   }
   const tempsPasse = () => debutReponse ? E.temps(Date.now() - debutReponse) : "";
   // L'attente de ChatGDB, la même partout (attente.js). Dès la première étape ou les premières lignes, elle laisse la place au petit logo et au fil des étapes (etapes.js).
@@ -887,6 +887,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     resume: { type: "string", description: "Une phrase qui dit de quoi parle la fiche." }, mots_cles: { type: "array", items: { type: "string" }, description: "5 à 10 mots que les gens utiliseraient pour la chercher." },
     contenu: { type: "string", description: "Markdown court : sections « ## », listes courtes, 40 lignes au plus ; sans ligne « --- »." } }, required: ["id", "titre", "theme", "resume", "mots_cles", "contenu"] } };
   const CONSIGNE_ARTEFACTS = "ARTEFACTS (pages HTML, animations, mises en page) : avant d'en créer un, lis avec lire_fiche les fiches « artefacts-design-web », « artefacts-animation-web » et « artefacts-checklist » de la base de connaissances et applique-les (règles définies, pas inventées) ; avant de livrer, passe la liste de contrôle. Les photos d'internet s'affichent dans l'aperçu et servent de textures (canvas, WebGL) : utilise leur adresse https directe, vérifiée avec voir_image. Si la personne préfère une version précédente, repars exactement de celle-là et ne change que ce qu'elle demande ; elle peut aussi la reprendre elle-même (liste des versions, bouton « Reprendre cette version »).";
+  const AIDE_ARTEFACT = "Pour créer une page web, un dessin, un document ou un tableau, aucun outil n'est nécessaire : écris-le directement dans ta réponse, entre <artifact id=\"…\" type=\"html\" title=\"…\"> et </artifact>. Il s'affiche aussitôt à la personne, puis son aperçu t'est montré.";
+  const CONSIGNE_ETAPES = "PENDANT LE TRAVAIL : quand une demande te fait utiliser des outils en plusieurs fois, écris une courte phrase (moins de 25 mots, texte simple, sans titre ni liste) avant chaque groupe d'outils : ce que tu viens de trouver, puis ce que tu fais maintenant. Exemple : « Deux photos conviennent. Je lis nos règles de mise en page. » Ces phrases s'affichent entre tes étapes, comme un fil de travail ; elles ne racontent pas ta réflexion et ne répètent pas le nom des outils. Ta réponse finale se comprend sans elles. Pour une question simple, réponds directement.";
   const CONSIGNE_CALCUL = "CALCUL EXACT : pour tout ce qui demande de la rigueur (chiffrer ou déchiffrer un message, compter, convertir, calculer une distance, une pente, une durée, une heure), n'écris JAMAIS le résultat de tête : écris un petit programme et exécute-le avec l'outil executer_code, puis vérifie (déchiffre ce que tu viens de chiffrer). Donne ensuite le résultat et la méthode.";
   // Réservé à l'administrateur : exécute du code dans la vraie page de l'application déjà ouverte (console, window.scoutmap…).
   // Claude peut l'appeler lui-même, mais RIEN ne s'exécute avant que l'administrateur l'autorise explicitement (fenêtre de confirmation
@@ -978,11 +980,14 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const dites = [], journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, idConv = current.id;
     // Une étape : placée là où en est la réponse ; sa durée est connue quand la suivante commence (ou quand Claude reprend la parole)
     let ouverte = null, detail = 0, nVues = 0; const fini = () => { if (ouverte) { ouverte.d = Date.now() - ouverte.t0; delete ouverte.t0; ouverte = null; } };
-    const pas = s => { fini(); s.at = liveText.length; steps.push(s); if (s.k !== "pensee") { s.t0 = Date.now(); ouverte = s; activite = s.c === "info" ? s.t : "ChatGDB travaille…"; } liveSteps = steps.slice(); updateLive(); return s; };
+    const pas = s => { fini(); s.at = liveText.length; steps.push(s); if (s.k !== "pensee") { s.t0 = Date.now(); ouverte = s; activite = s.t + (/…$/.test(s.t) ? "" : "…"); } liveSteps = steps.slice(); updateLive(); return s; };
     pas.fini = fini;
     pas.detail = (s, t) => { t = String(t || "").trim().slice(0, 600); if (t && detail < 12000) { s.x = t; detail += t.length; } };
     // image regardée par ChatGDB : vignette gardée avec la conversation, sur cet appareil seulement
     pas.image = async (s, m, d) => { if (nVues >= 24) return; const k = fkey(idConv, idMsg, "v" + nVues++), u = await E.vignette("data:" + m + ";base64," + d); if (!u) return; E.vues.set(k, u); idb.put({ k, u }); (s.v ||= []).push(k); updateLive(); };
+    // pages, documents et dessins écrits dans la réponse : créés ou modifiés (lignes ajoutées et retirées)
+    pas.fichier = (a, avant) => pas({ k: "outil", c: avant == null ? "cree" : "modif", f: a.id, t: (avant == null ? "Création de « " : "Modification de « ") + a.title + " »", ...E.lignes(avant, a.content) });
+    pas.fichiers = t => { const la = new Map(); parse(t).forEach(a => { if (a.t !== "art") return; const v = versionsOf(current, a.id); pas.fichier(a, la.has(a.id) ? la.get(a.id) : v.length ? v[v.length - 1].content : null); la.set(a.id, a.content); }); fini(); };
     pas.decaler = (de, n) => steps.forEach(s => { if (s.at >= de) s.at += n; });
     // position des étapes dans le texte tel qu'il est gardé (sans les blancs du début)
     const etapesFinales = brut => { fini(); const v = brut.length - brut.trimStart().length; steps.forEach(s => { s.at = Math.max(0, s.at - v); }); return steps; };
@@ -1009,7 +1014,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const a = /<artifact\b([^>]*)>(?![\s\S]*<\/artifact>)/.exec(liveText.slice(liveText.lastIndexOf("<artifact"))); activite = a ? "ChatGDB crée « " + ((/title="([^"]*)"/.exec(a[1]) || [])[1] || "le document") + " »…" : "ChatGDB écrit…"; liveSoon();
     };
     try {
-      const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
+      const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ETAPES, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
       // l'outil « application » est décrit par la page elle-même (actions réellement disponibles dans ce navigateur)
       // Aucun plafond d'étapes : l'outil « application » est décrit par la page, et les outils web (recherche, lecture de pages) n'ont plus de nombre maximal d'utilisations
       const outils = conf.outils.map(o => o.name === "application" && GA.schema ? GA.schema(apps) : /^web_(search|fetch)_/.test(o.type || "") ? (({ max_uses, ...reste }) => reste)(o) : o);
@@ -1079,6 +1084,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             pas({ k: "web", c: "info", t: "ChatGDB poursuit la tâche de lui-même…" }); relance.enCours = true;
             messages.push({ role: "user", content: [{ type: "text", text: RELANCE }] }); continue;
           }
+          if (msg.stop_reason === "end_turn") pas.fichiers(texte);
           if (msg.stop_reason === "end_turn") texte = liveText = await verifierVisuel(texte, corps, messages, idMsg, appeler, pas);
           break;
         }
@@ -1088,11 +1094,14 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           let s;
           if (abort.signal.aborted) throw new DOMException("Interrompu", "AbortError");
           const e = b.input || {};
-          if (b.name === "application") {
+          if (!outils.some(o => o.name === b.name)) {   // outil imaginé par ChatGDB : on lui dit comment faire vraiment
+            s = pas({ k: "outil", c: "info", t: "ChatGDB change de méthode" });
+            resultats.push({ type: "tool_result", tool_use_id: b.id, is_error: true, content: "Il n'existe pas d'outil « " + b.name + " ». " + AIDE_ARTEFACT });
+          } else if (b.name === "application") {
             s = pas({ k: "outil", c: "appli", t: "Application " + (e.app || "") + " : " + (e.action || "") + (e.cible != null ? " n°" + e.cible : "") });
             const r = await GA.exec(X ? await X.pourApplication(e, garde(current)) : e, { mount: mountLive, unmount: closeArt });
             journal.push("Application" + (e.app ? " " + e.app : "") + " · " + (e.action || "") + " " + JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => k !== "action" && k !== "app" && k !== "feuilles"))).slice(0, 110) + " → " + String(r.texte || "").split("\n").filter(Boolean)[0].slice(0, 90));
-            resultats.push({ type: "tool_result", tool_use_id: b.id, content: r.image ? [{ type: "text", text: r.texte }, { type: "image", source: { type: "base64", media_type: r.image.m, data: r.image.d } }] : r.texte });
+            resultats.push({ type: "tool_result", tool_use_id: b.id, content: r.image ? [{ type: "text", text: r.texte }, { type: "image", source: { type: "base64", media_type: r.image.m, data: r.image.d } }] : String(r.texte || "") + (!e.app && !(GA.hasFrame && GA.hasFrame()) ? "\n" + AIDE_ARTEFACT : "") });
           } else if (b.name === "executer_code") {
             s = pas({ k: "outil", c: "calcul", t: "Calcul exact (" + (e.langage || "javascript") + ")" });
             journal.push("executer_code " + String(e.code || "").slice(0, 60).replace(/\s+/g, " "));
@@ -1182,7 +1191,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         const blocs = [...texte.matchAll(/<artifact\b[^>]*>[\s\S]*?(?:<\/artifact>|$)/g)].filter(m => (/\bid="([^"]*)"/.exec(m[0]) || [])[1] === a.id), b = blocs.pop(); if (!b) return texte;
         const tete = /^<artifact\b[^>]*>/.exec(b[0])[0], mis = tete + neuf.content + "</artifact>"; texte = texte.slice(0, b.index) + mis + texte.slice(b.index + b[0].length);
         pas.decaler(b.index + b[0].length, mis.length - b[0].length); liveText = texte;
-        pas({ k: "outil", c: "info", t: "Un écart avec la demande : corrigé" });
+        pas.fichier(neuf.id === a.id ? neuf : { ...neuf, id: a.id }, a.content); pas.fini();
       } catch (e) { if (e.name === "AbortError") throw e; return texte; }
     }
     return texte;

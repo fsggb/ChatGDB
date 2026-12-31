@@ -210,6 +210,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 
 /* étapes de réflexion (comme dans Claude) */
 /* Le fil des étapes (etapes.js) */
+.pas .ecart{display:inline-flex;gap:6px;flex:none;font-size:12.5px;font-variant-numeric:tabular-nums}.pas .ecart i,.pas .ecart em{font-style:normal;color:#1a7f37}.pas .ecart em{color:#c0262d}.app[data-theme=dark] .pas .ecart i{color:#57c98a}.app[data-theme=dark] .pas .ecart em{color:#ff8a80}
 .pas{margin:2px 0 10px;font-size:13.5px;color:var(--mute)}.pas .ico{display:inline-flex;flex:none}.pas .ico .ic{width:15px;height:15px;color:var(--gold-d)}
 .pas>summary{display:flex;align-items:center;gap:8px;min-height:30px;padding:2px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;list-style:none}.pas>summary::-webkit-details-marker{display:none}.pas>summary:hover{background:var(--hover);color:var(--text)}
 .pas>summary .quoi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pas .tps,.encours-ligne .tps{flex:none;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
@@ -218,8 +219,9 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 .pas ol{list-style:none;margin:2px 0 4px 7px;padding:2px 0 2px 14px;border-left:1px solid var(--line)}.pas li{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:4px 0;line-height:1.4}.pas li .quoi{overflow-wrap:anywhere}.pas li.encours .quoi{color:var(--text)}
 .pas li .liens,.pas li pre{grid-column:2/-1;margin:4px 0 0}.pas .liens a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-size:12.5px;padding:1px 0}.pas li pre{max-height:150px;overflow:auto;padding:8px 10px;border-radius:8px;background:var(--code);color:var(--text);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .encours-ligne{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13.5px;color:var(--mute)}.encours-ligne>span:first-child{display:inline-flex}.encours-ligne .quoi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ourse{width:36px;height:19px;overflow:visible}.ourse path{fill:none;stroke:var(--gold-d);stroke-width:.6;opacity:.35}.ourse circle{fill:var(--gold-d);opacity:.35;transform-box:fill-box;transform-origin:center;animation:ourse 2.2s ease-in-out infinite}.app[data-theme=dark] .ourse circle{fill:var(--gold)}
-@keyframes ourse{0%,45%,100%{opacity:.35;transform:none}16%{opacity:1;transform:scale(1.55)}}
+.ciel{width:44px;height:25px;overflow:visible;--et:#a8812e;--lueur:rgba(198,162,78,.9);filter:drop-shadow(0 0 1.2px var(--lueur))}.app[data-theme=dark] .ciel{--et:#ffe9ad;--lueur:rgba(255,214,120,.95)}
+.ciel .traits{fill:none;stroke:var(--et);stroke-width:.5;opacity:.28}.ciel .e{fill:var(--et);opacity:.38;transform-box:fill-box;transform-origin:center;animation:etoile 2.4s ease-in-out infinite}
+@keyframes etoile{0%,50%,100%{opacity:.38;transform:none}18%{opacity:1;transform:scale(1.6)}}
 
 /* cartes de propositions : aide, dépôt en bibliothèque */
 .proposal.aide textarea,.proposal.aide input[type=text]{width:100%;margin:6px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:var(--text)}.proposal.aide textarea{min-height:170px;resize:vertical}
@@ -251,7 +253,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 .msg.user .bubble{max-width:min(80%,600px);border-radius:16px 4px 16px 16px;display:flex;flex-direction:column}
 .msg.user .actions{justify-content:flex-end}
 .msg.bot .body{flex:0 1 auto;max-width:min(92%,720px);background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px}
-.msg.bot .body:has(> .encours-ligne:only-child){padding:8px 12px}#live-msg:not(.ecrit) .ourse{display:none}
+.msg.bot .body:has(> .encours-ligne:only-child){padding:8px 12px}#live-msg:not(.ecrit) .ciel{display:none}
 .msg .meta{display:block;align-self:flex-end;margin-top:4px;font-size:11.5px;color:var(--mute);text-align:right;white-space:nowrap}
 .msg.bot .meta{text-align:left}
 

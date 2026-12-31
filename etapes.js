@@ -1,26 +1,44 @@
 /* Le fil des étapes de ChatGDB (demande du responsable, 31/12/2026) : chaque étape est montrée À SA PLACE, entre deux passages de texte, au fur et à mesure,
-   et non dans une liste en tête de réponse. Les étapes qui se suivent forment une ligne repliable (« 3 recherches web, 2 fiches lues · 12 s »), avec
-   de petites vignettes quand ChatGDB a regardé une image. Pendant le travail : la Grande Ourse, dont les sept étoiles s'allument tour à tour.
-   Une étape : { k: "web" | "outil" | "pensee", c: catégorie, t: texte, at: position dans la réponse, d: durée (ms), l: liens, x: détail, v: vignettes }.
+   et non dans une liste en tête de réponse. Les étapes qui se suivent forment une ligne repliable (« Cherché 3 fois sur le web, lu 2 fiches »), toujours repliée d'elle-même,, avec
+   de petites vignettes quand ChatGDB a regardé une image. Pendant le travail : une constellation connue, dont les étoiles s'allument tour à tour.
+   Une étape : { k: "web" | "outil" | "pensee", c: catégorie, t: texte, at: position dans la réponse, d: durée (ms), l: liens, f: fichier, p et m: lignes ajoutées et retirées, x: détail, v: vignettes }.
    Les anciennes conversations (étapes sans « at ») gardent un seul groupe, au début. Emploi : chatgdb.js. */
 (() => {
   "use strict";
+  // Résumé d'une ligne, comme Claude : « Cherché 2 fois sur le web, lu 3 fiches, créé 1 fichier »
+  const fois = (n, t, suite = "") => t + (n > 1 ? " " + n + " fois" : "") + suite, nb = (v, n, un, des) => v + " " + n + " " + (n > 1 ? des : un);
   const CATS = {
-    web: ["globe", "recherche web", "recherches web"], page: ["globe", "page lue", "pages lues"], base: ["library", "recherche dans les fiches", "recherches dans les fiches"],
-    fiche: ["library", "fiche lue", "fiches lues"], doc: ["file", "document consulté", "documents consultés"], calcul: ["code", "calcul", "calculs"],
-    image: ["image", "image regardée", "images regardées"], appli: ["steps", "action dans une application", "actions dans une application"],
-    controle: ["image", "contrôle du résultat", "contrôles du résultat"], autre: ["steps", "étape", "étapes"], info: ["steps", "", ""]
+    web: ["globe", n => fois(n, "cherché", " sur le web")], page: ["globe", n => nb("lu", n, "page web", "pages web")], base: ["library", n => fois(n, "cherché", " dans les fiches")],
+    fiche: ["library", n => nb("lu", n, "fiche", "fiches")], doc: ["file", n => nb("consulté", n, "document", "documents")], calcul: ["code", n => nb("exécuté", n, "calcul", "calculs")],
+    image: ["image", n => nb("regardé", n, "image", "images")], appli: ["steps", n => nb("fait", n, "action dans l’application", "actions dans l’application")],
+    cree: ["file", n => nb("créé", n, "fichier", "fichiers")], modif: ["pencil", n => nb("modifié", n, "fichier", "fichiers")],
+    controle: ["image", n => fois(n, "contrôlé le résultat")], autre: ["steps", n => nb("fait", n, "autre action", "autres actions")], info: ["steps", () => ""]
   };
   const cat = s => CATS[s.c] ? s.c : "autre";
-  // Les sept étoiles, du bout de la queue au chariot
-  const OURSE = [[2.5, 5], [9.5, 3.5], [14.5, 6], [20, 8.5], [21.5, 14], [30, 15], [31.5, 7]];
-  const ourse = () => '<svg class="ourse" viewBox="0 0 34 18" aria-hidden="true"><path d="M' + OURSE.map(p => p.join(" ")).join("L") + "L" + OURSE[3].join(" ") + '"/>' + OURSE.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.6" style="animation-delay:${(i * .22).toFixed(2)}s"/>`).join("") + "</svg>";
+  // Les constellations les plus connues, visibles de France : [étoiles x, y, éclat 1 à 3], traits entre étoiles. Une seule par réponse, choisie d'après son identifiant.
+  const CIEL = [
+    ["Grande Ourse", [[3, 6, 2], [10.5, 4, 2], [16, 7, 3], [22, 9.5, 1], [23.5, 16, 2], [33.5, 17, 2], [35.5, 8, 3]], "0-1-2-3-4-5-6-3"],
+    ["Petite Ourse", [[3.5, 4, 3], [10, 3, 1], [16, 5.5, 1], [22, 9.5, 1], [31, 7, 3], [34, 14.5, 2], [25, 17, 1]], "0-1-2-3-4-5-6-3"],
+    ["Cassiopée", [[4, 6, 2], [12, 16.5, 2], [20, 9.5, 3], [28.5, 18, 3], [36, 5.5, 2]], "0-1-2-3-4"],
+    ["Orion", [[12, 3, 3], [26, 4, 2], [16.5, 12, 2], [19.5, 11, 2], [22.5, 10, 2], [14, 20, 1], [28, 19, 3]], "0-1-4-3-2-0 2-5-6-4"],
+    ["Cygne", [[4, 5.5, 3], [14, 9, 2], [25, 13.5, 1], [36, 18, 2], [19.5, 2.5, 1], [10, 17, 2]], "0-1-2-3 4-1-5"],
+    ["Lion", [[9, 18, 3], [8.5, 12, 1], [12.5, 8, 2], [11.5, 3.5, 1], [5.5, 3, 1], [28, 8.5, 2], [36.5, 14, 3], [27.5, 15, 1]], "0-1-2-3-4 2-5-6-7-0"]
+  ];
+  const etoile = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r * .42 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(2) + " " + (y + q * Math.sin(a)).toFixed(2); } return d + "z"; };
+  const constellation = cle => {
+    const [nom, E, traits] = CIEL[[...String(cle || "")].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEL.length];
+    return '<svg class="ciel" viewBox="0 0 40 23" role="img" aria-label="' + nom + '"><title>' + nom + '</title><path class="traits" d="' + traits.split(" ").map(l => "M" + l.split("-").map(k => E[k][0] + " " + E[k][1]).join("L")).join("") + '"/>'
+      + E.map(([x, y, m], i) => `<path class="e" d="${etoile(x, y, 1.5 + m * .42)}" style="animation-delay:${(i * 2.4 / E.length).toFixed(2)}s"/>`).join("") + "</svg>";
+  };
   const temps = ms => { const s = Math.round(ms / 1000); return s < 1 ? "" : s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60 ? s % 60 + " s" : ""); };
   function resume(g) {
-    const utiles = g.filter(s => cat(s) !== "info"); if (utiles.length < 2) return (utiles[0] || g[0]).t;
-    const n = new Map(); utiles.forEach(s => n.set(cat(s), (n.get(cat(s)) || 0) + 1));
-    const t = [...n].map(([c, k]) => k + " " + CATS[c][k > 1 ? 2 : 1]).join(", "); return t;
+    const n = new Map(); g.forEach((s, i) => { const c = cat(s); if (c !== "info") (n.get(c) || n.set(c, new Set()).get(c)).add(s.f || i); });   // un même fichier modifié deux fois compte une fois
+    if (!n.size) return g[g.length - 1].t;
+    const t = [...n].map(([c, x]) => CATS[c][1](x.size)).join(", "); return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  const ecart = (el, g) => { const p = g.reduce((t, s) => t + (s.p || 0), 0), m = g.reduce((t, s) => t + (s.m || 0), 0); return p || m ? el("span", { className: "ecart", title: "Lignes ajoutées et retirées" }, el("i", { textContent: "+" + p }), el("em", { textContent: "−" + m })) : ""; };
+  // Lignes ajoutées et retirées entre deux versions
+  function lignes(avant, apres) { const n = new Map(); let p = 0, m = 0; String(avant || "").split("\n").forEach(l => { if (l.trim()) n.set(l, (n.get(l) || 0) + 1); }); String(apres || "").split("\n").forEach(l => { if (!l.trim()) return; const k = n.get(l); if (k) n.set(l, k - 1); else p++; }); n.forEach(k => { m += k; }); return { p, m }; }
   // Une étape ne coupe jamais un artefact, un bloc de code ni un paragraphe : elle passe juste après
   function places(texte, steps) {
     const blocs = [...texte.matchAll(/<artifact\b[^>]*>[\s\S]*?(?:<\/artifact>|$)|```[\s\S]*?(?:```|$)/g)].map(m => [m.index, m.index + m[0].length]); let min = 0;
@@ -49,18 +67,18 @@
   const ouverts = new Map(), vues = new Map();   // lignes dépliées par la personne ; vignettes déjà lues
   // o : { el, ic, cle, courant (groupe en cours), lire(cle) → Promise<{ u }> }
   function groupe(g, o) {
-    const { el, ic } = o, cle = o.cle, d = el("details", { className: "pas" + (o.courant ? " vif" : "") }), veut = ouverts.get(cle);
-    if (veut === undefined ? o.courant : veut) d.setAttribute("open", "");
+    const { el, ic } = o, cle = o.cle, d = el("details", { className: "pas" });   // toujours repliée, sauf si la personne l'ouvre
+    if (ouverts.get(cle)) d.setAttribute("open", "");
     const image = (k, cl) => { const i = el("img", { className: "vig " + cl, alt: "Image regardée par ChatGDB" }); if (vues.has(k)) i.src = vues.get(k); else { i.hidden = true; o.lire(k).then(r => { if (r && r.u) { vues.set(k, r.u); i.src = r.u; i.hidden = false; } }); } return i; };
     const der = g[g.length - 1], ms = g.reduce((t, s) => t + (s.d || 0), 0), vs = g.flatMap(s => s.v || []);
-    const sm = el("summary", {}, el("span", { className: "ico", innerHTML: ic(CATS[cat(o.courant ? der : g[0])][0]) }), el("span", { className: "quoi", textContent: o.courant ? der.t : resume(g) }));
+    const sm = el("summary", {}, el("span", { className: "ico", innerHTML: ic(CATS[cat(g[0])][0]) }), el("span", { className: "quoi", textContent: resume(g) }), ecart(el, g));
     if (!o.courant && temps(ms)) sm.append(el("span", { className: "tps", textContent: temps(ms) }));
     sm.insertAdjacentHTML("beforeend", ic("chevd", "chev sm"));
     if (vs.length) sm.append(el("span", { className: "vigs" }, ...vs.slice(-3).map(k => image(k, "mini"))));
     sm.addEventListener("click", e => { if (!e.target.closest("img.vig")) ouverts.set(cle, !d.open); else e.preventDefault(); });
     const ol = el("ol");
     g.forEach(s => {
-      const li = el("li", { className: o.courant && s === der && s.d == null ? "encours" : "" }, el("span", { className: "ico", innerHTML: ic(CATS[cat(s)][0]) }), el("span", { className: "quoi", textContent: s.t }));
+      const li = el("li", { className: o.courant && s === der && s.d == null ? "encours" : "" }, el("span", { className: "ico", innerHTML: ic(CATS[cat(s)][0]) }), el("span", { className: "quoi", textContent: s.t }), ecart(el, [s]));
       if (temps(s.d || 0)) li.append(el("span", { className: "tps", textContent: temps(s.d) }));
       if (s.l && s.l.length) li.append(el("div", { className: "liens" }, ...s.l.map(x => el("a", { href: x.u, target: "_blank", rel: "noopener noreferrer", textContent: x.t }))));
       if (s.x) li.append(el("pre", { textContent: s.x }));
@@ -78,6 +96,6 @@
     b.forEach((x, i) => { if (!a[i]) etat.before(x); else if (!a[i].isEqualNode(x)) a[i].replaceWith(x); });
     a.slice(b.length).forEach(x => x.remove());
   }
-  const ligne = (el, texte, tps) => el("div", { className: "encours-ligne", role: "status" }, el("span", { innerHTML: ourse() }), el("span", { className: "quoi", textContent: texte }), el("span", { className: "tps", ariaHidden: "true", textContent: tps }));
-  window.GDBEtapes = { fil, groupe, fusionner, ligne, vignette, vues, temps };
+  const ligne = (el, texte, tps, cle) => el("div", { className: "encours-ligne", role: "status" }, el("span", { innerHTML: constellation(cle) }), el("span", { className: "quoi", textContent: texte }), el("span", { className: "tps", ariaHidden: "true", textContent: tps }));
+  window.GDBEtapes = { CIEL, constellation, fil, lignes, groupe, fusionner, ligne, vignette, vues, temps };
 })();
