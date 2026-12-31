@@ -26,8 +26,9 @@
   ];
   // Étincelle fine à quatre branches, creusée vers le centre (la verticale un peu plus longue)
   const etoile = (x, y, r) => { const l = r * .78, c = r * .09, f = v => v.toFixed(2); return `M${f(x)} ${f(y - r)}Q${f(x + c)} ${f(y - c)} ${f(x + l)} ${f(y)}Q${f(x + c)} ${f(y + c)} ${f(x)} ${f(y + r)}Q${f(x - c)} ${f(y + c)} ${f(x - l)} ${f(y)}Q${f(x - c)} ${f(y - c)} ${f(x)} ${f(y - r)}z`; };
+  const choisie = cle => CIEL[[...String(cle || "")].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEL.length], nomDe = cle => choisie(cle)[0];
   const constellation = cle => {
-    const [nom, E, traits] = CIEL[[...String(cle || "")].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEL.length];
+    const [nom, E, traits] = choisie(cle);
     return '<svg class="ciel" viewBox="0 0 40 23" role="img" aria-label="' + nom + '"><title>' + nom + '</title><path class="traits" d="' + traits.split(" ").map(l => "M" + l.split("-").map(k => E[k][0] + " " + E[k][1]).join("L")).join("") + '"/>'
       + E.map(([x, y, m], i) => `<path class="e" d="${etoile(x, y, 2.1 + m * .55)}" style="animation-delay:${(i * 2.4 / E.length).toFixed(2)}s"/>`).join("") + "</svg>";
   };
@@ -97,6 +98,9 @@
     b.forEach((x, i) => { if (!a[i]) etat.before(x); else if (!a[i].isEqualNode(x)) a[i].replaceWith(x); });
     a.slice(b.length).forEach(x => x.remove());
   }
-  const ligne = (el, texte, tps, cle) => el("div", { className: "encours-ligne", role: "status" }, el("span", { innerHTML: constellation(cle) }), el("span", { className: "quoi", textContent: texte }), el("span", { className: "tps", ariaHidden: "true", textContent: tps }));
-  window.GDBEtapes = { CIEL, constellation, fil, lignes, groupe, fusionner, ligne, vignette, vues, temps };
+  // Ce que ChatGDB est en train de faire, dit simplement : « Orion · en recherche sur le web : photo de Mars… »
+  const ENCOURS = { web: "en recherche sur le web", page: "en train de lire", base: "en recherche dans les fiches", fiche: "en train de lire une fiche", doc: "en train de lire", calcul: "en train de calculer", image: "en train de regarder une image", appli: "en train d’utiliser l’application", cree: "en train de créer", modif: "en train de modifier", controle: "en train de vérifier le résultat" };
+  const encours = s => { const p = ENCOURS[cat(s)], t = String(s.t || "").replace(/…$/, ""); if (!p) return t.charAt(0).toLowerCase() + t.slice(1) + "…"; const q = /[:«]\s*(.+?)(?:\s*»)?$/.exec(t) || /^Lecture de (.+)$/.exec(t); return p + (q ? (/lire$|créer$|modifier$/.test(p) ? " « " + q[1] + " »" : " : " + q[1]) : "") + "…"; };
+  const ligne = (el, texte, tps, cle) => el("div", { className: "encours-ligne", role: "status" }, el("span", { innerHTML: constellation(cle) }), el("span", { className: "nom", textContent: nomDe(cle) }), el("span", { className: "quoi", textContent: texte }), el("span", { className: "tps", ariaHidden: "true", textContent: tps }));
+  window.GDBEtapes = { CIEL, encours, constellation, fil, lignes, groupe, fusionner, ligne, vignette, vues, temps };
 })();

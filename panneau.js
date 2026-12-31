@@ -46,7 +46,7 @@
   .pc-etat a{background:#fff;color:#000761}
   @media (min-width:${LARGE}px){body.pc-ouvert{padding-right:440px!important}body.pc-ouvert .pc-bouton{display:none}}
   @media ${TEL}{.pc-volet{width:100vw;border-left:0}}
-  @media (prefers-color-scheme:dark){.pc-volet{background:#0f1524;border-left-color:#2a3550}.pc-volet iframe,.pc-etat{background:#0f1524;color:#ecedf7}.pc-etat a{background:transparent;color:#e4c04a;border-color:#e4c04a}.pc-etat button{background:#c6a24e;border-color:#c6a24e;color:#1a1500}}
+  @media (prefers-color-scheme:dark){.pc-volet{background:#1b1e24;border-left-color:#3a3f4b}.pc-volet iframe,.pc-etat{background:#1b1e24;color:#e6e8ec}.pc-etat a{background:transparent;color:#8ab8ff;border-color:#8ab8ff}.pc-etat button{background:#2f5fae;border-color:#2f5fae;color:#fff}}
   @media (prefers-reduced-motion:reduce){.pc-volet,.pc-volet.ouvert,.pc-bouton{transition:none}}`;
   document.head.append(style);
 

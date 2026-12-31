@@ -177,7 +177,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   let convs = store.get(KEY, []).filter(c => c && Array.isArray(c.messages));
   convs.forEach(c => c.messages.forEach((m, i) => { if (!m.id) m.id = "m" + (c.id || "x") + "-" + i; }));
   let current = null, openArtId = null, openArtVer = 0, tab = "prev", busy = false, live = !!CFG.live, abort = null, pending = [], webOn = prefs.web;
-  let isAdmin = false, view = "chat", liveSteps = [], liveId = "", activite = "ChatGDB réfléchit…", closedMsg = "";
+  let isAdmin = false, view = "chat", liveSteps = [], liveId = "", activite = "en réflexion…", closedMsg = "";
   const E = window.GDBEtapes;
   const persist = () => store.set(KEY, convs.slice(0, 100));
   const uid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -210,8 +210,11 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
 
   // ---------- thème, panneau ----------
   const setTheme = t => { app.dataset.theme = t; prefs.theme = t; store.set("scouthub.chatgdb.theme", t); $("theme").innerHTML = ic(t === "dark" ? "sun" : "moon"); $("theme").title = t === "dark" ? "Passer au thème clair" : "Passer au thème sombre"; $("m-theme").querySelector("svg").innerHTML = '<use href="#i-' + (t === "dark" ? "sun" : "moon") + '"/>'; $("m-theme-txt").textContent = t === "dark" ? "Thème clair" : "Thème sombre"; };
-  setTheme(store.get("scouthub.chatgdb.theme", "light"));
-  $("theme").onclick = () => { setTheme(app.dataset.theme === "dark" ? "light" : "dark"); store.set(PREFS_KEY, prefs); };
+  const retenirTheme = () => { try { localStorage.setItem("fsggb.theme", app.dataset.theme); } catch (e) { /* stockage bloqué */ } };
+  // Même réglage que les autres applications de la fédération (« fsggb.theme » : light, dark ou auto)
+  const themeVoulu = () => { let c = ""; try { c = localStorage.getItem("fsggb.theme") || ""; } catch (e) { /* stockage bloqué */ } return c === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : c || store.get("scouthub.chatgdb.theme", "light"); };
+  setTheme(themeVoulu()); addEventListener("storage", e => { if (e.key === "fsggb.theme") setTheme(themeVoulu()); });
+  $("theme").onclick = () => { setTheme(app.dataset.theme === "dark" ? "light" : "dark"); retenirTheme(); store.set(PREFS_KEY, prefs); };
   // Téléphone et petite fenêtre (même seuil que le menu latéral du portail) : les conversations sont dans un tiroir qui glisse.
   const MOBILE = matchMedia("(max-width:879px)"), mobile = () => MOBILE.matches;
   const sideBtn = $("side-toggle");
@@ -327,7 +330,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("m-out").onclick = () => { closeMenu(); Hub.logout(); };
   $("m-settings").onclick = () => { closeMenu(); openSettings("general"); };
   $("m-usage").onclick = () => { closeMenu(); openSettings("usage"); };
-  $("m-theme").onclick = () => { closeMenu(true); setTheme(app.dataset.theme === "dark" ? "light" : "dark"); store.set(PREFS_KEY, prefs); };
+  $("m-theme").onclick = () => { closeMenu(true); setTheme(app.dataset.theme === "dark" ? "light" : "dark"); retenirTheme(); store.set(PREFS_KEY, prefs); };
   $("credits-open").onclick = () => openSettings("usage");
   let setTab = "general";
   function openSettings(t) {
@@ -343,7 +346,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   $("set-nav").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) showTab(b.dataset.t); });
   $("set-save").onclick = () => {
     prefs.custom = $("set-custom").value.trim().slice(0, 600); prefs.web = $("set-web").checked; prefs.style = $("set-style").value; prefs.modele = $("set-model").value; prefs.effort = $("set-effort").value; prefs.profondeur = $("set-depth").value;
-    webOn = prefs.web; setTheme($("set-theme").value); store.set(PREFS_KEY, prefs); refreshModelUi(); $("dlg-settings").close(); toast("Paramètres enregistrés.");
+    webOn = prefs.web; setTheme($("set-theme").value); retenirTheme(); store.set(PREFS_KEY, prefs); refreshModelUi(); $("dlg-settings").close(); toast("Paramètres enregistrés.");
   };
   ["set-model", "set-effort", "set-depth", "set-web", "set-style"].forEach(id => $(id).addEventListener("change", () => { const p = { ...prefs, modele: $("set-model").value, effort: $("set-effort").value, profondeur: $("set-depth").value }; $("set-cost").textContent = costText.call(null).replace(/\d+ crédit/, estCredits(p, $("set-web").checked) + " crédit"); }));
   $("set-clear").onclick = async () => { if (confirm("Supprimer toutes vos conversations ChatGDB et leurs pièces jointes sur cet appareil ?")) { convs = []; persist(); await idb.clear(); $("dlg-settings").close(); show(null); } };
@@ -976,11 +979,11 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (GA.pret && GA.pret() && GA.sale && GA.sale()) await avecDelai(GA.sauverDoc().catch(() => null), 9000);
     const idMsg = uid();
     debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(updateLive, 1000);
-    busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; liveId = idMsg; activite = "ChatGDB réfléchit…"; updateSend(); drawThread(); notice();
+    busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; liveId = idMsg; activite = "en réflexion…"; updateSend(); drawThread(); notice();
     const dites = [], journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, idConv = current.id;
     // Une étape : placée là où en est la réponse ; sa durée est connue quand la suivante commence (ou quand Claude reprend la parole)
     let ouverte = null, detail = 0, nVues = 0; const fini = () => { if (ouverte) { ouverte.d = Date.now() - ouverte.t0; delete ouverte.t0; ouverte = null; } };
-    const pas = s => { fini(); s.at = liveText.length; steps.push(s); if (s.k !== "pensee") { s.t0 = Date.now(); ouverte = s; activite = s.t + (/…$/.test(s.t) ? "" : "…"); } liveSteps = steps.slice(); updateLive(); return s; };
+    const pas = s => { fini(); s.at = liveText.length; steps.push(s); if (s.k !== "pensee") { s.t0 = Date.now(); ouverte = s; activite = E.encours(s); } liveSteps = steps.slice(); updateLive(); return s; };
     pas.fini = fini;
     pas.detail = (s, t) => { t = String(t || "").trim().slice(0, 600); if (t && detail < 12000) { s.x = t; detail += t.length; } };
     // image regardée par ChatGDB : vignette gardée avec la conversation, sur cet appareil seulement
@@ -997,21 +1000,21 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       if (quand === "debut" && outil) {
         let j = i - 1; while (j >= 0 && blocs[j] && /thinking/.test(blocs[j].type)) j--;
         if (j >= 0 && blocs[j] && blocs[j].type === "text" && etapeDite(blocs, j)) { const d = blocs[j].text.trim(), k = liveText.lastIndexOf(d); if (k >= 0) { liveText = liveText.slice(0, k).trimEnd(); if (liveText) liveText += "\n\n"; dites.push(d); pas({ k: "pensee", t: d }); } }
-        activite = "ChatGDB prépare l’étape suivante…"; liveSoon();
-      } else if (quand === "debut" && /thinking/.test(b.type)) { fini(); activite = "ChatGDB réfléchit…"; liveSoon(); }
+        activite = "au travail…"; liveSoon();
+      } else if (quand === "debut" && /thinking/.test(b.type)) { fini(); activite = "en réflexion…"; liveSoon(); }
       else if (quand === "fin" && b.type === "server_tool_use") {
         const e = b.input || {};
         if (b.name === "web_search") pas({ k: "web", c: "web", t: "Recherche web : " + (e.query || "") });
         if (b.name === "web_fetch") pas({ k: "web", c: "page", t: "Lecture de " + (e.url || "") });
       } else if (quand === "fin" && b.type === "web_search_tool_result" && Array.isArray(b.content)) {
         const s = [...steps].reverse().find(x => x.c === "web" && !x.l); if (s) s.l = b.content.filter(x => /^https?:/.test(x.url || "")).slice(0, 5).map(x => ({ u: x.url, t: String(x.title || x.url).slice(0, 80) }));
-        fini(); activite = "ChatGDB réfléchit…"; liveSoon();
+        fini(); activite = "en réflexion…"; liveSoon();
       }
     };
     const surTexte = t => {
       if (ouverte) fini();
       liveText += !liveText || /\n\n$/.test(liveText) ? t.replace(/^\n+/, "") : t;
-      const a = /<artifact\b([^>]*)>(?![\s\S]*<\/artifact>)/.exec(liveText.slice(liveText.lastIndexOf("<artifact"))); activite = a ? "ChatGDB crée « " + ((/title="([^"]*)"/.exec(a[1]) || [])[1] || "le document") + " »…" : "ChatGDB écrit…"; liveSoon();
+      const a = /<artifact\b([^>]*)>(?![\s\S]*<\/artifact>)/.exec(liveText.slice(liveText.lastIndexOf("<artifact"))); activite = a ? "en train de créer « " + ((/title="([^"]*)"/.exec(a[1]) || [])[1] || "le document") + " »…" : "en train d’écrire…"; liveSoon();
     };
     try {
       const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ETAPES, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
@@ -1138,7 +1141,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
           else if (b.name === "application") pas.detail(s, enTexte.split("\n").filter(Boolean)[0]);
           else if (b.name === "lire_fiche") { const titre = /^#\s+(.+)$/m.exec(enTexte); if (titre) s.t = "Lecture de la fiche « " + titre[1].trim().slice(0, 90) + " »"; }
           if (Array.isArray(rendu)) rendu.filter(x => x.type === "image" && x.source && x.source.data).slice(0, 3).forEach(x => pas.image(s, x.source.media_type, x.source.data));
-          pas.fini(); activite = "ChatGDB réfléchit…"; updateLive();
+          pas.fini(); activite = "en réflexion…"; updateLive();
         }
         // les anciennes captures d'écran sont retirées pour garder des requêtes légères
         // la même action répétée sans effet : un conseil à Claude (jamais un arrêt)
@@ -1177,7 +1180,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const vif = Object.assign({}, current, { messages: current.messages.concat({ id: idMsg, role: "assistant", text: texte }) });
       try {
         openArtId = a.id; openArtVer = versionsOf(vif, a.id).length - 1; tab = "prev"; app.dataset.art = "open"; $("art").hidden = false; renderArt(vif);
-        const s = pas({ k: "outil", c: "controle", t: n ? "Contrôle de la version corrigée" : "Contrôle du résultat affiché" }); activite = "ChatGDB regarde le résultat…";
+        const s = pas({ k: "outil", c: "controle", t: n ? "Contrôle de la version corrigée" : "Contrôle du résultat affiché" }); activite = "en train de vérifier le résultat…";
         const vu = await avecDelai(GDBVue.voir(a.type, await vraiesImages(vif, a.content)), 20000); if (!vu || (!vu.image && !vu.notes.length)) return texte;
         if (vu.image) pas.image(s, vu.image.m, vu.image.d);
         suivi.push({ role: "user", content: [...(vu.image ? [{ type: "image", source: { type: "base64", media_type: vu.image.m, data: vu.image.d } }] : []), { type: "text", text: GDBVue.CONSIGNE + (vu.notes.length ? "\nConstaté par la page : " + vu.notes.join(" ; ") + "." : "") }] });

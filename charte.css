@@ -16,7 +16,7 @@
 .charte-chat .charte-dot.done,.charte-card .charte-dot.done{background:var(--c-navy)}
 .app[data-theme=dark] .charte-dot.done{background:var(--c-gold-d)}
 .charte-h{margin:0 0 8px;font-size:21px;line-height:1.25;color:var(--c-navy);outline:0}
-.app[data-theme=dark] .charte-h{color:var(--c-gold)}
+.app[data-theme=dark] .charte-h{color:var(--accent)}
 .charte-chat .charte-txt,.charte-card .charte-txt{margin:0 0 18px;font-size:15.5px;line-height:1.6;color:var(--text,#0a0c25)}
 .charte-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .charte-btn{appearance:none;border:1.5px solid var(--c-navy);background:var(--c-navy);color:#fff;padding:11px 22px;border-radius:12px;
@@ -26,15 +26,15 @@
 .charte-btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
 .charte-btn:focus-visible,.charte-prev:focus-visible,.charte-full:focus-visible{outline:3px solid var(--c-gold);outline-offset:2px}
 .charte-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.app[data-theme=dark] .charte-btn{background:var(--c-gold);border-color:var(--c-gold);color:#1a1500;box-shadow:none}
-.app[data-theme=dark] .charte-btn:hover:not(:disabled){background:#d6b45f;border-color:#d6b45f;box-shadow:0 4px 14px rgba(198,162,78,.3)}
+.app[data-theme=dark] .charte-btn{background:var(--plein);border-color:var(--plein);color:#fff;box-shadow:none}
+.app[data-theme=dark] .charte-btn:hover:not(:disabled){background:var(--plein-2);border-color:var(--plein-2);box-shadow:0 4px 14px rgba(198,162,78,.3)}
 .charte-prev{appearance:none;border:1.5px solid var(--line,#e7e4dc);background:transparent;color:var(--mute,#6a6c79);padding:10px 16px;border-radius:12px;
   font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:border-color .15s,color .15s}
 .charte-prev:hover:not(:disabled){border-color:var(--c-gold-d);color:var(--text,#0a0c25)}
 .charte-prev:disabled{opacity:.45;cursor:not-allowed}
 .charte-full{display:inline-block;margin-top:14px;font:600 13.5px/1.2 system-ui,sans-serif;color:var(--c-navy);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c-gold)}
 .charte-full:hover{color:var(--c-gold-d)}
-.app[data-theme=dark] .charte-full{color:var(--c-gold)}
+.app[data-theme=dark] .charte-full{color:var(--accent)}
 .app[data-theme=dark] .charte-full:hover{color:#e6c97b}
 .charte-chat{animation:charte-in .25s ease-out}
 @keyframes charte-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

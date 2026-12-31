@@ -31,7 +31,8 @@ La fiche décrit la version 2.27.0 du 23 décembre 2026.
 - **Aucun compte** n'est nécessaire. Le travail est enregistré automatiquement dans le navigateur.
 
 ## Se repérer sur ordinateur
-- **Accueil** : Ouvrir un fichier, Créer un itinéraire, Créer un grand jeu, tutoriels vidéo, installation, et vos travaux enregistrés.
+- **Accueil** (au démarrage sur ordinateur ; ensuite par le logo, Fichier › Accueil, ou Menu › Accueil et astuces sur téléphone) : Reprendre le dernier travail, Nouvel itinéraire, Nouveau grand jeu, Ouvrir un fichier, Voir la carte ; six astuces animées de quelques secondes avec « Essayer » ; tous les travaux enregistrés, avec une recherche ; tutoriels vidéo, cartes hors connexion, installation. Une case en bas de la page empêche l'ouverture au démarrage.
+- **Thème sombre** : Affichage › Thème sombre, ou Réglages › Thème (clair, sombre, automatique). La carte et les impressions gardent leurs couleurs.
 - **Barre latérale** : Accueil, outil en cours, **Tracés** (bibliothèque), **Partage**, Notifications, Réglages.
 - **Menus** : Fichier, Édition, Outils, Affichage, Aide.
 - **Sur la carte** : boutons **Itinéraire** et **Azimut**, recherche, zoom, Ma position, boussole (N), **3D**, météo, photos au sol, « Fonds et infos », échelle.
@@ -41,7 +42,7 @@ La fiche décrit la version 2.27.0 du 23 décembre 2026.
 La carte occupe tout l'écran. Quatre onglets en bas : **Carte**, **Mes tracés**, **Partage**, **Menu**. Toucher la carte ne pose un point qu'après avoir touché « **Tracer un itinéraire** » ou « Modifier ». Le Menu contient nouveau grand jeu, ouverture d'un fichier, impression, GPX, météo, cartes hors connexion, réglages et tutoriels.
 
 ## Tracer un itinéraire à pied
-1. Accueil › **Créer un itinéraire** (sur téléphone : « Tracer un itinéraire »).
+1. Accueil › **Nouvel itinéraire** (sur téléphone : « Tracer un itinéraire »).
 2. Cliquer le départ, puis les étapes. ScoutMap suit les routes et sentiers.
 3. Choisir **Boucle** ou **Aller simple**. Avec deux points seulement, il n'y a pas de boucle.
 4. Glisser un point pour le déplacer ; `Suppr` pour le retirer ; glisser la poignée dans la liste pour changer l'ordre.
@@ -57,7 +58,7 @@ Carte dézoomée, le point se pose sur l'église du village ; clic droit › « 
 - **Épreuve sans carte** : Options du parcours › « Carte (épreuve à la boussole, sans carte) » masque la carte sous les azimuts, ou toute la carte. Le masque s'imprime.
 
 ## Créer une carte de grand jeu
-1. Accueil › **Créer un grand jeu**. L'assistant demande nom, échelle, thème et effets.
+1. Accueil › **Nouveau grand jeu**. L'assistant demande nom, échelle, thème et effets.
 2. Thèmes : Moyen Âge, Croisades, Antiquité romaine, Vikings, Guerres de Vendée, Résistance 1940-44, Première Guerre mondiale, Pirates et mer, Far West, ou thème libre.
 3. Outils : Sélection, Zone, Rectangle, Cercle, Ligne, Flèche, Croix, Texte. Double-clic pour finir une zone ou une ligne.
 4. Le panneau propose éléments, équipes et bases, terrains, images et blasons, calques, effets.
