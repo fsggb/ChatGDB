@@ -18,7 +18,7 @@ resume: PhotoCraft est l'éditeur d'images libre présenté dans l'intranet sous
 
 ## Ouvrir PhotoCraft
 - Dans l'intranet : https://fsggb.github.io/intranet/Photoshop/ (tuile « Photoshop », rubrique Création). Ce n'est pas Adobe Photoshop.
-- Sans compte ; images ouvertes depuis l'ordinateur (Ouvrir, ou dépôt sur la page) et téléchargées à l'enregistrement.
+- Sans compte ; images ouvertes depuis l'ordinateur (Ouvrir, ou dépôt sur la page) et rangées dans « Mes fichiers » à l'enregistrement (téléchargées si l'on n'est pas connecté).
 - Interface en français, avec quelques libellés en anglais. Version servie au 23/12/2026 : 0.24.6.
 
 ## Fonctions principales
@@ -60,7 +60,7 @@ Raccourcis de Photoshop : Ctrl/⌘+J (calque par copie), Ctrl/⌘+Maj+D (reséle
 - Les fonctions « IA génératives » n'existent pas ; la sélection intelligente fonctionne localement.
 
 ## Problèmes fréquents et solutions
-- **Mon travail a disparu après un rechargement.** La version du navigateur ne garde rien : enregistrer en PSD (Ctrl+S) régulièrement et avant de fermer.
+- **Mon travail a disparu après un rechargement.** Seul ce qui est enregistré est gardé, dans « Mes fichiers » : enregistrer en PSD (Ctrl+S) régulièrement et avant de fermer.
 - **Je ne retrouve pas mon image.** Elle est dans le dossier Téléchargements ; sans nom choisi, elle s'appelle « Untitled-1.psd ».
 - **Le destinataire ne peut pas ouvrir mon fichier.** Le PSD sert à continuer le travail. Pour envoyer, Fichier > Exporter en JPEG ou PNG.
 - **Les textes d'un PSD changent d'aspect.** Leur police n'est pas disponible dans le navigateur. Demander une version où le texte est aplati, ou composer le texte dans un autre outil.

@@ -62,7 +62,7 @@ Ctrl/⌘+B gras (sur le mot sous le curseur), Entrée continue une liste, Tab de
 ## Limites
 - Version alpha : environ 60 % prêt pour un usage réel selon ses auteurs ; graphiques et SmartArt mal conservés à l'aller-retour, pagination parfois différente de Word.
 - **Pas de correcteur en français** : l'application indique elle-même qu'elle ne vérifie pas encore cette langue. Dans le navigateur, seul l'anglais américain est intégré et les packs de langue ne s'installent pas.
-- Dans le navigateur : pas d'enregistrement automatique, pas de récupération d'un document non enregistré, dictée grisée.
+- Dans le navigateur : enregistrement automatique seulement après un premier Ctrl+S (« Mes fichiers »), pas de récupération d'un document non enregistré, dictée grisée.
 - Garder une copie des documents importants.
 
 ## Ce que ChatGDB fait dans Word
@@ -75,8 +75,8 @@ Fichier > Imprimer : copies, pages, orientation, plusieurs pages par feuille, ad
 
 ## Problèmes fréquents et solutions
 - **Tous mes mots sont soulignés en rouge.** Un nouveau document est réglé en anglais des États-Unis. Sélectionner tout (Ctrl+A), puis Révision > Langue > Français : les soulignements anglais disparaissent, mais le français n'est pas corrigé pour autant. Se relire ou passer le texte dans un autre correcteur.
-- **Mon document a disparu après un rechargement.** Le navigateur ne garde rien : seul le fichier enregistré compte. Faire Ctrl+S souvent et ne pas ignorer l'avertissement affiché avant de quitter.
-- **Je ne retrouve pas mon fichier.** Il est dans le dossier choisi à l'enregistrement, ou dans Téléchargements. Les fichiers de l'ordinateur n'apparaissent pas dans les documents récents : repasser par Fichier > Ouvrir.
+- **Mon document a disparu après un rechargement.** Seul le document enregistré est gardé. Faire Ctrl+S une première fois : il est alors dans « Mes fichiers », et les modifications suivantes s'y enregistrent toutes seules.
+- **Je ne retrouve pas mon fichier.** Il est dans « Mes fichiers » (menu de l'intranet, ou bouton en haut de Word). Un fichier enregistré sans être connecté, ou sans réseau, est dans les Téléchargements de l'appareil.
 - **Enregistrer crée une copie au lieu de modifier mon fichier.** C'est normal dans le navigateur : reprendre ensuite la copie la plus récente.
 - **La mise en page change par rapport à Word.** Le plus souvent, la police manque et une autre la remplace. Dans Chrome ou Edge, la commande « Load System Installed Fonts… » (onglet Accueil, groupe Police) charge les polices de l'ordinateur après autorisation. Pour un envoi, préférer le PDF.
 - **Un graphique ou un SmartArt est abîmé.** Limite connue : garder l'original et ne pas l'écraser.

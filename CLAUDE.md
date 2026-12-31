@@ -13,6 +13,7 @@ Répondre en français. Lire d'abord `README.md`. Le serveur est dans le dépôt
 - **Applications pilotées** : commandes en arrière-plan d'abord, souris en dernier recours (`CONSIGNES_API` passe avant `CONSIGNES`). Pas de capture automatique après `api_executer` : c'est le poste de dépense principal.
 - **Clavier et souris simulés** (`appframe.js`) : `clavier(d)` rend l'application active avant toute frappe (sinon la première touche se perd) et la souris arrive au point avant d'appuyer. `hideCursor` rend le clavier au champ de saisie à la fin. Ne pas retirer.
 - **Enregistrement** : les fichiers des applications sans pont (Photoshop, Figma, InDesign, Illustrator) sont récupérés au moment du téléchargement (`pont.garder`) et gardés sous la réponse. Ne jamais annoncer un fichier enregistré sans cette confirmation.
+- **Mes fichiers** (31/12/2026, demande du responsable) : tout document créé est fait au nom de la personne et rangé dans son espace (`rangerFichiers`). `conv.mes` retient quel fichier mettre à jour. Le serveur ne laisse jamais ChatGDB écraser une version modifiée par la personne. Mode d'emploi : `docs/mes-fichiers.md` du dépôt intranet.
 - **Crédits** : une tâche commencée va au bout ; ensuite un nouveau message est refusé et le texte tapé est gardé (`sansCredit`).
 - **Cache** : ne pas modifier les anciens messages à chaque étape (images retirées par lots), sinon tout est refacturé.
 - **Signalement** : jamais envoyé sans l'accord de la personne dans la page.

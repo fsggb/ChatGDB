@@ -5,7 +5,7 @@
 (async () => {
   "use strict";
   const { $ } = Hub;
-  const CFG = Object.assign({ live: false, windowHours: 5, windowCredits: 30, weekCredits: 60 }, window.SCOUTHUB_CHATGDB || {});
+  const CFG = Object.assign({ live: false, windowHours: 5, windowCredits: 100, weekCredits: 300 }, window.SCOUTHUB_CHATGDB || {});
   const store = {
     get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -505,15 +505,51 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (!f && GA.fichierRecent) { try { f = await GA.fichierRecent(idMsg); } catch { /* ignoré */ } }
     return (f ? [f] : []).concat(extras0, GA.extras ? GA.extras() : []);
   }
+  // Les fichiers créés vont dans « Mes fichiers » de la personne, sur le serveur (fichiers.js de l'intranet). conv.mes retient lequel est lequel : la suite
+  // de la conversation met à jour le même fichier. Si la personne l'a modifié entre-temps, le serveur garde les deux.
+  const cleMes = f => window.Fichiers ? Fichiers.dossier(f.appli) + "|" + f.name : "";
+  async function garderMien(conv, f, octets, ia) {
+    const cle = cleMes(f), deja = (conv.mes = conv.mes || {})[cle];
+    const o = await Fichiers.ecrire({ octets, nom: f.name, appli: Fichiers.pour(f.appli, f.name), id: deja && deja.id, base: deja && deja.maj, cle: deja ? "" : conv.id + "|" + cle, ia });
+    conv.mes[cle] = { id: o.fichier.id, maj: o.fichier.maj }; return o;
+  }
+  async function rangerFichiers(conv, liste) {
+    if (!window.Fichiers || !Hub.token) return;
+    let refus = "";
+    for (const f of liste) {
+      if (!Fichiers.dossier(f.appli)) continue;
+      try { const rec = await stockDocs.lire(f.cle); if (!rec || !rec.bytes) continue; const o = await garderMien(conv, f, rec.bytes, true); f.mes = o.fichier.id; f.mesApp = o.fichier.appli; }
+      catch (e) { refus = e.message; }
+    }
+    persist(); if (conv === current && !busy) drawThread(false);
+    if (refus) notice("Le document est gardé dans la conversation, mais pas dans « Mes fichiers » : " + refus);
+  }
+  if (GA.setAuteur) GA.setAuteur(user.name || "");
+  if (GA.crochets) {
+    GA.crochets.ouvert = (app, x) => { if (current) (current.mes = current.mes || {})[app + "|" + x.nom] = { id: x.id, maj: x.maj }; };
+    // Ctrl+S fait par la personne dans le volet : même fichier mis à jour
+    GA.crochets.parLaPersonne = f => {
+      if (busy || !current || !window.Fichiers || !Hub.token || !Fichiers.deTravail(Fichiers.dossier(f.appli), f.name)) return false;
+      garderMien(current, f, f.bytes, false).then(() => { persist(); toast("Enregistré dans Mes fichiers"); }).catch(e => { Fichiers.telecharger(f.name, f.bytes); toast(e.message + " Le fichier a été téléchargé."); });
+      return true;
+    };
+  }
+  // Version la plus récente (la personne a pu la modifier dans l'application) remise dans la conversation avant d'ouvrir ou de télécharger
+  async function relireMien(f, conv) {
+    if (!f.mes || !window.Fichiers) return;
+    try { const x = await Fichiers.lire(f.mes), rec = await stockDocs.lire(f.cle) || {}; await stockDocs.ecrire({ ...rec, k: f.cle, appli: f.appli, app: f.app, name: x.nom, taille: x.taille, bytes: x.octets }); GA.crochets.ouvert(Fichiers.dossier(f.appli), x); } catch { /* hors ligne ou supprimé : copie de la conversation */ }
+  }
   // Document de travail d'une application, gardé dans la conversation : rouvrable et téléchargeable à tout moment
   function fichierCard(f, conv) {
     const card = el("div", { className: "afc fich" }, el("span", { className: "ico", innerHTML: ic(f.appli === "gridcraft" ? "table" : "file") }),
-      el("span", {}, el("b", { textContent: f.name }), el("small", { textContent: f.app + (f.extra ? " · fichier exporté" : " · enregistré dans la conversation") + (f.taille ? " · " + Math.max(1, Math.round(f.taille / 1024)) + " Ko" : "") })));
+      el("span", {}, el("b", { textContent: f.name }), el("small", { textContent: f.app + (f.mes ? " · dans Mes fichiers" : f.extra ? " · fichier exporté" : " · enregistré dans la conversation") + (f.taille ? " · " + Math.max(1, Math.round(f.taille / 1024)) + " Ko" : "") })));
     const b1 = el("button", { className: "btn", type: "button", textContent: "Ouvrir" }), b2 = el("button", { className: "btn", type: "button", textContent: "Télécharger" });
-    if (f.extra) b1.hidden = true;
-    b1.onclick = async () => { GA.setConv(conv.id, stockDocs); b1.disabled = true; b1.textContent = "Ouverture…"; const ok = await GA.rouvrir(f, { mount: mountLive, unmount: closeArt }).catch(() => false); b1.disabled = false; b1.textContent = "Ouvrir"; if (!ok) toast("Impossible de rouvrir ce fichier : essayez « Télécharger »."); };
-    b2.onclick = async () => { GA.setConv(conv.id, stockDocs); if (!(await GA.telecharger(f).catch(() => false))) toast("Fichier introuvable sur cet appareil."); };
-    card.append(el("span", { className: "fich-actions" }, b1, b2)); return card;
+    if (f.extra && !f.mes) b1.hidden = true;
+    b1.onclick = async () => { GA.setConv(conv.id, stockDocs); b1.disabled = true; b1.textContent = "Ouverture…"; await relireMien(f, conv); const ok = await GA.rouvrir(f, { mount: mountLive, unmount: closeArt }).catch(() => false); b1.disabled = false; b1.textContent = "Ouvrir"; if (!ok) toast("Impossible de rouvrir ce fichier : essayez « Télécharger »."); };
+    b2.onclick = async () => { GA.setConv(conv.id, stockDocs); await relireMien(f, conv); if (!(await GA.telecharger(f).catch(() => false))) toast("Fichier introuvable sur cet appareil."); };
+    // Fichier sans pont (Photoshop, PDF exporté…) : ouvert dans sa vraie application, avec « Mes fichiers »
+    const ouvrir = f.mes && f.extra ? el("a", { className: "btn", href: Fichiers.adresse(f.mesApp, f.mes), target: "_blank", rel: "noopener", textContent: "Ouvrir" }) : b1;
+    card.append(el("span", { className: "fich-actions" }, ouvrir, b2)); return card;
   }
   function drawThread(scroll = true) {
     const th = $("thread"); th.textContent = "";
@@ -1191,13 +1227,13 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       if (!texte.trim()) texte = "*ChatGDB n’a pas rédigé de réponse. Réessayez ou reformulez la demande.*";
       const fichiers = await fichiersDuMessage(idMsg);
       current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (GA.deplier ? GA.deplier(texte) : texte).trim(), sources, searches: [], steps: etapesFinales(texte), degrade: "", time: Date.now() });
-      current.updated = Date.now();
+      current.updated = Date.now(); const conv = current; setTimeout(() => rangerFichiers(conv, fichiers), 50);
       Hub.call("credits").then(o => { if (o.credits) credits(o.credits); const m = sansCredit(); if (m) notice("Réponse terminée. " + m); }).catch(() => {});
     } catch (e) {
       // Ce qui a déjà été écrit est conservé (rien n'est perdu) ; la raison est indiquée dans la conversation
       const abandon = e.name === "AbortError";
       if (!abandon) notice(e.message, true);
-      const fichiers = await fichiersDuMessage(idMsg).catch(() => []);
+      const fichiers = await fichiersDuMessage(idMsg).catch(() => []), conv = current; if (fichiers.length) setTimeout(() => rangerFichiers(conv, fichiers), 50);
       if (liveText.trim() || fichiers.length) current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: (liveText.trim() ? liveText.trim() + "\n\n" : "") + "*(" + (abandon ? "arrêté" : "réponse interrompue : " + String(e.message || "erreur").slice(0, 160)) + ")*", sources, searches: [], steps: etapesFinales(liveText), time: Date.now() });
       else if (!abandon) current.messages.push({ id: uid(), role: "assistant", text: "*ChatGDB n’a pas pu répondre : " + String(e.message || "erreur").slice(0, 200) + "*", sources: [], searches: [], steps: etapesFinales(""), time: Date.now() });
     } finally {

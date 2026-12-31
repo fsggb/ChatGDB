@@ -55,7 +55,7 @@ Appuyer et relâcher Alt gauche (Windows/Linux) ou F10, puis taper la séquence 
 Le navigateur peut réserver Alt/F10 pour ses propres menus.
 
 ## Limites
-- Dans le navigateur : pas d'enregistrement automatique ni de récupération.
+- Dans le navigateur : enregistrement automatique seulement après un premier Ctrl+S (« Mes fichiers »), pas de récupération.
 - Alpha : environ 50 % prêt pour un usage réel ; fidélité XLSX sur des fichiers réels, très gros classeurs et graphiques encore perfectibles.
 - Les touches d'accès ne couvrent que quelques commandes de l'onglet Accueil.
 
