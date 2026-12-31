@@ -199,6 +199,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   // ---------- images extraites des documents (extraction.js) ----------
   const X = window.GDBExtraction || null;
   const garde = conv => ({ id: conv.id, refs: conv.documents ||= {}, joint: async ref => { const [msg, j] = ref.split("/"), rec = await idb.get(fkey(conv.id, msg, j)), a = ((conv.messages.find(m => m.id === msg) || {}).atts || [])[j]; return rec && a ? { nom: a.n, ...(a.k === "image" ? { image: rec.o || "data:" + rec.m + ";base64," + rec.d } : { base64: rec.d }) } : null; }, put: (r, u) => idb.put({ k: conv.id + "|doc|" + r, u }), get: async r => ((await idb.get(conv.id + "|doc|" + r)) || {}).u });
+  const IW = window.GDBImages;
   const vraiesImages = async (conv, texte) => X && conv && X.contient(texte) ? X.remplacer(texte, garde(conv)) : texte;
   function poserImages(racine, conv = current) {
     if (!X || !conv) return;
@@ -603,6 +604,11 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     $("art-run").hidden = !(isAdmin && a.type === "code" && GA.hasFrame && GA.hasFrame());
     $("tab-prev").parentElement.hidden = false;
     const body = $("art-body"); body.textContent = "";
+    if (openArtVer < vers.length - 1 && !conv.example && tab !== "edit") {   // ancienne version : on peut en repartir, sans rien effacer
+      const n = openArtVer + 1, b = el("button", { className: "btn", id: "art-reprendre", type: "button", textContent: "Reprendre cette version" });
+      b.onclick = () => busy ? toast("ChatGDB travaille : attendez la fin de sa réponse.") : ajouterVersion(conv, a, a.content, "La version " + n + " redevient la version de travail : ChatGDB repartira d'elle.");
+      body.append(el("div", { className: "appbar" }, el("span", { textContent: "Vous regardez la version " + n + " sur " + vers.length + "." }), b));
+    }
     if (tab === "code") { const pre = el("pre", { className: "raw" }); if (window.GDBColor) pre.innerHTML = window.GDBColor.coloriser(a.content, a.type, a.lang); else pre.textContent = a.content; body.append(pre); return; }
     if (tab === "edit" && a.type !== "app" && !conv.example) { body.append(editeurArt(conv, a)); return; }
     if (a.type === "markdown") { curSources = []; body.append(el("div", { className: "md", innerHTML: md(a.content) })); }
@@ -614,8 +620,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     else if (a.type === "html") {
       const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src data:; form-action \'none\'; base-uri \'none\'; frame-src \'none\'; connect-src \'none\'">';
       const f = el("iframe", { title: a.title, sandbox: "allow-scripts", referrerPolicy: "no-referrer" }); body.append(f);
-      vraiesImages(conv, a.content).then(t => { f.srcdoc = csp + t; });
-    } else if (a.type === "svg") { const i = el("img", { alt: a.title }); body.append(el("div", { className: "svgwrap" }, i)); vraiesImages(conv, a.content).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); }
+      if (IW) IW.suivre(f, c => IW.barre(c, () => renderArt(conv)));   // photos d'internet : téléchargées par ChatGDB, jamais par la page (images-web.js)
+      vraiesImages(conv, a.content).then(t => { f.srcdoc = csp + (IW ? IW.preparer(t) : t); });
+    } else if (a.type === "svg") { const i = el("img", { alt: a.title }); body.append(el("div", { className: "svgwrap" }, i)); vraiesImages(conv, a.content).then(t => IW ? IW.integrer(t) : t).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); }
     else if (a.type === "csv") {
       const rows = a.content.split(/\r?\n/).filter(Boolean).map(line => { const out = []; let cur = "", q = false; for (let i = 0; i < line.length; i++) { const ch = line[i]; if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === "," || ch === ";") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; });
       body.append(el("div", { className: "md", innerHTML: "<table><thead><tr>" + (rows[0] || []).map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>" + rows.slice(1).map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>" }));
@@ -625,10 +632,16 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const CSP_ART = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: https:; style-src \'unsafe-inline\'; font-src data:; form-action \'none\'; base-uri \'none\'">';
   function apercuArt(type, content) {
     if (type === "markdown") { curSources = []; return el("div", { className: "md", innerHTML: md(content) }); }
-    if (type === "html") { const f = el("iframe", { title: "Aperçu", sandbox: "allow-scripts", referrerPolicy: "no-referrer" }); vraiesImages(current, content).then(t => { f.srcdoc = CSP_ART.replace("default-src 'none';", "default-src 'none'; script-src 'unsafe-inline';") + t; }); return f; }
-    if (type === "svg") { const i = el("img", { alt: "" }); vraiesImages(current, content).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); return el("div", { className: "svgwrap" }, i); }
+    if (type === "html") { const f = el("iframe", { title: "Aperçu", sandbox: "allow-scripts", referrerPolicy: "no-referrer" }); if (IW) IW.suivre(f, c => IW.barre(c, () => f.replaceWith(apercuArt(type, content)))); vraiesImages(current, content).then(t => { f.srcdoc = CSP_ART.replace("default-src 'none';", "default-src 'none'; script-src 'unsafe-inline';").replace(" https:", "") + (IW ? IW.preparer(t) : t); }); return f; }
+    if (type === "svg") { const i = el("img", { alt: "" }); vraiesImages(current, content).then(t => IW ? IW.integrer(t) : t).then(t => { i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }); return el("div", { className: "svgwrap" }, i); }
     if (type === "csv") { const rows = content.split(/\r?\n/).filter(Boolean).map(l => l.split(/[,;](?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"'))); return el("div", { className: "md", innerHTML: "<table><thead><tr>" + (rows[0] || []).map(c => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>" + rows.slice(1).map(r => "<tr>" + r.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>" }); }
     return null;   // code : pas d'aperçu
+  }
+  // Une version choisie par la personne (modifiée, ou ancienne reprise) est rangée dans la dernière réponse de ChatGDB : il la verra à la prochaine question et repartira d'elle
+  function ajouterVersion(conv, a, texte, dire) {
+    const m = [...conv.messages].reverse().find(x => x.role !== "user"); if (!m) return;
+    (m.edits ||= []).push({ id: a.id, type: a.type, title: a.title, lang: a.lang || "", content: texte, time: Date.now() });
+    conv.updated = Date.now(); persist(); openArtVer = versionsOf(conv, a.id).length - 1; tab = "prev"; renderArt(conv); toast(dire);
   }
   function editeurArt(conv, a) {
     const box = el("div", { className: "art-edit" + (a.type === "code" ? " seul" : "") });
@@ -657,10 +670,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const ok = el("button", { className: "btn primary", type: "button", textContent: "Enregistrer" , title: "Enregistrer comme nouvelle version (Ctrl+S)" });
     function enregistrer() {
       const texte = ta.value.replace(/\s+$/, ""); if (texte === a.content) { etat.textContent = "Aucune modification."; return; }
-      // la nouvelle version est rangée dans la dernière réponse de ChatGDB : il la verra à la prochaine question
-      const m = [...conv.messages].reverse().find(x => x.role !== "user"); if (!m) return;
-      (m.edits ||= []).push({ id: a.id, type: a.type, title: a.title, lang: a.lang || "", content: texte, time: Date.now() });
-      conv.updated = Date.now(); persist(); openArtVer = versionsOf(conv, a.id).length - 1; tab = "prev"; renderArt(conv); toast("Nouvelle version enregistrée : ChatGDB en tiendra compte.");
+      ajouterVersion(conv, a, texte, "Nouvelle version enregistrée : ChatGDB en tiendra compte.");
     }
     ok.onclick = enregistrer;
     box.append(el("div", { className: "art-edit-bar" }, etat, el("span", { style: "flex:1" }), bVisuel, annuler, ok), el("div", { className: "art-edit-zone" }, ta, prev));
@@ -872,12 +882,12 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   const CONTEXTES = { accueil: "l'Accueil de l'intranet", outils: "la page Outils de l'intranet (grille des outils, modifiable en mode édition)", documentation: "la Documentation de l'intranet", inscriptions: "les Inscriptions de l'intranet (données sensibles : ne jamais recopier de données personnelles dans tes réponses)", partage: "le Partage aux assistants", administration: "l'Administration de l'intranet (accès de la fédération, données, historique)" };
   const CTX_ID = (() => { const p = new URLSearchParams(location.search); return p.get("panneau") === "1" && CONTEXTES[p.get("contexte")] ? p.get("contexte") : ""; })();
   const CONTEXTE_PANNEAU = CTX_ID ? "PANNEAU LATÉRAL — TU ES UN AGENT : l'administrateur te parle depuis le panneau latéral de " + CONTEXTES[CTX_ID] + ". Cette page est DÉJÀ ouverte à côté de toi : agis directement dessus avec l'outil « application » (sans « ouvrir ») : « lire » ou « chercher » pour repérer les boutons et champs, puis « cliquer », « saisir », « touche », « capture » pour vérifier ; enchaîne les actions seul, sans demander de confirmation entre deux étapes, et termine par un court compte rendu de ce que tu as fait. " + (CTX_ID === "laboratoire" ? "Pour les essais, utilise de préférence l'outil « laboratoire » (comparer des modèles avec ou sans fiches, chercher dans la base, lire à voix haute, lire les résultats et le budget de Neurons) : c'est plus fiable que de cliquer ; contrôle le budget de Neurons avant une grosse comparaison et ne force jamais sans que l'administrateur l'ait demandé. " : "") + "Pour utiliser une AUTRE application, ouvre-la avec « ouvrir » (elle s'affiche dans ce panneau) ; « ouvrir » avec app = « page » te ramène à la page à côté." : "";
-  // Fiches proposées par ChatGDB (administrateur seulement) : brouillon sur une branche séparée, validé ensuite dans le Laboratoire
-  const OUTIL_FICHE = { name: "proposer_fiche", description: "Propose une NOUVELLE fiche de connaissances (brouillon relu et validé ensuite par l'administrateur dans le Laboratoire, onglet Fiches). À utiliser très rarement, seulement pour un savoir utile, durable et général, absent de la base (vérifie d'abord avec chercher_connaissances).", input_schema: { type: "object", properties: {
+  // Fiches proposées par ChatGDB (administrateur seulement) : brouillon rangé dans le dépôt privé, relu avant publication
+  const OUTIL_FICHE = { name: "proposer_fiche", description: "Propose une NOUVELLE fiche de connaissances (brouillon rangé dans un dépôt privé, relu par l'administrateur avant toute publication). Ce n'est PAS un moyen de signaler un problème : pour cela, signaler_probleme. À utiliser très rarement, seulement pour un savoir utile, durable et général, absent de la base (vérifie d'abord avec chercher_connaissances).", input_schema: { type: "object", properties: {
     id: { type: "string", description: "Identifiant en minuscules et tirets, préfixé par le thème (ex. froissartage-portique-sacs)." }, titre: { type: "string" }, theme: { type: "string", description: "Thème existant de la base (Froissartage, Matelotage, Feu, Cuisine, Topographie, Outils, Chants, Religion, Cryptographie, Applications, Artefacts) ou, à défaut, un nouveau mot." },
     resume: { type: "string", description: "Une phrase qui dit de quoi parle la fiche." }, mots_cles: { type: "array", items: { type: "string" }, description: "5 à 10 mots que les gens utiliseraient pour la chercher." },
     contenu: { type: "string", description: "Markdown court : sections « ## », listes courtes, 40 lignes au plus ; sans ligne « --- »." } }, required: ["id", "titre", "theme", "resume", "mots_cles", "contenu"] } };
-  const CONSIGNE_ARTEFACTS = "ARTEFACTS (pages HTML, animations, mises en page) : avant d'en créer un, lis avec lire_fiche les fiches « artefacts-design-web », « artefacts-animation-web » et « artefacts-checklist » de la base de connaissances et applique-les (règles définies, pas inventées) ; avant de livrer, passe la liste de contrôle.";
+  const CONSIGNE_ARTEFACTS = "ARTEFACTS (pages HTML, animations, mises en page) : avant d'en créer un, lis avec lire_fiche les fiches « artefacts-design-web », « artefacts-animation-web » et « artefacts-checklist » de la base de connaissances et applique-les (règles définies, pas inventées) ; avant de livrer, passe la liste de contrôle. Les photos d'internet s'affichent dans l'aperçu et servent de textures (canvas, WebGL) : utilise leur adresse https directe, vérifiée avec voir_image. Si la personne préfère une version précédente, repars exactement de celle-là et ne change que ce qu'elle demande ; elle peut aussi la reprendre elle-même (liste des versions, bouton « Reprendre cette version »).";
   const CONSIGNE_CALCUL = "CALCUL EXACT : pour tout ce qui demande de la rigueur (chiffrer ou déchiffrer un message, compter, convertir, calculer une distance, une pente, une durée, une heure), n'écris JAMAIS le résultat de tête : écris un petit programme et exécute-le avec l'outil executer_code, puis vérifie (déchiffre ce que tu viens de chiffrer). Donne ensuite le résultat et la méthode.";
   // Réservé à l'administrateur : exécute du code dans la vraie page de l'application déjà ouverte (console, window.scoutmap…).
   // Claude peut l'appeler lui-même, mais RIEN ne s'exécute avant que l'administrateur l'autorise explicitement (fenêtre de confirmation
@@ -912,7 +922,12 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         else if (d.type === "content_block_start") { blocs[d.index] = d.content_block; if (d.content_block.type === "tool_use" || d.content_block.type === "server_tool_use") json[d.index] = ""; }
         else if (d.type === "content_block_delta") {
           const b = blocs[d.index], x = d.delta;
-          if (x.type === "text_delta") { b.text = (b.text || "") + x.text; surTexte(x.text); }
+          if (x.type === "text_delta") {
+            // Deux passages de texte séparés par un outil sont deux paragraphes ; deux phrases collées (citations) reprennent leur espace
+            const debut = !b.text, av = debut && d.index ? blocs[d.index - 1] : null;
+            const sep = !av || !blocs.slice(0, d.index).some(y => y && y.type === "text" && y.text) ? "" : av.type !== "text" ? "\n\n" : /[.!?…:»)]$/.test(av.text || "") && /^[A-ZÀ-Ý«]/.test(x.text) ? " " : "";
+            b.text = (b.text || "") + x.text; surTexte(sep + x.text);
+          }
           else if (x.type === "input_json_delta") json[d.index] += x.partial_json;
           else if (x.type === "thinking_delta") b.thinking = (b.thinking || "") + x.thinking;
           else if (x.type === "signature_delta") b.signature = x.signature;
@@ -949,6 +964,11 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       });
     });
   }
+  // Courte phrase écrite juste avant un outil (sans mise en forme, sans artefact) : annonce d'une étape
+  function etapeDite(blocs, i) {
+    const t = (blocs[i].text || "").trim(), s = blocs.slice(i + 1).find(b => !/thinking/.test(b.type));
+    return !!t && t.length < 400 && !(blocs[i].citations || []).length && !!s && /^(server_)?tool_use$/.test(s.type) && !/<artifact|```|!\[|^\s*(#|[-*|]\s|\d+\.\s)/m.test(t);
+  }
   async function ask() {
     GA.setConv(current.id, stockDocs); GA.remettre && GA.remettre();
     // modifications faites à la main dans l'application depuis la dernière réponse : on les garde avant de continuer
@@ -956,7 +976,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     const idMsg = uid();
     debutReponse = Date.now(); clearInterval(chrono); chrono = setInterval(() => { if (!liveText) updateLive(); }, 1000);
     busy = true; abort = new AbortController(); liveText = ""; liveSteps = []; updateSend(); drawThread(); notice();
-    const journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
+    const dites = [], journal = [], steps = [], sources = [], vus = {}, urlsVues = {}, pas = t => { steps.push(t); liveSteps = steps.slice(); updateLive(); };
     try {
       const apps = GA.names(), conf = await Hub.call("rapide", { modele: "claude-" + prefs.modele + "-5-5" /* n'importe quelle version : le serveur répond par la dernière */, profondeur: prefs.profondeur, style: prefs.style, custom: [prefs.custom, CONTEXTE_PANNEAU, CONSIGNE_ARTEFACTS, CONSIGNE_CALCUL, estAdmin() ? CONSIGNE_FICHES : "", estAdmin() ? CONSIGNE_INJECTION : ""].filter(Boolean).join("\n"), effort: prefs.effort, web: webOn, ...(apps.length ? { apps } : {}) });
       // l'outil « application » est décrit par la page elle-même (actions réellement disponibles dans ce navigateur)
@@ -997,7 +1017,9 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         }
         if (!res.ok) { let m = ""; try { m = (await res.json()).error.message; } catch {} throw new Error(res.status === 429 ? (m || "Crédits épuisés pour le moment.") : "Claude a refusé la demande (" + res.status + ")" + (m ? " : " + m : "")); }
         const msg = await fluxClaude(res, t => { liveText += t; liveSoon(); });
-        msg.content.forEach(b => {
+        // « Je cherche… », « Je vérifie… » entre deux outils : c'est une étape, pas la réponse. Elle passe dans la liste des étapes.
+        msg.content.forEach((b, i) => {
+          if (b.type === "text" && etapeDite(msg.content, i)) { const d = b.text.trim(), k = liveText.lastIndexOf(d); if (k >= avantTexte) { liveText = liveText.slice(0, k).trimEnd() + (liveText.slice(0, k).trim() ? "\n\n" : "") + liveText.slice(k + d.length).trimStart(); dites.push(d); pas({ k: "pensee", t: d }); } }
           if (b.type === "text") (b.citations || []).forEach(c => { if (c.url && !(c.url in vus)) { vus[c.url] = 1; sources.push({ url: c.url, title: String(c.title || c.url).slice(0, 140) }); } });
           if (b.type === "server_tool_use" && b.name === "web_search") pas({ k: "web", t: "Recherche web : " + ((b.input && b.input.query) || "") });
           if (b.type === "server_tool_use" && b.name === "web_fetch") pas({ k: "web", t: "Lecture de " + ((b.input && b.input.url) || "") });
@@ -1005,7 +1027,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         });
         texte = liveText;
         messages.push({ role: "assistant", content: msg.content });
-        if (msg.stop_reason === "pause_turn") continue;
+        if (msg.stop_reason === "pause_turn") { if (liveText && !/\n$/.test(liveText)) liveText += "\n\n"; continue; }
         if (msg.stop_reason === "max_tokens" || msg.stop_reason === "interrompu") {
           // réponse coupée (longueur ou connexion) : on demande la suite, autant de fois qu'il le faut tant que le texte avance
           sansProgres = liveText.length > avantTexte ? 0 : sansProgres + 1;
@@ -1082,6 +1104,7 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
         messages.push({ role: "user", content: resultats });
         if (liveText && !/\n$/.test(liveText)) liveText += "\n\n";
       }
+      if (!texte.trim() && dites.length) texte = dites[dites.length - 1];
       if (!texte.trim()) texte = "*ChatGDB n’a pas rédigé de réponse. Réessayez ou reformulez la demande.*";
       const fichiers = await fichiersDuMessage(idMsg);
       current.messages.push({ id: idMsg, fichiers, journal: journal.slice(-80), role: "assistant", duree: (Date.now() - debutReponse) / 1000, text: texte.trim(), sources, searches: [], steps, degrade: "", time: Date.now() });
@@ -1111,14 +1134,14 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       try {
         openArtId = a.id; openArtVer = versionsOf(vif, a.id).length - 1; tab = "prev"; app.dataset.art = "open"; $("art").hidden = false; renderArt(vif);
         pas({ k: "outil", t: n ? "ChatGDB regarde la version corrigée…" : "Résultat affiché ; ChatGDB le regarde et le compare à la demande…" });
-        const vu = await avecDelai(GDBVue.voir(a.type, await vraiesImages(vif, a.content)), 15000); if (!vu || (!vu.image && !vu.notes.length)) return texte;
+        const vu = await avecDelai(GDBVue.voir(a.type, await vraiesImages(vif, a.content)), 20000); if (!vu || (!vu.image && !vu.notes.length)) return texte;
         suivi.push({ role: "user", content: [...(vu.image ? [{ type: "image", source: { type: "base64", media_type: vu.image.m, data: vu.image.d } }] : []), { type: "text", text: GDBVue.CONSIGNE + (vu.notes.length ? "\nConstaté par la page : " + vu.notes.join(" ; ") + "." : "") }] });
         corps.messages = suivi; corps.tool_choice = { type: "none" };
         const res = await appeler(); if (!res.ok) return texte;
         const rep = await fluxClaude(res, () => {}); if (rep.stop_reason !== "end_turn") return texte;
         suivi.push({ role: "assistant", content: rep.content });
         const dit = rep.content.filter(b => b.type === "text").map(b => b.text).join(""), neuf = parse(dit).filter(s => s.t === "art" && s.type === a.type && s.content.trim()).pop();
-        if (!neuf) { const note = /À SAVOIR\s*:\s*([\s\S]{5,400})/i.exec(dit); return note ? texte.trimEnd() + "\n\n" + note[1].trim() : texte; }
+        if (!neuf) { const note = /À SAVOIR\s*:\s*([\s\S]{5,400})/i.exec(dit); if (!note) return texte; const n1 = note[1].trim(); return texte.trimEnd() + "\n\n**À savoir :** " + n1.charAt(0).toUpperCase() + n1.slice(1); }
         // la correction remplace ce qui vient d'être montré, à la même place
         const blocs = [...texte.matchAll(/<artifact\b[^>]*>[\s\S]*?(?:<\/artifact>|$)/g)].filter(m => (/\bid="([^"]*)"/.exec(m[0]) || [])[1] === a.id), b = blocs.pop(); if (!b) return texte;
         const tete = /^<artifact\b[^>]*>/.exec(b[0])[0]; texte = texte.slice(0, b.index) + tete + neuf.content + "</artifact>" + texte.slice(b.index + b[0].length);

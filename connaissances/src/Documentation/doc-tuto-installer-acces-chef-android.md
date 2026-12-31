@@ -6,7 +6,7 @@ type: document
 sources:
   - titre: Installer l'application android « Accès chefs » (onglet « Tutos » du classeur, type ACCES CHEF)
 mots_cles: accès chef, application, Android, téléphone, installer, documents unité, tuto, shorts, APPSHEET
-liens: doc-tuto-ouvrir-agenda-unite
+liens: app-scouthub-acces-chef, doc-tuto-ouvrir-agenda-unite
 resume: Court tutoriel vidéo (format Shorts) pour installer l'application « Accès chefs » sur un téléphone Android, afin d'avoir sous la main les documents de son unité. La fiche se fonde sur la description du classeur ; la vidéo n'a pas été regardée.
 ---
 

@@ -227,7 +227,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}.status{min-height:18px;margin:0 
 @media(max-width:900px){.set-wrap{grid-template-columns:1fr}.set-nav{flex-direction:row;overflow:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.set-nav h2{display:none}.set-nav button{white-space:nowrap}.view.page{padding:18px 16px}}
 
 /* applications intégrées */
-.art-body:has(.appbar){display:flex;flex-direction:column;overflow:hidden}.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:var(--surface-2,#f7f4ec);border-bottom:1px solid var(--line,#e4dfd2);font-size:13px;color:var(--muted,#667)}.appbar .btn{padding:4px 10px;font-size:12.5px}.art-body:has(.appbar) iframe{flex:1;height:auto;min-height:0}
+.art-body:has(.appbar){display:flex;flex-direction:column;overflow:hidden}.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:var(--surface-2,#f7f4ec);border-bottom:1px solid var(--line,#e4dfd2);font-size:13px;color:var(--muted,#667)}.appbar .btn{padding:4px 10px;font-size:12.5px}.art-body:has(.appbar) iframe{flex:1;height:auto;min-height:0}.art-body:has(.appbar)>:not(.appbar):not(iframe){flex:1;overflow:auto;min-height:0}.appbar{flex:none}
 
 /* Édition d'un artefact : barre d'actions, source et aperçu en direct (côte à côte en plein écran, l'un sous l'autre sinon) */
 .art-body:has(.art-edit){display:flex;flex-direction:column;overflow:hidden}

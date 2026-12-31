@@ -16,6 +16,8 @@ La base de connaissances est elle aussi unique : `connaissances/`.
 ## À ne pas défaire
 - Ne pas recopier un texte du noyau ailleurs : corriger `noyau.json`.
 - Résultat visuel : `verification.js` montre d'abord le résultat à la personne, puis en fait une image et la donne à ChatGDB, qui la compare à la demande et corrige (deux contrôles au plus). La page contrôlée tourne dans un cadre isolé, sans réseau.
+- Photos d'internet dans les artefacts : `images-web.js` (un seul endroit, pour l'aperçu et pour le contrôle). Le cadre ne reçoit jamais `https:` dans sa politique de sécurité : un script de page pourrait sinon envoyer des informations dans une adresse d'image. C'est ChatGDB qui télécharge, depuis une liste de sites sûrs ou après un clic de la personne.
+- Les phrases d'annonce entre deux outils (« Je cherche… ») vont dans la liste des étapes, pas dans la réponse (`etapeDite`).
 - Versions : `release.yml` publie une version GitHub seulement quand `version` change dans `noyau.json` (section du même numéro dans `CHANGELOG.md`). Une retouche ne change que `sous_version`.
 - Logo (choix du responsable, 30/12/2026) : `assets/ChatGDB.svg|png` à partir de 60 px ; `assets/ChatGDB-petit.svg|png` (mêmes formes, traits dorés renforcés) en dessous. Croix et fleur gardent le dessin d'origine.
 - Fond sombre : `ChatGDB-sombre` et `ChatGDB-petit-sombre` (croix blanche, même fleur). Règle : la croix marine jamais sur un fond marine ou noir.

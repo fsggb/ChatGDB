@@ -14,7 +14,7 @@ resume: Douze points vérifiables à passer avant de remettre une page HTML gén
 ---
 
 ## À vérifier
-1. Page autonome : aucune bibliothèque externe supposée disponible (usage courant).
+1. Page autonome : aucune bibliothèque externe supposée disponible (usage courant). Les photos d'internet sont permises (adresse https directe et vérifiée, couleur de repli).
 2. Texte courant à 16 px ou plus, interligne 1,5 environ.
 3. Contraste de 4,5:1 pour le texte, 3:1 pour le grand texte.
 4. Couleurs en variables ; mode sombre contrôlé (usage courant).

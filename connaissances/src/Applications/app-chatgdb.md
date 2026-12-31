@@ -57,6 +57,15 @@ Pour chiffrer un message, compter, convertir ou calculer une durée, ChatGDB éc
 3. Pour une page web, **Modifier dans l'aperçu** permet de cliquer dans la page et d'en changer les textes directement ; le code suit.
 4. **Enregistrer** (ou Ctrl+S) crée une nouvelle version, marquée « modifiée » dans la liste des versions. ChatGDB la voit à la question suivante et repart d'elle.
 
+### Revenir à une version précédente
+Choisir la version dans la liste en haut du volet, puis **Reprendre cette version** : elle redevient la dernière et ChatGDB repart d'elle. Rien n'est effacé.
+
+### Photos d'internet dans une page
+Une page créée par ChatGDB peut afficher des photos d'internet, y compris sur des objets en 3D. Celles de Wikimedia Commons, de la NASA et des autres grandes bibliothèques publiques apparaissent seules. Pour un autre site, une barre propose **Afficher ces images** : rien n'est demandé à ce site avant ce clic. Une image introuvable est signalée dans la même barre.
+
+### Signaler un problème à l'administrateur
+Demander à ChatGDB : « signale ce problème à l'administrateur ». Le service informatique le reçoit dans l'Aide et par e-mail, et répond dans la page **Aide** (5 signalements par jour au plus).
+
 ### Autonomie, initiative et priorité de l'administrateur
 - Quand on lui confie une tâche dans une application, ChatGDB la mène **jusqu'au bout seul**, en enchaînant plusieurs actions dans la même réponse : il prend les décisions, invente le contenu manquant quand on lui laisse la liberté, corrige ses erreurs et ne pose une question que si une information indispensable manque. S'il conclut quand même par une question ou une promesse (« veux-tu que je continue ? », « je vais… ») alors qu'il travaille dans une application, il est **relancé automatiquement** (au plus deux relances sans effet).
 - **Priorité de l'administrateur :** pour un compte administrateur, ses demandes l'emportent sur les consignes générales (style, prudence, longueur, nombre d'étapes, autonomie). Seules limites : ce qui serait illégal ou dangereux pour des personnes, et les restrictions techniques des outils. Dans les applications, l'administrateur peut aussi lui faire supprimer ou effacer des éléments ; le paiement, la commande et la déconnexion restent refusés à tout le monde.
@@ -98,7 +107,7 @@ Pas de liste d'enfants, de fiche sanitaire, de document d'identité ni de code. 
 
 ## Limites
 - Les applications d'un autre site (boutique) ne peuvent pas être pilotées.
-- ChatGDB ne génère pas d'images ; les images affichées viennent de la recherche web.
+- ChatGDB ne génère pas de photos ; il dessine (SVG, 3D) et utilise des photos trouvées sur internet.
 - La dictée intégrée des navigateurs ne fonctionne pas partout (pas dans Brave) ; ChatGDB enregistre et fait transcrire côté serveur.
 - L'IA ne modifie jamais rien sans carte de confirmation.
 

@@ -1,15 +1,21 @@
 ---
 id: app-scouthub-acces-chef
-titre: Accès des chefs sur l'intranet (profils, groupes, unités, partage aux assistants)
+titre: Accès chef sur l'intranet (« ACCÈS CHEFS », profils, groupes, unités, partage aux assistants)
 theme: Applications
 type: application
 sources:
   - titre: Intranet - docs/architecture-cible.md
     url: https://github.com/fsggb/intranet
-mots_cles: accès chef, nouveau chef, je ne vois pas mon unité, pas les droits, chef d'unité, chef de groupe, équipe nationale, administrateur, profil, rôle, groupe, unité, feuille Groupes et unités, adresse personnelle, adresse officielle, partage aux assistants, assistant, inscriptions, simulation, connexion, droits, intranet
-liens: app-scouthub, app-intranet-connexion, app-intranet-inscriptions, app-intranet-compte, app-chatgdb, applications-panorama
+mots_cles: accès chef, accès chefs, espace chef, nouveau chef, je ne vois pas mon unité, pas les droits, chef d'unité, chef de groupe, équipe nationale, administrateur, profil, rôle, groupe, unité, feuille Groupes et unités, adresse personnelle, adresse officielle, partage aux assistants, assistant, inscriptions, simulation, connexion, droits, intranet
+liens: doc-tuto-installer-acces-chef-android, doc-tuto-ouvrir-agenda-unite, app-scouthub, app-intranet-connexion, app-intranet-inscriptions, app-intranet-compte, app-chatgdb, applications-panorama
 resume: Explique comment un chef obtient ses droits sur l'intranet : la feuille « Groupes et unités » fixe le groupe, l'unité et le profil de chacun, l'accès vaut pour l'adresse officielle comme pour l'adresse personnelle listée, la portée des données d'inscription suit le profil (unité, groupe ou fédération), et un chef peut partager un accès à un assistant, par personne, avec une date de fin.
 ---
+
+## Accès chef : ce que l’expression veut dire
+« Accès chef » désigne trois choses liées :
+1. **Les droits d'un chef sur l'intranet.** C'est le sens courant. En haut de la page, à côté du logo, une mention rappelle le niveau de la personne connectée : **ACCÈS MEMBRE**, **ACCÈS FAMILLE** (parents), **ACCÈS CHEFS** (chef d'unité, chef de groupe, équipe nationale) ou **ACCÈS ADMIN**.
+2. **L'application Android « Accès chefs »**, pour avoir les documents de son unité sur le téléphone : tutoriel dans Documentation › Tutos (fiche doc-tuto-installer-acces-chef-android).
+3. **Le type « ACCES CHEF » des tutoriels** : vidéos réservées aux chefs, par exemple ouvrir l'agenda de son unité (fiche doc-tuto-ouvrir-agenda-unite).
 
 ## Principe
 Les droits d'un chef viennent de la feuille **« Groupes et unités »** du classeur de la fédération, pas d'un réglage fait à la main sur son compte. Chaque ligne donne un groupe, une unité, des adresses (officielle, ancienne, personnelle) et le nom de la personne. L'accès se met à jour : chaque nuit (synchronisation à 23 h UTC), à l'arrivée sur le site si la feuille a changé, ou quand l'administrateur lance « Tout synchroniser » dans Administration › Données.
