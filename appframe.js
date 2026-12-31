@@ -17,6 +17,8 @@
     // Le dossier (nom technique) est le premier élément du chemin : « /ScoutHub/ScoutMap/ » (suite Craft, encore assemblée
     // par ScoutHub) ou directement « /ScoutMap/ » (application qui se publie désormais seule, même domaine).
     const dossier = (/^\/(?:(?:ScoutHub|intranet)\/)?([^/]+)\//.exec(u.pathname) || [])[1] || "";
+    // une page du portail lui-même n'est pas une application : son dossier ouvrirait aussi les inscriptions et l'administration
+    if (!dossier || /^(ScoutHub|intranet)$/i.test(dossier)) return null;
     return u.origin === location.origin && !BLOCK.test(a.name) && u.pathname.indexOf("/ChatGDB/") < 0 ? { name: a.name, dossier, url: u } : null;
   }).filter(Boolean);
   // Autres noms que l'IA peut employer pour une application (le portail les affiche sous un nom, le dossier porte l'autre)
@@ -390,6 +392,17 @@
   // Dossier de l'application d'après l'adresse de son cadre : « /ScoutHub/Word/ » (assemblée par ScoutHub) ou « /CathIA/ » (publiée seule, même domaine)
   const dossierDe = chemin => (/^\/(?:(?:ScoutHub|intranet)\/)?([^/]+)\//.exec(String(chemin || "")) || [])[1] || "";
   const METHODE_OK = /^(engine|document|ui|render)\.[A-Za-z0-9_.]{1,60}$/, COMMANDE_OK = /^[A-Za-z0-9_.:-]{1,90}$/;
+  // Applications compilées : on rend la main à ChatGDB quand leur serveur de commandes répond (45 s au plus). Renvoie la panne affichée, sinon "".
+  async function attendreDemarrage(u) {
+    if (!API_APPS[dossierDe(u.pathname)]) return "";
+    for (let i = 0; i < 90; i++) {
+      const d = docOf(), t = d ? (d.body.innerText || "").trim() : "";
+      if (/failed to start|n.a pas pu démarrer/i.test(t)) return t.replace(/\s+/g, " ").slice(0, 200);
+      if (apiDe()) return "";
+      await wait(500);
+    }
+    return "";
+  }
   function apiDe() {
     try {
       const w = frame && frame.contentWindow; if (!w || frame.isHote) return null;
@@ -481,6 +494,9 @@
         if (!input.nouveau && frame && frame.isConnected && docOf()) { try { if (base(new URL(frame.contentWindow.location.href)) === base(u)) { pont.touche = true; return { texte: "Application déjà ouverte : son contenu actuel est conservé (le fichier de la conversation reste enregistré). Utilise-la directement ; pour repartir d'un document vide, rouvre avec nouveau=true.\n\n" + snapshot() }; } } catch { /* autre page : on rouvre */ } }
         pont.pret = false; pont.appli = ""; pont.attente = null; pont.sale = false; pont.touche = true; pont.dernier = null;
         frame = ctx.mount(u.href, String(input.app)); await loaded(frame); await wait(1500);
+        let panne = await attendreDemarrage(u);
+        if (panne) { frame = ctx.mount(u.href, String(input.app)); await loaded(frame); await wait(1500); panne = await attendreDemarrage(u); }   // un second essai suffit souvent
+        if (panne) return { texte: "L'application n'a pas pu démarrer sur l'appareil de la personne, même au second essai (" + panne + "). N'insiste pas : dis-le simplement, conseille de fermer les autres onglets ou d'essayer un autre navigateur, et donne le résultat autrement (dans ta réponse ou en artefact)." };
         const appliCraft = craftDe(u), restaure = (!input.nouveau && appliCraft && stock && await stock.lire(convId + "|doc|" + appliCraft)) ? appliCraft : "";
         // les applications compilées (WebAssembly) mettent quelques secondes à afficher leur interface
         for (let i = 0; i < 16; i++) { const d0 = docOf(); if (d0 && (d0.body.innerText || "").trim().length > 30) break; if (d0 && d0.querySelector("canvas") && i >= 4) break; await wait(500); }

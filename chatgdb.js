@@ -76,7 +76,8 @@
         out += `<${ordered ? "ol" : "ul"}>${items.join("")}</${ordered ? "ol" : "ul"}>`; continue;
       }
       if (!l.trim()) { i++; continue; }
-      const p = []; while (i < lines.length && lines[i].trim() && !/^(```|#{1,6}\s|>\s?|\s*([-*]|\d+[.)])\s+|\s*\|)/.test(lines[i])) p.push(lines[i++]);
+      const p = [lines[i++]];   // toujours au moins une ligne : un tableau en cours d'écriture (« | a | b ») ne correspond à aucun cas et bloquait la page
+      while (i < lines.length && lines[i].trim() && !/^(```|#{1,6}\s|>\s?|\s*([-*]|\d+[.)])\s+|\s*\|)/.test(lines[i])) p.push(lines[i++]);
       out += `<p>${inline(p.join("\n")).replace(/\n/g, "<br>")}</p>`;
     }
     return out;
@@ -681,6 +682,19 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
   }
   // Demande d'autorisation avant d'exécuter du code que l'IA propose elle-même (outil executer_dans_application, admin seulement) :
   // une vraie fenêtre montre le code en entier (coloré) ; rien ne s'exécute sans un clic explicite sur « Autoriser ».
+  function demanderSignalement(e) {
+    return new Promise(res => {
+      const dlg = el("dialog", { className: "dlg-simple" });
+      dlg.append(
+        el("h2", { textContent: "Prévenir le service informatique ?" }),
+        el("p", {}, el("strong", { textContent: String(e.titre || "").slice(0, 120) })),
+        el("p", { className: "muted", style: "white-space:pre-wrap;max-height:40vh;overflow:auto", textContent: String(e.description || "").slice(0, 3000) }),
+        el("div", { className: "dlg-actions" },
+          el("button", { className: "btn", type: "button", textContent: "Ne pas envoyer", onclick: () => dlg.close("non") }),
+          el("button", { className: "btn primary", type: "button", textContent: "Envoyer", onclick: () => dlg.close("oui") })));
+      document.body.append(dlg); dlg.addEventListener("close", () => { const oui = dlg.returnValue === "oui"; dlg.remove(); res(oui); }); dlg.showModal();
+    });
+  }
   function demanderExecution(e) {
     return new Promise(res => {
       const code = String(e && e.code || "").slice(0, 20000), raison = String(e && e.raison || "").slice(0, 300);
@@ -1031,15 +1045,16 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
       const appDejaUtilisee = () => journal.some(j => /^Application/.test(j)) || [...current.messages].reverse().slice(0, 8).some(m => (m.journal || []).some(j => /^Application/.test(j)));
       // Ni limite d'étapes ni limite de longueur : la boucle ne s'arrête que quand Claude a fini, ou quand la personne arrête (bouton) ;
       // seules des protections contre les pannes existent (réessais, allègement du contexte, détection de tours sans progrès).
+      const systeme = [{ type: "text", text: conf.systeme[0], cache_control: { type: "ephemeral" } }, { type: "text", text: systemeVariable(conf, apps) }];   // figé pour toute la réponse : la mise en cache en dépend
       for (let tour = 0; ; tour++) {
         if (abort.signal.aborted) throw new DOMException("Interrompu", "AbortError");
         if (JSON.stringify(messages).length > 700000) alleger(messages, 6);          // longues sessions : les anciens résultats sont raccourcis, jamais la conversation
         const avantTexte = liveText.length;
-        const corps = { model: conf.modele, max_tokens: maxSortie(conf.modele), stream: true, system: [{ type: "text", text: conf.systeme[0], cache_control: { type: "ephemeral" } }, { type: "text", text: systemeVariable(conf, apps) }], messages, tools: outils, output_config: { effort: prefs.effort || "low" } };
+        const corps = { model: conf.modele, max_tokens: maxSortie(conf.modele), stream: true, system: systeme, messages, tools: outils, output_config: { effort: prefs.effort || "low" } };
         if ((prefs.effort && prefs.effort !== "low") || prefs.profondeur === "approfondie") corps.thinking = { type: "adaptive" };
         // Relais : la clé reste chez lui, le navigateur n'a qu'un jeton signé
         if (!conf.relais || !conf.jeton) throw new Error("ChatGDB n'est pas disponible pour le moment.");
-        const appeler = () => fetch(conf.relais, { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify(corps) });
+        const appeler = () => fetch(conf.relais, { method: "POST", signal: abort.signal, headers: { "content-type": "application/json", "x-scouthub-jeton": conf.jeton }, body: JSON.stringify({ ...corps, messages: avecCache(corps.messages) }) });
         let res, ajust = 0;
         for (let essai = 0; ; essai++) {          // surcharge ou coupure passagère : jusqu'à 3 essais, sans rien perdre
           try { res = await appeler(); } catch (e) { if (e.name === "AbortError") throw e; if (essai < 2) { pas({ k: "web", c: "info", t: "Connexion coupée : nouvel essai…" }); await new Promise(r => setTimeout(r, 1500 * (essai + 1))); continue; } throw new Error("Connexion au serveur impossible : vérifiez votre réseau, puis réessayez."); }
@@ -1113,6 +1128,11 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
             s = pas({ k: "outil", c: "appli", t: "Demande d'exécution : " + String(e.raison || "").slice(0, 70) });
             journal.push("executer_dans_application " + String(e.raison || "").slice(0, 60).replace(/\s+/g, " "));
             resultats.push({ type: "tool_result", tool_use_id: b.id, content: await demanderExecution(e) });
+          } else if (b.name === "signaler_probleme") {   // jamais sans l'accord de la personne : elle lit le message avant l'envoi
+            s = pas({ k: "outil", c: "autre", t: "Signalement : " + String(e.titre || "").slice(0, 80) });
+            let out = "La personne n'a pas souhaité envoyer ce signalement. Ne le propose plus pour ce problème et ne dis pas qu'il est transmis.";
+            if (await demanderSignalement(e)) { try { out = String((await Hub.call("outil", { nom: b.name, input: e })).resultat || "Signalement non confirmé."); } catch (err) { out = "Le signalement n'est pas parti : " + err.message; } }
+            resultats.push({ type: "tool_result", tool_use_id: b.id, content: out });
           } else if (b.name === "proposer_fiche") {
             s = pas({ k: "outil", c: "base", t: "Brouillon de fiche : " + String(e.titre || e.id || "").slice(0, 80) });
             journal.push("proposer_fiche " + String(e.id || "").slice(0, 60));
@@ -1220,6 +1240,8 @@ td[contenteditable]{background:#fffdf4}input{width:18px;height:18px;accent-color
     if (isAdmin && !/PRIORITÉ DES INSTRUCTIONS/.test(t)) t += "\n\n" + PRIORITE_ADMIN;
     return t;
   };
+  // Repère de cache sur le dernier message : à l'étape suivante, tout ce qui précède coûte dix fois moins. Copie : l'historique n'est pas modifié.
+  const avecCache = messages => messages.map((m, k) => k < messages.length - 1 || m.role !== "user" || !Array.isArray(m.content) || !m.content.length ? m : { ...m, content: m.content.map((c, j) => j < m.content.length - 1 ? c : { ...c, cache_control: { type: "ephemeral" } }) });
   // Une IA qui termine en posant une question ou en annonçant une suite qu'elle n'exécute pas : on la relance (elle a déjà travaillé dans une application)
   const demandeOuPromesse = t => { const fin = String(t || "").trim().slice(-700).toLowerCase(); return /\?\s*$/.test(fin) || /(veux-tu|voulez-vous|souhaites-tu|souhaitez-vous|dis-moi|dites-moi|préfères-tu|préférez-vous|faut-il|dois-je|puis-je|je peux (continuer|poursuivre|lancer|enchaîner|reprendre|tenter)|si tu (me le )?confirmes|si vous (me le )?confirmez|si tu veux|si vous voulez|je (te |vous )?propose|laquelle|lequel|je vais (maintenant |ensuite |donc )?(continuer|poursuivre|enchaîner|lancer|commencer|créer|construire|faire|reprendre|tenter|essayer|ouvrir|cliquer)|je m[’']arrête|je m[’']apprête|prochaine étape|ensuite je)/.test(fin); };
   const RELANCE = "Continue. Tu as toute l’autorisation : ne me demande rien, ne propose pas d’options, prends toi-même les décisions et enchaîne maintenant tous les gestes restants (plusieurs actions d’affilée) jusqu’à ce que la tâche demandée soit entièrement terminée ; corrige seul les erreurs ; ne conclus qu’avec un bilan de ce qui est réellement fait.";
